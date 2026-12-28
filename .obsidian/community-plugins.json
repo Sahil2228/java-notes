@@ -2,7 +2,6 @@
   "tree-graph-view",
   "folders2graph",
   "obsidian-excalidraw-plugin",
-  "dataview",
   "excalibrain",
   "waypoint",
   "code-styler",
@@ -16,5 +15,8 @@
   "obsidian-linter",
   "obsidian42-brat",
   "vault-selector",
-  "obsidian-git"
+  "obsidian-git",
+  "webpage-html-export",
+  "easy-bake",
+  "better-export-pdf"
 ]
