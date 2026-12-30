@@ -1031,3 +1031,825 @@ class MaxOfTwo {
 **Q4. When should you prefer the Ternary Operator over an `if-else` block?**
 > Use the ternary operator when you simply need to **choose between two values and assign/return a result** cleanly in one line. Use `if-else` when you need to execute **multiple statements** or complex logic blocks.
 
+---
+
+# 📌 Topic 14: Variable Scope & Shadowing Rules
+
+## 1. Core Rule of Scope
+> **Scope Rule:** We **cannot** declare two variables with the **same name** inside the **same scope** (`{ ... }`), which causes a **Compile-Time Error (CTE)**. However, a **local variable** inside a method *can* have the same name as a **global (class-level) variable**—this is called **Variable Shadowing**.
+
+### Code & Memory Trace (From Notebook)
+```java
+public class Book {
+    static int a; // Global (Static) Variable -> initialized to default 0 in Heap (SPA)
+
+    public static void main(String[] args) {
+        int a = 10;                  // Local Variable 'a' shadows Global 'a'
+        System.out.println(a);       // Output: 10 (Local variable gets priority)
+        System.out.println(Book.a);  // Output: 0  (Accessing Global variable via class name)
+
+        { // Inner Block Scope Starts
+            int b = 40;              // Local to this inner block { ... }
+            System.out.println(a);   // Output: 10 ('a' is still in outer block scope)
+            System.out.println(b);   // Output: 40 ('b' is inside its declared block)
+        } // Inner Block Scope Ends -> 'b' is destroyed from Stack!
+
+        // System.out.println(b);    // ❌ CTE: cannot find symbol 'b' (outside block scope)
+    }
+}
+```
+
+### Visual Scope Hierarchy
+
+```mermaid
+flowchart TB
+    subgraph CLASS ["Class Scope: public class Book"]
+        G["static int a = 0; (Global Scope — accessible everywhere in class)"]
+        subgraph MAIN ["Method Scope: main()"]
+            L1["int a = 10; (Shadows global 'a' inside main)"]
+            subgraph INNER ["Inner Block Scope { ... }"]
+                L2["int b = 40; (Exists ONLY inside this inner block)"]
+            end
+        end
+    end
+```
+
+---
+
+## 🎯 Topic 14 — Mock Interview Q&A Bank
+
+**Q1. Why does `public static class Book` at the top level cause a Compile-Time Error?**
+> Top-level classes in Java **cannot** be declared `static` (only nested/inner classes inside another class can be `static`). A top-level class can only use `public`, `default` (package-private), `final`, or `abstract`.
+
+**Q2. If a global variable and a local variable have the exact same name `a`, which one gets printed when you write `System.out.println(a)`?**
+> The **local variable** gets printed because it is closer to the executing method in Stack memory. To access the shadowed `static` global variable inside the same method, use `ClassName.a`.
+
+**Q3. Can we declare a variable with the same name `b` in two separate sequential `{ ... }` blocks inside `main()`?**
+> **Yes!** Once the first `{ int b = 40; }` block closes, `b` is destroyed from memory, so declaring `int b = 50;` in a subsequent block is completely valid. However, declaring `int b = 40;` inside an inner block when `int b = 10;` already exists in the enclosing `main()` block causes a **Compile-Time Error** (`variable b is already defined`).
+
+---
+---
+
+# 📌 Topic 15: Logical Operators (`&&`, `||`, `!`) & Short-Circuiting
+
+## 1. Core Concept
+> **Logical Operators:** Operators used to combine two or more `boolean` conditions (relational expressions) to make complex decisions. Every logical operator **always returns a `boolean`** (`true` or `false`).
+
+### The 3 Logical Operators in Java
+1. **Logical AND (`&&`)** — Binary operator
+2. **Logical OR (`||`)** — Binary operator
+3. **Logical NOT (`!`)** — Unary operator
+
+---
+
+## 2. Logical AND (`&&`)
+* Returns `true` **only when ALL conditions are `true`**.
+* If **any one condition is `false`**, the entire result is `false`.
+* **Short-Circuit Rule (`&&`):** If Condition 1 (`C1`) evaluates to `false`, Java **does NOT evaluate** Condition 2 (`C2`) because the final result is guaranteed to be `false` (`X` = skipped/ignored).
+
+### Truth Table (`&&`)
+
+| Condition 1 ($C_1$) | Condition 2 ($C_2$) | Final Result ($R$) | Evaluation Note |
+| :---: | :---: | :---: | :--- |
+| `true` (`T`) | `true` (`T`) | **`true` (`T`)** | Both must be checked |
+| `true` (`T`) | `false` (`F`) | **`false` (`F`)** | $C_1$ is true, so $C_2$ is checked |
+| `false` (`F`) | `X` *(Not Evaluated)* | **`false` (`F`)** | **Short-circuited!** $C_2$ is skipped |
+
+### Code Examples (From Notebook)
+
+**Example 1: Largest of 3 Numbers using `&&` and Ternary Operator**
+```java
+class LargestOfThree {
+    public static void main(String[] args) {
+        int a = 10, b = 20, c = 30;
+
+        String res = (a > b && a > c) ? (a + " is greater") :
+                     (b > c)          ? (b + " is greater") : (c + " is greater");
+
+        System.out.println(res); // Output: 30 is greater
+    }
+}
+```
+
+**Example 2: Mobile Purchase Filter (Budget + Brand + Color)**
+```java
+class MobilePurchase {
+    public static void main(String[] args) {
+        // Customer Requirements
+        int budget = 10000;
+        String brandExpected = "Poco";
+        String colorExpected = "Black";
+
+        // Available Mobile Details
+        int priceOfMobile = 7000;
+        String brandOfMobile = "Poco";
+        String colorOfMobile = "Blue";
+
+        String res = (priceOfMobile <= budget &&
+                      brandOfMobile.equals(brandExpected) &&
+                      colorOfMobile.equals(colorExpected))
+                      ? "Eligible to buy" : "Not eligible to buy";
+
+        System.out.println(res); // Output: Not eligible to buy (Color is Blue, not Black)
+    }
+}
+```
+*(Interview Best Practice: While `==` compares memory references for `String`, always use `.equals()` in real-world Java code to compare `String` text content!)*
+
+---
+
+## 3. Logical OR (`||`)
+* Returns `true` if **AT LEAST ONE condition is `true`**.
+* Returns `false` **only when ALL conditions are `false`**.
+* **Short-Circuit Rule (`||`):** If Condition 1 (`C1`) evaluates to `true`, Java **does NOT evaluate** Condition 2 (`C2`) because the final result is guaranteed to be `true` (`X` = skipped/ignored).
+
+### Truth Table (`||`)
+
+| Condition 1 ($C_1$) | Condition 2 ($C_2$) | Final Result ($R$) | Evaluation Note |
+| :---: | :---: | :---: | :--- |
+| `true` (`T`) | `X` *(Not Evaluated)* | **`true` (`T`)** | **Short-circuited!** $C_2$ is skipped |
+| `false` (`F`) | `true` (`T`) | **`true` (`T`)** | $C_1$ is false, so $C_2$ is checked |
+| `false` (`F`) | `false` (`F`) | **`false` (`F`)** | Both are false |
+
+### Code Example (From Notebook — Color Preference)
+```java
+class ColorChoice {
+    public static void main(String[] args) {
+        String color1 = "Black";
+        String color2 = "Red";
+        String availableColor = "Red";
+
+        String res = (availableColor.equals(color1) || availableColor.equals(color2))
+                     ? "Ready to buy" : "Not ready to buy";
+
+        System.out.println(res); // Output: Ready to buy
+    }
+}
+```
+
+---
+
+## 4. Logical NOT (`!`)
+* It is a **Unary Operator** (works on a single `boolean` operand).
+* Used to **negate (invert)** boolean data (`true` becomes `false`, and `false` becomes `true`).
+* **Syntax:** `!(boolean_expression)`
+
+### Truth Table (`!`)
+
+| Input ($C_1$) | Output (`!C_1`) |
+| :---: | :---: |
+| `true` (`T`) | **`false` (`F`)** |
+| `false` (`F`) | **`true` (`T`)** |
+
+### Code Example (From Notebook)
+```java
+class NotOperatorDemo {
+    public static void main(String[] args) {
+        String color1 = "Black";
+        String availableColor = "Red";
+
+        String res = !(color1.equals(availableColor)) ? "Ready to buy" : "Not ready to buy";
+
+        System.out.println(res); // Output: Ready to buy (!(false) -> true)
+    }
+}
+```
+
+---
+
+## 🎯 Topic 15 — Mock Interview Q&A Bank
+
+**Q1. Why are `&&` and `||` called "Short-Circuit" Logical Operators?**
+> Because Java stops evaluating the remaining conditions as soon as the final outcome is certain:
+> * In `C1 && C2`, if `C1` is `false`, `C2` is skipped.
+> * In `C1 || C2`, if `C1` is `true`, `C2` is skipped.
+> This improves performance and prevents runtime errors like `NullPointerException` (e.g., `if (str != null && str.length() > 0)`).
+
+**Q2. What is the difference between Logical AND (`&&`) and Bitwise AND (`&`) when used with booleans?**
+> * `&&` **short-circuits**: if the left side is `false`, the right side is never executed.
+> * `&` **does NOT short-circuit**: it always evaluates both sides, even if the left side is already `false`.
+
+**Q3. Can we apply Logical Operators (`&&`, `||`, `!`) to integers like `10 && 20` or `!5` in Java?**
+> **No.** Unlike C/C++, Java strictly requires `boolean` operands for logical operators. Writing `10 && 20` or `!5` causes a **Compile-Time Error**.
+
+---
+---
+
+# 📌 Topic 16: Operator Practice Lab (8 Ternary & Logical Programs)
+
+Here are complete, runnable solutions for all **8 practice problems** listed on your notebook page using **only operators** (no `if-else`).
+
+### 1. Check Whether a Number is Positive, Negative, or Zero
+```java
+class CheckSign {
+    public static void main(String[] args) {
+        int num = -15;
+        String res = (num > 0) ? "Positive" : (num < 0) ? "Negative" : "Zero";
+        System.out.println(num + " is: " + res);
+    }
+}
+```
+
+### 2. Check Whether a Number is Even or Odd (or Zero)
+```java
+class CheckEvenOdd {
+    public static void main(String[] args) {
+        int num = 24;
+        String res = (num == 0) ? "Zero" : (num % 2 == 0) ? "Even" : "Odd";
+        System.out.println(num + " is: " + res);
+    }
+}
+```
+
+### 3. Check Whether a Person is Eligible to Vote or Not
+```java
+class VoteEligibility {
+    public static void main(String[] args) {
+        int age = 19;
+        String res = (age >= 18) ? "Eligible to Vote" : "Not Eligible to Vote";
+        System.out.println(res);
+    }
+}
+```
+
+### 4. Check Whether a Student Passed or Failed (`marks >= 35` AND `attendance > 60%`)
+```java
+class StudentResult {
+    public static void main(String[] args) {
+        int marks = 42;
+        double attendance = 75.5;
+
+        String res = (marks >= 35 && attendance > 60.0) ? "Passed" : "Failed";
+        System.out.println("Result: " + res);
+    }
+}
+```
+
+### 5. Check Whether a Given Number is Present in Range `10` to `100`
+```java
+class RangeCheck {
+    public static void main(String[] args) {
+        int num = 55;
+        String res = (num >= 10 && num <= 100) ? "Present in range 10 to 100" : "Out of range";
+        System.out.println(res);
+    }
+}
+```
+
+### 6. Find the Smallest Number Among 3 Numbers
+```java
+class SmallestOfThree {
+    public static void main(String[] args) {
+        int a = 45, b = 12, c = 29;
+        int smallest = (a < b && a < c) ? a : (b < c) ? b : c;
+        System.out.println("Smallest number is: " + smallest);
+    }
+}
+```
+
+### 7. Check Whether a Character is Uppercase, Lowercase, Digit, or Special Character
+```java
+class CharacterType {
+    public static void main(String[] args) {
+        char ch = '@';
+
+        String res = (ch >= 'A' && ch <= 'Z') ? "Uppercase Alphabet" :
+                     (ch >= 'a' && ch <= 'z') ? "Lowercase Alphabet" :
+                     (ch >= '0' && ch <= '9') ? "Digit" : "Special Character";
+
+        System.out.println("'" + ch + "' is a: " + res);
+    }
+}
+```
+
+### 8. Employee Salary Increment (`experience > 4` → `+20,000`, else `+10,000`)
+```java
+class SalaryIncrement {
+    public static void main(String[] args) {
+        double salary = 50000;
+        int experience = 5;
+
+        salary += (experience > 4) ? 20000 : 10000;
+
+        System.out.println("Updated Salary: " + salary); // Output: 70000.0
+    }
+}
+```
+
+---
+---
+
+# 📌 Topic 17: Methods, Modifiers & Return Types
+
+## 1. What is a Method?
+> **Method:** A named block of instructions written inside a class to perform a specific task. Methods enable **code reusability** (write once, call any number of times).
+
+### Method Syntax & Anatomy
+```java
+// <--------- Method Header ---------> <---- Method Signature ---->
+   public          static      void     printDetails(int id)      {
+       // Method Body / Implementation
+       return; // Optional for void, mandatory for specific return types
+   }
+```
+
+### 3 Strict Rules for Creating Methods
+1. A method **must always** be created inside a `class` (or `interface`/`enum`).
+2. We **cannot** create a method inside another method (nested methods are illegal in Java; we can only *call* one method from another).
+3. We can create **any number of methods** inside a single class.
+
+---
+
+## 2. Modifiers in Java
+> **Modifiers:** Reserved keywords that define the **accessibility** and **behavior** of class members (classes, variables, methods, constructors).
+
+```mermaid
+flowchart TD
+    MOD["Java Modifiers"] --> ACC["1. Access Modifiers<br/>(Control Visibility)"]
+    MOD --> NONACC["2. Non-Access Modifiers<br/>(Control Behavior)"]
+    ACC --> A1["public"]
+    ACC --> A2["protected"]
+    ACC --> A3["default (package-private — no keyword)"]
+    ACC --> A4["private"]
+    NONACC --> NA1["static"]
+    NONACC --> NA2["final"]
+    NONACC --> NA3["abstract"]
+    NONACC --> NA4["synchronized, transient, volatile, native"]
+```
+
+---
+
+## 3. Return Type of a Method
+> **Return Type:** A data type specified in the method header that tells the compiler and caller **what type of data** the method will send back once its execution finishes.
+
+### The 3 Categories of Return Types
+1. **Primitive Return Type:** Returns a single primitive value (`int`, `double`, `char`, `boolean`, etc.).
+2. **Non-Primitive Return Type:** Returns an object reference (`String`, `Book`, `Scanner`) or an Array (`int[]`).
+3. **`void` (No Return Value):** Indicates the method performs an action (like printing) and returns **no data** back to the caller.
+
+### Rules of the `return` Statement
+* Used to return a value and **immediately terminate (exit)** the method execution.
+* Any statement written directly after `return;` inside the same block becomes an **Unreachable Statement** (Compile-Time Error).
+
+---
+
+## 4. Classification of Methods
+
+```mermaid
+flowchart TD
+    METH["Types of Methods"] --> BY_ARG["Based on Arguments"]
+    METH --> BY_MOD["Based on Modifiers"]
+    BY_ARG --> ARG1["1. No-Argument Method<br/>void sum()"]
+    BY_ARG --> ARG2["2. Parameterized Method<br/>void add(int a, int b)"]
+    BY_ARG --> ARG3["3. Variable-Argument (Varargs) Method<br/>void printAll(int... nums)"]
+    BY_MOD --> MOD1["Static vs. Non-Static Method"]
+    BY_MOD --> MOD2["Concrete (Complete) vs. Abstract (Incomplete) Method"]
+    BY_MOD --> MOD3["Final Method"]
+```
+
+---
+
+## 🎯 Topic 17 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between Method Header and Method Signature?**
+> * **Method Signature** = `MethodName(ParameterTypes)` (e.g., `add(int, int)`). The compiler uses the signature to uniquely identify methods during overloading.
+> * **Method Header** = `Modifiers + ReturnType + MethodSignature` (e.g., `public static int add(int a, int b)`).
+
+**Q2. Can we define a method inside `main()`?**
+> **No.** Java does not allow nested methods. Every method must be declared directly inside the class body `{ ... }`, and then invoked from `main()` or another method.
+
+**Q3. Can a `void` method contain a `return;` statement?**
+> **Yes!** A `void` method cannot return a *value* (like `return 10;`), but it can use an empty `return;` statement to exit the method early based on a condition.
+
+**Q4. Name all 4 Access Modifiers in Java.**
+> `public`, `protected`, `default` (when no keyword is written), and `private`. *(Note: `default` is not written as a keyword for access control; omitting the modifier makes it package-private.)*
+
+---
+---
+
+# 📌 Topic 18: Method Calling Workflow, Formal vs. Actual Arguments
+
+## 1. Characteristics of Methods
+1. A method executes **only when it is called** (except `main()`, which is called automatically by the JVM).
+2. A method can be called **any number of times** (Code Reusability).
+3. We call a method using its **Method Signature**:
+   ```java
+   methodName(actual_arguments);
+   ```
+
+## 2. What Happens Step-by-Step When a Method Call Executes?
+
+```mermaid
+sequenceDiagram
+    participant Main as Caller Method: main()
+    participant Print as Called Method: printDetails()
+    Note over Main: 1. Prints "Main Start"
+    Main->>Print: 2. Calls printDetails() -> main() PAUSES
+    Note over Print: 3. Control transfers to printDetails()<br/>Executes from top to bottom
+    Print-->>Main: 4. Execution completes -> Control returns to main()
+    Note over Main: 5. main() RESUMES & prints "Main End"
+```
+
+### The 5 Execution Steps (From Notebook)
+1. Execution of the current (**caller**) method **pauses** at the method call line.
+2. Control transfers from the **caller method** to the **called method**.
+3. Execution of the **called method** begins from its first line.
+4. Once the called method finishes execution, control **returns back** to the caller method.
+5. Execution of the **caller method resumes** from the very next statement.
+
+---
+
+## 3. No-Argument Method vs. Parameterized Method
+
+### A. No-Argument Method
+* Declared **without** any formal parameters inside `()`.
+* **Advantage:** Very simple and easy to call (`sum();`).
+* **Disadvantage:** The caller **cannot pass dynamic data** into the method; it operates on hardcoded values every time.
+
+```java
+class NoArgDemo {
+    public static void sum() {
+        int num1 = 21;
+        int num2 = 65;
+        System.out.println("Sum: " + (num1 + num2)); // Always prints 86
+    }
+
+    public static void main(String[] args) {
+        sum();
+    }
+}
+```
+
+### B. Parameterized Method (Formal vs. Actual Arguments)
+* Declared **with** parameters inside `()` so the caller can pass different values each time.
+* **Formal Arguments (Parameters):** Variables declared in the **method definition** (`int a, int b`).
+* **Actual Arguments (Arguments):** Actual values/variables passed during the **method call** (`10, 98`).
+
+```java
+class ParameterizedDemo {
+    // 'int a' and 'int b' are FORMAL ARGUMENTS
+    public static void add(int a, int b) {
+        System.out.println("Addition: " + (a + b));
+    }
+
+    public static void main(String[] args) {
+        // '10' and '98' are ACTUAL ARGUMENTS
+        add(10, 98);   // Output: 108
+        add(50, 25);   // Output: 75
+    }
+}
+```
+
+### Example: `printDetails()` Trace (From Notebook)
+```java
+class DetailsDemo {
+    public static void printDetails() {
+        System.out.println("Name: Alex");
+        System.out.println("Age: 22");
+        System.out.println("Gender: M");
+        System.out.println("College: ABC Institute");
+        System.out.println("Status: Single");
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Main Start");
+        printDetails();
+        System.out.println("Main End");
+    }
+}
+```
+
+---
+
+## 🎯 Topic 18 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between Formal Arguments and Actual Arguments?**
+> * **Formal Arguments (Parameters)** are the variables declared in the method header during method definition (e.g., `void add(int a, int b)`).
+> * **Actual Arguments (Arguments)** are the real values or expressions passed by the caller when invoking the method (e.g., `add(10, 98)`).
+
+**Q2. Where are methods and their local variables stored during execution?**
+> Every time a method is called, the JVM pushes a new **Stack Frame** onto the **Stack Memory** containing that method's local variables and parameters. Once the method completes, its stack frame is popped (removed), and control returns to the caller's stack frame.
+
+**Q3. What happens if the number, type, or order of Actual Arguments does not match the Formal Arguments?**
+> The compiler throws a **Compile-Time Error** (`method add in class ... cannot be applied to given types`), unless Java can safely apply implicit widening (e.g., passing an `int` to a `double` parameter).
+
+# 📌 Topic 19: Type Casting (Primitive Widening & Narrowing)
+
+## 1. Core Concept & Hierarchy
+> **Type Casting:** The process of converting one type of data into another type of data.
+
+Type casting can be performed in **two ways**:
+1. **Implicit Type Casting:** Performed automatically by the Java compiler.
+2. **Explicit Type Casting:** Performed manually by the programmer using the **Type Cast Operator** `(datatype)`.
+
+```mermaid
+flowchart TD
+    TC["Type Casting"] --> PRIM["1. Primitive Type Casting<br/>(Converting one primitive type into another)"]
+    TC --> NONPRIM["2. Non-Primitive Type Casting<br/>(Object Casting — covered in OOPs)"]
+    PRIM --> WID["Widening<br/>(Smaller -> Larger)"]
+    PRIM --> NAR["Narrowing<br/>(Larger -> Smaller)"]
+    WID --> W1["• Implicit (Automatic)<br/>• Explicit (Manual)"]
+    NAR --> N1["• Explicit ONLY (Manual via Type Cast Operator)<br/>• Implicit is NOT allowed"]
+    NONPRIM --> UP["Upcasting (Implicit)"]
+    NONPRIM --> DOWN["Downcasting (Explicit)"]
+```
+
+---
+
+## 2. Primitive Type Casting Chain
+```text
+byte  <  short  <  int  <  long  <  float  <  double
+          ▲
+          │
+         char
+```
+> **Crucial Rule:** `boolean` **does NOT take part** in type casting. You cannot convert `boolean` into any other primitive data type, nor can any type be cast to `boolean` (causes Compile-Time Error).
+
+---
+
+## 3. Widening vs. Narrowing Comparison
+
+| Feature | 1. Widening | 2. Narrowing |
+| :--- | :--- | :--- |
+| **Direction** | Smaller primitive type $
+ightarrow$ Larger primitive type | Larger primitive type $
+ightarrow$ Smaller primitive type |
+| **Data Loss** | **No data loss** (larger container safely holds smaller data) | **Possibility of data loss** (truncation or overflow) |
+| **Implicit (Automatic)?** | **Yes** — Compiler converts automatically | **No** — Compiler throws `possible lossy conversion` CTE |
+| **Explicit (Manual)?** | Optional (useful in integer division expressions) | **Mandatory** using Type Cast Operator `(datatype)` |
+
+---
+
+## 4. Detailed Code Workflows & Tricky Edge Cases (From Notebook)
+
+### A. Implicit & Explicit Widening
+```java
+class WideningDemo {
+    public static void main(String[] args) {
+        byte b = 10;
+        int a = b;              // Implicit Widening (byte -> int)
+
+        int x = 10;
+        double d = x;           // Implicit Widening (int -> double -> 10.0)
+
+        // Practical Use Case: Explicit Widening to avoid integer division truncation
+        int marks = 60 + 90 + 89 + 78 + 89; // 406
+        int subjects = 5;
+
+        // If we write (marks / subjects), int / int = 81 (loses .2)
+        // Since 'subjects' is a variable, we cannot write subjects.0, so we explicitly widen:
+        double percentage = (double) marks / subjects; // 406.0 / 5 = 81.2 (Explicit Widening)
+        System.out.println("Percentage: " + percentage);
+    }
+}
+```
+
+### B. Explicit Narrowing (Using Type Cast Operator)
+* **Syntax:** `(target_datatype) variable / expression / value;`
+
+```java
+class NarrowingDemo {
+    public static void main(String[] args) {
+        double d = 10.2;
+        // int a = d;           // ❌ CTE: incompatible types: possible lossy conversion
+        int a = (int) d;        // ✅ Explicit Narrowing -> a = 10 (.2 is lost!)
+
+        double percentage = 81.2;
+        int finalPer = (int) percentage; // Explicit Narrowing -> finalPer = 81
+        System.out.println("Final Percentage: " + finalPer);
+    }
+}
+```
+
+### C. Special Compiler Trap: `long` vs. `float` Literals (From Notebook)
+Why does `long l = (long) 9845678348;` fail while `float f = (float) 10.8;` works?
+
+1. **The `long` Trap:**
+   * Any whole number written in Java is treated as an **`int` literal** by default (max value: `2,147,483,647`).
+   * `long l = 9845678348;` $
+ightarrow$ **CTE: `integer number too large`** (it exceeds `int` capacity *before* assignment even happens).
+   * `long l = (long) 9845678348;` $
+ightarrow$ **Still CTE!** Because Java must first store `9845678348` in a temporary `int` container before applying `(long)`, which fails immediately.
+   * **Solution:** Use the `L` suffix so Java creates a `long` container directly:
+     ```java
+     long l = 9845678348L; // ✅ Valid!
+     ```
+
+2. **The `float` Behavior:**
+   * Any decimal number written in Java is treated as a **`double` literal** by default (8 bytes), which easily holds `10.8`.
+   * Therefore, **both** ways work for `float`:
+     ```java
+     float f1 = (float) 10.8; // ✅ Valid (double 10.8 narrowed to float)
+     float f2 = 10.8f;        // ✅ Valid (directly created as float literal)
+     ```
+
+---
+
+## 🎯 Topic 19 — Mock Interview Q&A Bank
+
+**Q1. Why is Widening called "Implicit Casting" while Narrowing requires "Explicit Casting"?**
+> In Widening, we move data from a smaller container into a larger container (e.g., `int` to `double`), so there is **zero risk of data loss**—the compiler handles it automatically. In Narrowing, we force a larger value into a smaller container (e.g., `double` to `int`), risking truncation or overflow, so Java forces the programmer to explicitly acknowledge the data loss using `(datatype)`.
+
+**Q2. Can `char` be implicitly widened to `short` or `byte`, or vice versa?**
+> **No!** Even though `short` and `char` are both **2 bytes**, `short` is **signed** (`-32,768` to `32,767`) while `char` is **unsigned** (`0` to `65,535`). Because their ranges do not fully overlap, converting between `byte`/`short` and `char` always requires **explicit casting** (e.g., `char ch = (char) 65;`). `char` can only be implicitly widened to `int`, `long`, `float`, or `double`.
+
+**Q3. Why does `long phone = (long) 9876543210;` give a Compile-Time Error even though we used explicit casting?**
+> Because the compiler evaluates the literal `9876543210` as an `int` *before* executing the `(long)` cast operator. Since `9876543210` exceeds `Integer.MAX_VALUE` (`2,147,483,647`), compilation fails immediately. Adding `L` (`9876543210L`) tells the compiler to treat the literal itself as a `long`.
+
+**Q4. What happens if you narrow `int a = 130;` into a `byte` (`byte b = (byte) a;`)?**
+> Since `byte` holds `-128` to `127`, `130` overflows by 3 steps and wraps around in two's complement binary to **`-126`**.
+
+---
+---
+
+# 📌 Topic 20: Parameterized Methods & Calling Rules
+
+## 1. Core Concept & Syntax
+> **Parameterized Method:** A method declared with one or more **formal arguments (parameters)** inside parentheses `(...)` so that the caller can pass dynamic data into the method at runtime.
+
+### Method Definition Syntax
+```java
+modifiers returnType methodName(datatype var1, datatype var2) {
+    // Formal arguments (var1, var2) act as LOCAL VARIABLES of this method
+}
+```
+
+### Method Call Syntax
+```java
+methodName(actual_arg1, actual_arg2); // Can pass values, variables, or expressions
+```
+
+### Advantages & Trade-offs
+* **Advantage:** The caller can pass dynamic data, making the method reusable for different inputs.
+* **Disadvantage / Constraint:** The caller **cannot** call a parameterized method without passing the required matching arguments.
+
+---
+
+## 2. The 2 Mandatory Rules to Call a Parameterized Method
+When invoking a parameterized method, the compiler checks two strict conditions:
+1. **Count Match:** The **number** of actual arguments passed in the call must exactly equal the number of formal arguments in the declaration.
+2. **Type Match:** The **data type** (and order) of each actual argument must match (or implicitly widen to) the corresponding formal argument.
+
+### Call Validation Trace (From Notebook)
+Given the method declaration:
+```java
+public static void demo(int a) { }
+```
+
+| Method Call | Valid / Invalid | Reason |
+| :--- | :---: | :--- |
+| `demo(10);` | ✅ **Valid** | `10` is `int` $
+ightarrow$ exact match for `int a` |
+| `demo('a');` | ✅ **Valid** | `'a'` (`char`) implicitly widens to `int` (`97`) |
+| `demo(10.2);` | ❌ **CTE** | `10.2` is `double` $
+ightarrow$ cannot implicitly narrow to `int` |
+| `demo((int) 10.2);` | ✅ **Valid** | Explicitly narrowed to `int` (`10`) before passing |
+| `demo(10, 20);` | ❌ **CTE** | Argument count mismatch (passed 2, expected 1) |
+
+---
+
+## 3. Code Examples (From Notebook)
+
+### Example 1: Print Sum of Two Numbers
+```java
+public class Add {
+    public static void add(int a, int b) {
+        System.out.println("Sum: " + (a + b));
+    }
+
+    public static void main(String[] args) {
+        add(14, 89); // Output: Sum: 103
+    }
+}
+```
+
+### Example 2: Accept a Character & Print Its ASCII Value
+```java
+public class Ascii {
+    public static void printAscii(char ch) {
+        System.out.println("ASCII value of character '" + ch + "' is: " + (int) ch);
+    }
+
+    public static void main(String[] args) {
+        printAscii('s'); // Output: ASCII value of character 's' is: 115
+    }
+}
+```
+
+---
+
+## 🎯 Topic 20 — Mock Interview Q&A Bank
+
+**Q1. Are formal arguments considered local variables or global variables?**
+> Formal arguments are **local variables** of that method. They are created in the method's Stack Frame when the method is called and destroyed as soon as the method finishes executing.
+
+**Q2. If a method expects a `double` parameter (`void test(double d)`), can we call it with `test(10)` or `test('A')`?**
+> **Yes!** Both `int` (`10`) and `char` (`'A'`) can be **implicitly widened** to `double` (`10.0` and `65.0`), so the compiler accepts both calls automatically.
+
+**Q3. Can we declare a formal parameter as `final` (e.g., `void add(final int a, int b)`)?**
+> **Yes.** Making a formal parameter `final` prevents anyone from modifying/reassigning `a` inside the method body.
+
+---
+---
+
+# 📌 Topic 21: Methods Returning Values & The `return` Statement
+
+## 1. Returning Data Back to the Caller
+When a method needs to compute a result and send it back to the caller instead of just printing it:
+1. Specify a **non-`void` return type** in the method header (e.g., `int`, `double`, `char`, `boolean`, `String`).
+2. Use the **`return` statement** followed by a matching value, variable, or expression.
+
+### How the Caller Consumes Returned Data (2 Ways)
+1. **Store in a Variable:** Save the returned data for later use.
+   ```java
+   int res = add(14, 89);
+   System.out.println(res);
+   ```
+2. **Use Directly as an Expression / Inside Print:** Pass the method call directly inside an arithmetic expression or `System.out.println(...)`.
+   ```java
+   int n = add(89, 15) * 67;
+   System.out.println(n);
+   System.out.println(printAscii('s'));
+   ```
+> **Important Note:** A method call can be used inside an expression or `System.out.println(...)` **ONLY if its return type is non-`void`**. Calling a `void` method inside `System.out.println(voidMethod())` causes a **Compile-Time Error**.
+
+---
+
+## 2. Execution Flow Visualization (Method with Return Value)
+
+```mermaid
+sequenceDiagram
+    participant Main as Caller: main()
+    participant Add as Called: add(14, 89)
+    Main->>Add: 1. Passes actual args (14, 89) -> main() pauses
+    Note over Add: 2. Computes a + b = 103
+    Add-->>Main: 3. return 103; terminates add() & sends 103 back
+    Note over Main: 4. Stores 103 in 'res' & resumes execution
+```
+
+---
+
+## 3. The `return` Keyword & Its 4 Strict Rules
+> **`return` Statement:** A reserved keyword and **control-transfer statement** that immediately stops the execution of the current method and transfers control (along with optional data) back to the caller.
+
+* **Syntax:** `return value / variable / expression;`
+
+### The 4 Rules of `return`
+1. **Mandatory for Non-`void` Methods:** If a method's return type is anything other than `void`, a `return` statement returning a compatible value is **compulsory** across all execution paths.
+2. **Optional for `void` Methods:** If the return type is `void`, writing `return;` (with **no value**) is optional and simply exits the method early.
+3. **Single Value Only:** A `return` statement in Java can return **only one value** at a time *(to return multiple values, wrap them in an Array or an Object)*.
+4. **Must Be the Last Statement of Its Block:** Any code written immediately after a `return` statement inside the same block becomes an **Unreachable Statement** $
+ightarrow$ **Compile-Time Error**.
+
+---
+
+## 4. Complete Code Examples (From Notebook)
+
+### Example 1: Method Returning Sum of 2 Numbers
+```java
+public class Add {
+    public static int add(int a, int b) {
+        return a + b; // Computes sum and returns int back to caller
+    }
+
+    public static void main(String[] args) {
+        // Way 1: Store returned value in a variable
+        int res = add(14, 89);
+        System.out.println(res); // Output: 103
+
+        // Way 2: Use method call directly inside an expression
+        int n = add(89, 15) * 67;
+        System.out.println(n);   // Output: 6968
+    }
+}
+```
+
+### Example 2: Method Accepting `char` and Returning Its ASCII `int` Value
+```java
+public class Ascii {
+    public static int getAscii(char ch) {
+        return ch; // Implicit widening: char 'ch' automatically widens to int return type!
+    }
+
+    public static void main(String[] args) {
+        System.out.println(getAscii('s')); // Output: 115
+    }
+}
+```
+
+---
+
+## 🎯 Topic 21 — Mock Interview Q&A Bank
+
+**Q1. In `public static int getAscii(char ch) { return ch; }`, why didn't we need `(int) ch` in the `return` statement?**
+> Because the method's return type is `int` (4 bytes) and `ch` is `char` (2 bytes). Java automatically performs **implicit widening** from `char` to `int` when returning the value.
+
+**Q2. Can a method have multiple `return` statements?**
+> **Yes**, inside conditional branches (`if-else` or `switch`), as long as only **one** `return` statement executes per method call and every possible path returns a value (for non-`void` methods). However, writing two `return` statements sequentially in the same block causes an **Unreachable Statement Compile-Time Error**.
+
+**Q3. Can we return an `int` value from a method whose return type is `double`?**
+> **Yes**, because `int` implicitly widens to `double`. However, returning a `double` from a method with an `int` return type causes a **Compile-Time Error** unless explicitly cast with `(int)`.
+
+**Q4. What happens if you call a non-`void` method like `add(10, 20);` without storing or printing its returned value?**
+> It **compiles and executes completely fine**—the returned value (`30`) is simply discarded by the caller.
+
