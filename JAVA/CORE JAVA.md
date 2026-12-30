@@ -3068,3 +3068,528 @@ ightarrow$ **`0`** (Object `0x1` follows its internal class metadata pointer to 
 > 2. **Non-Static Initializers / Instance Blocks** (top-to-bottom, **every time** `new` is called)
 > 3. **Constructor Body** (**every time** `new` is called, immediately after non-static blocks finish)
 
+# 📌 Topic 35: Object-Oriented Programming (OOP) & Encapsulation
+
+## 1. Core Concept & Bottom-Up Design
+> **Object-Oriented Programming (OOP):** A programming paradigm that helps developers build real-world applications (such as Uber, Ola, Flipkart) by modeling software around **real-world entities**, storing both their **properties (data)** and **behaviors (actions)** together.
+
+### Bottom-Up Design Approach
+To build an OOP application, Java follows a **3-step Bottom-Up Design**:
+1. **Step 1 — Analyse the Real-World Object:**
+   * Identify its **Properties / Attributes** (data members).
+   * Identify its **Actions / Behaviors** (member functions).
+2. **Step 2 — Design the Blueprint:** Create a `class` containing those variables and methods.
+3. **Step 3 — Instantiate the Class:** Create physical objects in Heap memory using `new`.
+
+### The 4 Pillars (Design Principles) of OOP
+1. **Encapsulation**
+2. **Inheritance**
+3. **Polymorphism**
+4. **Abstraction**
+
+---
+
+## 2. Encapsulation & Data Hiding
+> **Encapsulation:** The process of wrapping/binding **data members (properties/variables)** and **function members (actions/methods)** together inside a single unit (`class`) and protecting them using **access modifiers** (`private`).
+
+### Real-World Example: `ATM` Class (From Notebook)
+```mermaid
+flowchart TB
+    subgraph ATM ["Class: ATM (Encapsulated Unit)"]
+        ATTR["Properties / Attributes (Data Members)<br/>• private int atmId<br/>• private String location<br/>• private double money"]
+        BEH["Behaviours / Actions (Function Members)<br/>• public void withdraw()<br/>• public void deposit()<br/>• public void balanceCheck()"]
+    end
+```
+
+### Advantage: Data Hiding
+> **Data Hiding:** Restricting direct external access to an object's sensitive attributes (`private`) and providing **controlled, validated access** exclusively through `public` methods (**Getters** and **Setters**).
+
+```mermaid
+flowchart LR
+    EXT["External Code / User"] -- "❌ Direct Access Blocked<br/>(private variables)" --> PRIV["private rollNo, name, age, collegeName"]
+    EXT -- "✅ Controlled Read / Modify" --> GS["Public Getters & Setters<br/>getAge() / setAge()"]
+    GS -- "Validates & Accesses" --> PRIV
+```
+
+* **2 Key Advantages of Data Hiding:**
+  1. **Security:** Prevents unauthorized or accidental corruption of internal object state.
+  2. **Validation:** Allows the developer to verify incoming data inside setter methods before storing it (e.g., rejecting `age < 18`).
+
+---
+
+## 3. Complete Encapsulated `Student` & `StudentDriver` Implementation (From Notebook)
+
+```java
+// Fully Encapsulated Java Bean Class
+public class Student {
+    // 1. Private Data Members (Data Hiding)
+    private int rollNo;
+    private String name;
+    private int age;
+    private String collegeName;
+
+    // 2. Public No-Arg Constructor
+    public Student() {
+    }
+
+    // 3. Public Getters & Setters (with Validation in setAge)
+    public int getRollNo() {
+        return rollNo;
+    }
+
+    public void setRollNo(int rollNo) {
+        this.rollNo = rollNo;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        if (age < 18) {
+            System.out.println("Invalid Age");
+            return; // Rejects invalid data before modifying this.age
+        }
+        this.age = age;
+    }
+
+    public String getCollegeName() {
+        return collegeName;
+    }
+
+    public void setCollegeName(String collegeName) {
+        this.collegeName = collegeName;
+    }
+}
+
+// Driver Class
+public class StudentDriver {
+    public static void main(String[] args) {
+        Student s1 = new Student();
+        Student s2 = new Student();
+        Student s3 = new Student();
+
+        s1.setRollNo(1);
+        s1.setName("Sahil");
+        s1.setAge(22);
+        s1.setCollegeName("NHITM");
+
+        s2.setRollNo(2);
+        s2.setName("Swasti");
+        s2.setAge(22);
+        s2.setCollegeName("CSMU");
+
+        s3.setRollNo(3);
+        s3.setName("Akshay");
+        s3.setAge(22);
+        s3.setCollegeName("NHITM");
+
+        System.out.println(s1.getRollNo());
+        System.out.println(s1.getName());
+        System.out.println(s1.getAge());
+        System.out.println(s1.getCollegeName());
+    }
+}
+```
+
+---
+
+## 🎯 Topic 35 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between Encapsulation and Data Hiding?**
+> * **Encapsulation** is the bundling of data (variables) and methods that operate on that data into a single unit (`class`).
+> * **Data Hiding** is a security mechanism achieved *through* encapsulation by marking variables `private` so external classes cannot access them directly without going through controlled `public` methods.
+
+**Q2. How can you make a class Read-Only or Write-Only in Java?**
+> * **Read-Only Class:** Declare all fields `private` and provide **only `public` getter methods** (no setters).
+> * **Write-Only Class:** Declare all fields `private` and provide **only `public` setter methods** (no getters).
+
+**Q3. What is a Java Bean class?**
+> A standard Java class that follows 3 conventions: (1) has a `public` no-argument constructor, (2) declares all properties as `private`, and (3) provides `public` `getXxx()` and `setXxx()` methods for accessing those properties.
+
+---
+---
+
+# 📌 Topic 36: Object Relationships & `HAS-A` Relationship (Early vs. Lazy Instantiation)
+
+## 1. What is a Relationship?
+> **Relationship:** A connection established between two or more objects/classes so they can collaborate and reuse functionality.
+
+```mermaid
+flowchart TD
+    REL["Relationships in Java"] --> HASA["1. HAS-A Relationship<br/>(Association — Object Dependency)"]
+    REL --> ISA["2. IS-A Relationship<br/>(Inheritance — Parent & Child)"]
+    HASA --> COMP["a) Composition<br/>(Strong Association / Owned Lifecycle)"]
+    HASA --> AGG["b) Aggregation<br/>(Weak Association / Independent Lifecycle)"]
+```
+
+---
+
+## 2. `HAS-A` Relationship & How to Achieve It
+> **`HAS-A` Relationship:** When one object (**Depending / Container Object**) is dependent on another object (**Dependent / Content Object**).
+> * *Examples:* A **Car HAS-A Engine**, a **Phone HAS-A SIM**, **Flipkart HAS-A Products, Seller, User, and Address**.
+
+### How to Implement `HAS-A` in Java (2 Steps)
+1. **Step 1:** Declare a **reference variable** of the dependent class inside the depending class (`Engine e;`).
+2. **Step 2 (Instantiation):** Create an instance of the dependent object (`new Engine()`) and store its memory reference (`0x2`) inside the depending object (`0x1`).
+
+```mermaid
+flowchart LR
+    subgraph STACK ["Stack"]
+        C["Car c = 0x1"]
+    end
+    subgraph HEAP ["Heap Memory"]
+        CAR["Car Object (0x1 — Depending)<br/>• brand, colour, type<br/>• Engine e = 0x2"]
+        ENG["Engine Object (0x2 — Dependent)<br/>• double hp = 148.0"]
+    end
+    C --> CAR
+    CAR -- "Holds Reference (0x2)" --> ENG
+```
+
+---
+
+## 3. Design Techniques for Dependent Object Creation
+
+### Technique 1: Early Instantiation (Using Initializer)
+* The dependent object is created **immediately at the exact moment** the depending object is instantiated (via a single-line or multi-line initializer).
+
+```java
+public class Engine {
+    private double hp;
+
+    public Engine(double hp) {
+        super();
+        this.hp = hp;
+    }
+
+    public double getHp() {
+        return hp;
+    }
+
+    public void setHp(double hp) {
+        this.hp = hp;
+    }
+}
+
+public class Car {
+    private String brand;
+    private String colour;
+    private String type;
+
+    // Early Instantiation: Engine object is created automatically when Car is created
+    private Engine e = new Engine(148.0);
+
+    public Car(String brand, String colour, String type) {
+        this.brand = brand;
+        this.colour = colour;
+        this.type = type;
+    }
+
+    public String getBrand() { return brand; }
+    public void setBrand(String brand) { this.brand = brand; }
+
+    public String getColour() { return colour; }
+    public void setColour(String colour) { this.colour = colour; }
+
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+
+    public Engine getE() { return e; }
+    public void setE(Engine e) { this.e = e; }
+}
+
+public class CarDriver {
+    public static void main(String[] args) {
+        Car c = new Car("Volvo", "Black", "SUV");
+        // Method Chaining across HAS-A objects:
+        System.out.println(c.getE().getHp()); // Output: 148.0
+    }
+}
+```
+
+### Technique 2: Lazy Instantiation (Using a Helper Method)
+* The dependent object is **NOT** created when the container object is created (its reference stays `null`). Instead, it is created **later on demand** only when a dedicated **Helper Method** is called.
+
+```java
+public class Passport {
+    private String pId;
+
+    public Passport(String pId) {
+        this.pId = pId;
+    }
+
+    public String getpId() { return pId; }
+    public void setpId(String pId) { this.pId = pId; }
+}
+
+public class Person {
+    private String name;
+    private int age;
+    private String address;
+    private Passport p; // Starts as null (Lazy)
+
+    public Person(String name, int age, String address) {
+        this.name = name;
+        this.age = age;
+        this.address = address;
+    }
+
+    // Helper Method for Lazy Instantiation
+    public void createPassport(String pId) {
+        p = new Passport(pId);
+    }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
+
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+
+    public Passport getP() { return p; }
+    public void setP(Passport p) { this.p = p; }
+}
+
+public class PersonDriver {
+    public static void main(String[] args) {
+        Person p1 = new Person("Atharva", 23, "Pune");
+        System.out.println(p1.getP()); // Output: null (Passport not created yet)
+
+        // Trigger Lazy Instantiation via Helper Method
+        p1.createPassport("137xyz");
+        System.out.println(p1.getP());           // Output: Passport@1234 (Reference address)
+        System.out.println(p1.getP().getpId());  // Output: 137xyz
+    }
+}
+```
+
+---
+
+## 4. Composition vs. Aggregation (Types of `HAS-A`)
+
+| Feature | Composition (Strong `HAS-A`) | Aggregation (Weak `HAS-A`) |
+| :--- | :--- | :--- |
+| **Association Strength** | **Strong association** (Part-Of relationship) | **Weak association** (Has-A relationship) |
+| **Lifecycle Dependency** | Content object **cannot exist** without the owning object. Destroying the owner destroys the content. | Content object **can exist independently**. Destroying the container does NOT destroy the content. |
+| **Typical Instantiation** | Usually **Early Instantiation** (created inside owner class) | Usually **Lazy Instantiation** or passed via constructor/setter |
+| **Real-World Example** | **House & Room** (`class House { Room r = new Room(); }`) | **Department & Teacher**, **Phone & SIM** |
+
+---
+
+## 🎯 Topic 36 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between Early Instantiation and Lazy Instantiation?**
+> * **Early Instantiation:** The dependent object is created at the exact same time as the depending object (e.g., `Engine e = new Engine();` inside `Car`), ensuring it is always ready to use.
+> * **Lazy Instantiation:** The dependent object is only created when explicitly requested via a helper method (e.g., `p1.createPassport("137xyz")`), saving Heap memory when the dependent object isn't always needed.
+
+**Q2. How do Composition and Aggregation differ in terms of object lifecycle?**
+> In **Composition** (like a `House` and a `Room`), the container owns the content object—if the `House` is destroyed, the `Room` ceases to exist. In **Aggregation** (like a `Department` and a `Teacher`, or a `Phone` and a `SIM`), both objects have independent lifecycles—if the `Department` closes, the `Teacher` still exists.
+
+**Q3. Why should you prefer `HAS-A` (Composition/Aggregation) over `IS-A` (Inheritance) when two classes don't share a true parent-child type relationship?**
+> Because `IS-A` tightly couples a subclass to a superclass (and Java only allows single class inheritance), whereas `HAS-A` gives flexible code reuse without exposing internal superclass implementation details.
+
+---
+---
+
+# 📌 Topic 37: `IS-A` Relationship & Inheritance
+
+## 1. Core Concept
+> **`IS-A` Relationship:** A parent–child relationship between two classes where the **parent class** represents a **generalized entity** and the **child class** represents a **specialized entity** (e.g., a **Neurologist IS-A Doctor**).
+
+```mermaid
+flowchart BT
+    CHILD["Child / Subclass / Derived Class:<br/>Neurologist (Specialized Object)<br/>• String surgeon<br/>• neurologySurgery()"] -- "IS-A (extends)" --> PARENT["Parent / Superclass / Base Class:<br/>Doctor (Generalized Object)<br/>• int dlNo<br/>• checkup(), ecg()"]
+```
+
+> **Inheritance:** The OOP mechanism by which one class (**Subclass / Child / Derived Class**) acquires all accessible properties (variables) and behaviors (methods) of another class (**Superclass / Parent / Base Class**).
+
+### How to Achieve Inheritance in Java (2 Keywords)
+1. **`extends`:** Used between **two classes** (`class B extends A`) or **two interfaces** (`interface B extends A`).
+2. **`implements`:** Used between a **class and an interface** (`class B implements A`).
+
+---
+
+## 2. Member Access Rules & Heap Memory Model (From Notebook)
+
+```java
+public class A {
+    int a = 10;
+}
+
+public class B extends A {
+    int b = 20;
+}
+
+public class Driver {
+    public static void main(String[] args) {
+        // 1. Subclass Object
+        B b = new B();
+        System.out.println(b.a);          // 10 (Inherited from A)
+        System.out.println(b.b);          // 20 (Own member of B)
+        System.out.println(b.toString()); // Inherited from java.lang.Object!
+
+        // 2. Superclass Object
+        A a = new A();
+        System.out.println(a.a);          // 10 (Own member of A)
+        System.out.println(a.toString()); // Inherited from java.lang.Object
+        // System.out.println(a.b);       // ❌ CTE: Superclass reference CANNOT access subclass members!
+    }
+}
+```
+
+### Heap Object Structure for `B b = new B();` (`0x1`)
+When you instantiate the subclass `B`, the JVM allocates a **single combined object (`0x1`)** in Heap memory that contains:
+1. `java.lang.Object` members (default root superclass of every Java class)
+2. `class A` non-static members (`a = 10`)
+3. `class B` non-static members (`b = 20`)
+
+### Access Summary Rules
+* With a **Subclass object reference (`b`)**, you can access **both** parent class (`static` & `non-static`) and child class members.
+* With a **Subclass name (`B.staticVar`)**, you can access `static` members of the parent class.
+* With a **Superclass reference (`a`)**, you **cannot** access members declared in the subclass (`a.b` $
+ightarrow$ **CTE**).
+* **What CANNOT be inherited?** `private` members (not visible outside their class) and **Constructors** (not class members—they are invoked via `super()`).
+
+---
+
+## 🎯 Topic 37 — Mock Interview Q&A Bank
+
+**Q1. What is the default superclass of every class in Java?**
+> **`java.lang.Object`** is the implicit root superclass of every predefined and user-defined class in Java, which is why every object automatically has methods like `toString()`, `equals()`, and `hashCode()`.
+
+**Q2. Are Constructors inherited in Java?**
+> **No!** Constructors are **not** inherited because they are special initializers belonging to their specific class name, not regular class members. However, a subclass constructor automatically calls its parent class constructor using **`super()`**.
+
+**Q3. Can a Subclass access `private` variables or methods of its Superclass?**
+> **No.** `private` members are strictly visible only inside the class where they are declared. A subclass can only interact with `private` superclass fields if the superclass provides `public` or `protected` getters/setters.
+
+---
+---
+
+# 📌 Topic 38: `super()` Statement vs. `super` Keyword
+
+## 1. Call to `super()` Statement
+> **`super()` Statement:** A constructor-calling statement used inside a subclass constructor to invoke the **immediate parent class constructor**, loading and initializing parent class non-static members inside the subclass object.
+
+### The 4 Characteristics of `super()` (From Notebook)
+1. **Constructor-Only:** `super()` can **only** be written inside a **constructor body**.
+2. **Must Be First Instruction:** `super(...)` **must be the very first line** inside a constructor.
+3. **Mutually Exclusive with `this()`:** You **cannot** use both `super()` and `this()` inside the same constructor because both demand to be the first statement.
+4. **Implicit vs. Explicit:**
+   * If you do not write `super()` or `this()`, the **compiler automatically inserts `super();`** (no-arg) as the first line.
+   * If the parent class has **only parameterized constructors** (no no-arg constructor), the programmer **must explicitly write `super(args...);`** in the child constructor, otherwise compilation fails!
+
+### Complete Code Example: `Person` & `Student` Constructor Chaining (From Notebook)
+```java
+public class Person {
+    String name;
+    int age;
+
+    public Person() {
+        super(); // Calls Object()
+    }
+
+    public Person(String name, int age) {
+        super();
+        this.name = name;
+        this.age = age;
+    }
+}
+
+public class Student extends Person {
+    int rollNo;
+    String schoolName;
+    char sec;
+
+    public Student() {
+        super(); // Calls Person()
+    }
+
+    public Student(String name, int age, int rollNo, String schoolName, char sec) {
+        super(name, age); // Explicitly calls Person(String, int) to initialize parent fields!
+        this.rollNo = rollNo;
+        this.schoolName = schoolName;
+        this.sec = sec;
+    }
+}
+
+public class StudentDriver {
+    public static void main(String[] args) {
+        Student s1 = new Student("Sheela", 23, 123, "ABC", 'a');
+        System.out.println(s1.name + " | " + s1.age + " | " + s1.rollNo + " | " + s1.schoolName + " | " + s1.sec);
+    }
+}
+```
+
+---
+
+## 2. The `super` Keyword
+> **`super` Keyword:** A predefined non-static reference variable used inside a **subclass non-static context** (non-static method or constructor) to directly access **parent class members** (`super.variable` or `super.method()`), especially when the child class defines a variable or overridden method with the **exact same name** (shadowing).
+
+### Code Example: Resolving Variable Shadowing Across Inheritance (From Notebook)
+```java
+class A {
+    int age = 20;
+}
+
+class B extends A {
+    int age = 40; // Shadows parent class 'age'
+
+    public void printAge() {
+        System.out.println(age);       // Output: 40 (Subclass 'age')
+        System.out.println(super.age); // Output: 20 (Superclass 'age' accessed via super)
+    }
+
+    public static void main(String[] args) {
+        B obj = new B();
+        obj.printAge();
+    }
+}
+```
+
+---
+
+## 3. Master Comparison Tables (From Notebook)
+
+### Table A: `super` Keyword vs. `super()` Statement
+
+| Feature | `super` Keyword | `super()` Statement |
+| :--- | :--- | :--- |
+| **Definition** | Reference variable pointing to the immediate parent class instance context. | Constructor-calling statement used to invoke the immediate parent class constructor. |
+| **What It Accesses** | Calls parent class **variables** (`super.x`) and **methods** (`super.m1()`). | Calls parent class **constructors only** (`super()` / `super(args)`). |
+| **Position in Body** | Can be used **at any line** inside a subclass non-static method or constructor. | **Must be the first statement** inside a subclass constructor. |
+| **If Omitted** | Nothing happens automatically (child members shadow parent members). | Compiler **automatically inserts `super();`** (no-arg call) as the first line. |
+
+### Table B: `super()` Statement vs. `this()` Statement
+
+| Feature | `super()` | `this()` |
+| :--- | :--- | :--- |
+| **Purpose** | Calls the **parent class** constructor. | Calls another constructor in the **same class**. |
+| **Scope** | Refers to the **superclass**. | Refers to the **current class**. |
+| **Usage** | Used inside a **subclass constructor** (requires Inheritance). | Used inside **any constructor of the same class** (no inheritance needed). |
+| **Position** | **Must be the first statement** in the constructor. | **Must be the first statement** in the constructor. |
+| **Parameters** | Can pass arguments to match a parent parameterized constructor. | Can pass arguments to match an overloaded constructor in the same class. |
+| **Constructor Chaining** | Chains **upward** to the parent class constructor. | Chains **horizontally** to another constructor in the same class. |
+
+---
+
+## 🎯 Topic 38 — Mock Interview Q&A Bank
+
+**Q1. Can we use the `super` keyword inside `main()` or any `static` method?**
+> **No!** Just like `this`, `super` is a non-static reference tied to an object instance. Using `super` inside a `static` method throws a **Compile-Time Error** (`non-static variable super cannot be referenced from a static context`).
+
+**Q2. What happens if `class A` defines `public A(int x)` (and no no-arg constructor), and `class B extends A` does not define any constructor?**
+> Compilation fails with a **Compile-Time Error**! Because `B` has no constructor, the compiler inserts a default constructor `B() { super(); }`, which tries to call a no-arg `A()` constructor that does not exist in `class A`.
+
+**Q3. Can we use `super.super.age` in Multilevel Inheritance (`C extends B extends A`) to reach grandparent `A`?**
+> **No!** Java strictly forbids `super.super` (`<identifier> expected` Compile-Time Error) because bypassing an immediate parent class breaks encapsulation.
