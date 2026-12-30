@@ -1853,3 +1853,964 @@ public class Ascii {
 **Q4. What happens if you call a non-`void` method like `add(10, 20);` without storing or printing its returned value?**
 > It **compiles and executes completely fine**—the returned value (`30`) is simply discarded by the caller.
 
+# 📌 Topic 22: Method Overloading & Compile-Time Binding
+
+## 1. Core Concept & Rules
+> **Method Overloading:** The process of creating multiple methods inside the same class with the **same method name** but **different parameter lists (method signatures)**.
+
+### Rules to Achieve Method Overloading
+1. **Same Method Name:** All overloaded methods must share the exact same name.
+2. **Different Argument List:** The parameter list inside `(...)` **must differ** in at least one of the following ways:
+   * **Length (Number of arguments):** e.g., `add(int a, int b)` vs. `add(int a, int b, int c)`
+   * **Data Type of arguments:** e.g., `add(int a, int b)` vs. `add(double a, double b)`
+   * **Sequence / Order of data types:** e.g., `login(String user, int id)` vs. `login(int id, String user)`
+3. **Return Type & Modifiers:** Can be the same or different. **Changing ONLY the return type does NOT overload a method** and causes a Compile-Time Error (`method is already defined`).
+
+### Code Example (From Notebook)
+```java
+public class Addition {
+    public static int add(int a, int b) {
+        return a + b;
+    }
+
+    public static int add(int a, int b, int c) {
+        return a + b + c;
+    }
+
+    public static int add(int a, int b, int c, int d) {
+        return a + b + c + d;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(1, 2));          // Binds to 2-arg add() -> Output: 3
+        System.out.println(add(3, 7, 9));       // Binds to 3-arg add() -> Output: 19
+        System.out.println(add(1, 2, 3, 4));    // Binds to 4-arg add() -> Output: 10
+    }
+}
+```
+
+---
+
+## 2. Compile-Time Binding (Static / Early Binding)
+> **Compile-Time Binding:** The process by which the **Java Compiler (`javac`)** connects (binds) a method call statement with its matching method definition **at compile time** by inspecting the **actual arguments** and **formal arguments**.
+
+Because the compiler resolves overloaded methods before the program even runs, Method Overloading is also called **Compile-Time Polymorphism** or **Static Polymorphism**.
+
+### Compiler Binding Resolution Diagram (From Notebook)
+Suppose a class has two overloaded methods:
+1. `public static void demo(int a, int b)`
+2. `public static void demo(double d)`
+
+```mermaid
+flowchart LR
+    C1["demo(3, 4);"] -- "Exact Match (int, int)" --> M1["demo(int a, int b)"]
+    C2["demo('a', 3);"] -- "Implicit Widening ('a' -> 97)" --> M1
+    C3["demo(50);"] -- "Implicit Widening (50 -> 50.0)" --> M2["demo(double d)"]
+    C4["demo('a');"] -- "Implicit Widening ('a' -> 97.0)" --> M2
+    C5["demo(3.4);"] -- "Exact Match (double)" --> M2
+```
+
+### Step-by-Step Resolution Priority
+When resolving an overloaded call, the compiler follows a strict priority order:
+1. **Exact Type Match** *(e.g., `demo(3, 4)` matches `demo(int, int)`)*
+2. **Implicit Widening** *(e.g., `demo('a')` widens `char` $
+ightarrow$ `int` $
+ightarrow$ `double` if no `char` or `int` version exists)*
+3. **Autoboxing / Varargs** *(if no primitive match is found)*
+
+---
+
+## 🎯 Topic 22 — Mock Interview Q&A Bank
+
+**Q1. Can we overload a method by changing ONLY its return type (e.g., `int add(int a, int b)` and `double add(int a, int b)`)?**
+> **No!** The compiler ignores the return type when checking method signatures. Having two methods with the exact same name and parameter list throws a **Compile-Time Error** (`method add(int, int) is already defined`).
+
+**Q2. What happens if a class has both `demo(int a, double b)` and `demo(double a, int b)`, and you call `demo(10, 20)`?**
+> The compiler throws an **Ambiguous Method Call Compile-Time Error** (`reference to demo is ambiguous`), because `10` can widen to `double` in the second method and `20` can widen to `double` in the first method—neither is a more specific match!
+
+**Q3. Can we overload `static` methods, `private` methods, `final` methods, and `main()`?**
+> **Yes, all of them!** Method overloading happens within the same class at compile time, so `static`, `private`, `final`, and even `main()` can be overloaded as long as their parameter lists differ.
+
+---
+---
+
+# 📌 Topic 23: Class Members — Static vs. Non-Static Methods
+
+## 1. Classification of Class Members
+Every member declared inside a Java class belongs to one of two categories:
+
+```mermaid
+flowchart TD
+    CM["Class Members"] --> ST["1. Static Members (Class-Level)<br/>Loaded once into Static Pool Area (SPA)"]
+    CM --> NST["2. Non-Static Members (Object-Level)<br/>Loaded into Heap Object upon 'new'"]
+    ST --> S1["• Static Variables"]
+    ST --> S2["• Static Methods"]
+    ST --> S3["• Static Initializers (Blocks)"]
+    NST --> NS1["• Non-Static Variables (Instance Vars)"]
+    NST --> NS2["• Non-Static Methods (Instance Methods)"]
+    NST --> NS3["• Non-Static Initializers (Blocks)"]
+    NST --> NS4["• Constructors"]
+```
+
+---
+
+## 2. Static Methods & How to Call Them
+> **Static Method:** A method declared with the `static` non-access modifier. It belongs to the **class** rather than any individual object and is loaded once into the **Static Pool Area (SPA)** in Heap memory before `main()` starts.
+
+### A. Calling a Static Method in the SAME Class (2 Ways)
+1. **Directly by Method Name:** `print();`
+2. **Using Class Name as Reference:** `Demo.print();` *(Recommended for clarity)*
+
+```java
+public class Demo {
+    public static void print() {
+        System.out.println("Demo Static");
+    }
+
+    public static void main(String[] args) {
+        print();        // Way 1: Direct call (same class)
+        Demo.print();   // Way 2: Using ClassName
+    }
+}
+```
+
+### B. Calling a Static Method in a DIFFERENT Class (Same Package)
+* Must be called using **`ClassName.methodName();`** (direct call without class name causes CTE because the compiler searches the current class first).
+
+```java
+public class Test {
+    public static void main(String[] args) {
+        Demo.print();   // Accessing static method of Demo class inside Test class
+    }
+}
+```
+
+---
+
+## 3. Non-Static Methods & How to Call Them
+> **Non-Static Method (Instance Method):** A method declared **without** the `static` modifier. It belongs to an **Object (Instance)** of the class.
+
+### How to Call a Non-Static Method (From a Static Context like `main()`)
+Whether you are inside the **same class** or a **different class**, calling a non-static method from a `static` method requires **2 mandatory steps**:
+1. **Create an Object (Instance)** using the `new` keyword:
+   ```java
+   ClassName refVar = new ClassName();
+   ```
+2. **Invoke the method using the Object Reference variable and dot (`.`) operator:**
+   ```java
+   refVar.methodName();
+   ```
+
+```java
+public class Demo {
+    public void task() {
+        System.out.println("Demo non-static task");
+    }
+
+    public void task1() {
+        System.out.println("Demo non-static task1");
+    }
+
+    public static void main(String[] args) {
+        Demo d = new Demo(); // Step 1: Object creation in Heap
+        d.task();            // Step 2: Call via object reference 'd'
+        d.task1();
+    }
+}
+```
+
+### Quick Access Matrix (Static vs. Non-Static Calls)
+
+| Caller Method Type | Calling a **Static** Method | Calling a **Non-Static** Method |
+| :--- | :--- | :--- |
+| **From a `static` method** | ✅ Direct (`m1()`) or `ClassName.m1()` | ❌ Direct call gives CTE $
+ightarrow$ **Must create Object** (`obj.m1()`) |
+| **From a `non-static` method** | ✅ Direct (`m1()`) or `ClassName.m1()` | ✅ Direct (`m1()`) *(uses current `this` object)* |
+
+---
+
+## 🎯 Topic 23 — Mock Interview Q&A Bank
+
+**Q1. Why can't we call a non-static method directly inside `main()` without creating an object?**
+> Because `main()` is `static` and executes before any object exists in Heap memory. Non-static methods only get loaded into memory when an object is instantiated using the `new` keyword, so the JVM needs an object reference to know which object's method to execute.
+
+**Q2. Can we call a `static` method using an object reference (e.g., `Demo d = new Demo(); d.print();`)?**
+> **Yes, it compiles and runs** (because every object maintains a one-way link to its class's Static Pool Area), **but it is strongly discouraged** in real-world coding because it misleads readers into thinking `print()` is an instance method. Always use `ClassName.methodName()`.
+
+**Q3. Why can a non-static method call another non-static method directly without `new`, whereas a static method cannot?**
+> Because to enter a non-static method in the first place, an object **must already exist** (`this`), so any direct non-static call inside it automatically runs on that same current object.
+
+---
+---
+
+# 📌 Topic 24: Packages & The `import` Statement
+
+## 1. Core Concept
+> **Package:** A folder/directory mechanism in Java used to group related classes, interfaces, and sub-packages together, avoiding naming conflicts and controlling access.
+
+### Visual Package Architecture (From Notebook)
+
+```mermaid
+flowchart LR
+    subgraph P1 ["Package 1 (package1)"]
+        EX["Example.java<br/>public class Example {<br/>  public static void print() { }<br/>}"]
+        TS["Test.java (Same Package)<br/>class Test {<br/>  psvm() { Example.print(); }<br/>}"]
+    end
+    subgraph P2 ["Package 2 (package2)"]
+        DR["Driver.java (Different Package)<br/>import package1.Example;<br/>class Driver {<br/>  psvm() { Example.print(); }<br/>}"]
+    end
+    EX -. "No import needed<br/>(Same Package)" .-> TS
+    EX -- "import package1.Example;<br/>(Cross-Package)" --> DR
+```
+
+## 2. Rules for Cross-Package Access
+1. **Same Package:** Classes inside the **same package** can access each other directly without an `import` statement (e.g., `Test` calling `Example.print()` inside `package1`).
+2. **Different Package:** To use a class located in a **different package**, you **must** import it first using the `import` keyword.
+3. **Syntax:**
+   ```java
+   import fullyQualifiedPackageName.ClassName;   // Imports a single specific class (Recommended)
+   import fullyQualifiedPackageName.*;           // Wildcard import: imports all public classes in that package
+   ```
+4. **Visibility Requirement:** Both the target **class** (`public class Example`) and its **method/variable** (`public static void print()`) **must be declared `public`** to be accessible from another package!
+
+### Code Example (Across Two Packages)
+```java
+// File 1: package1/Example.java
+package package1;
+
+public class Example {
+    public static void print() {
+        System.out.println("Hello from package1.Example!");
+    }
+}
+```
+```java
+// File 2: package2/Driver.java
+package package2;
+
+import package1.Example; // Importing class from package1
+
+public class Driver {
+    public static void main(String[] args) {
+        Example.print(); // Output: Hello from package1.Example!
+    }
+}
+```
+
+---
+
+## 🎯 Topic 24 — Mock Interview Q&A Bank
+
+**Q1. Why do we need to `import java.util.Scanner`, whereas we NEVER need to `import java.lang.System` or `java.lang.String`?**
+> Because the **`java.lang` package is imported automatically by default** into every Java source file by the compiler. All other packages (like `java.util`, `java.io`, `java.sql`) must be explicitly imported.
+
+**Q2. Does `import java.util.*;` import classes inside sub-packages like `java.util.regex`?**
+> **No!** The wildcard `*` only imports classes directly inside `java.util`, **not** classes inside sub-packages. Sub-packages must be imported separately (`import java.util.regex.*;`).
+
+**Q3. Can we import a class that has `default` (package-private) access into another package?**
+> **No!** Even if you write the `import` statement, the compiler will throw an error (`class is not public in package; cannot be accessed from outside package`). A class must be `public` to be used across packages.
+
+---
+---
+
+# 📌 Topic 25: Dynamic Read & The `Scanner` Class
+
+## 1. What is Dynamic Read?
+> **Dynamic Read:** The process of a Java application accepting input data from the end-user **at runtime (during program execution)** rather than using hardcoded values written by the programmer.
+
+### Why Do We Need the `Scanner` Class?
+* `Scanner` is a predefined class in the **`java.util`** package.
+* It provides **non-static methods** to connect to an input stream (`System.in` — the keyboard), read user input, and automatically convert it into the required Java data type (`int`, `double`, `String`, etc.).
+
+---
+
+## 2. The 3 Mandatory Steps to Read User Input
+
+```mermaid
+flowchart LR
+    S1["Step 1: Import Scanner<br/>import java.util.Scanner;"] --> S2["Step 2: Create Scanner Object<br/>Scanner sc = new Scanner(System.in);"]
+    S2 --> S3["Step 3: Call Non-Static Method<br/>int age = sc.nextInt();"]
+```
+
+1. **Step 1 — Import the `Scanner` class:**
+   ```java
+   import java.util.Scanner;
+   ```
+   *(Where `import` is a Java keyword used to bring external classes/interfaces from a package into our program.)*
+2. **Step 2 — Create an Object of `Scanner` connected to keyboard input (`System.in`):**
+   ```java
+   Scanner sc = new Scanner(System.in);
+   ```
+3. **Step 3 — Call the appropriate non-static method using the `sc` reference:**
+   ```java
+   int num = sc.nextInt();
+   ```
+
+---
+
+## 3. Complete `Scanner` Methods Reference Table (From Notebook)
+
+| No. | Return Type | Method Signature | Description |
+| :---: | :--- | :--- | :--- |
+| **1** | `byte` | `sc.nextByte()` | Reads and returns a `byte` value |
+| **2** | `short` | `sc.nextShort()` | Reads and returns a `short` value |
+| **3** | `int` | `sc.nextInt()` | Reads and returns an `int` value |
+| **4** | `long` | `sc.nextLong()` | Reads and returns a `long` value |
+| **5** | `float` | `sc.nextFloat()` | Reads and returns a `float` value |
+| **6** | `double` | `sc.nextDouble()` | Reads and returns a `double` value |
+| **7** | `boolean` | `sc.nextBoolean()` | Reads and returns a `boolean` (`true`/`false`) |
+| **8** | `String` | `sc.next()` | Reads a single word (**stops at whitespace/space**) |
+| **9** | `String` | `sc.nextLine()` | Reads an entire line/sentence (**includes spaces**, stops at Enter `
+`) |
+| **10** | `char` | `sc.next().charAt(0)` | Reads a word via `next()` and extracts its first character at index `0` |
+
+### Complete Code Example (Reading All Types)
+```java
+import java.util.Scanner;
+
+public class DynamicReadDemo {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter your full name: ");
+        String fullName = sc.nextLine();
+
+        System.out.print("Enter your age: ");
+        int age = sc.nextInt();
+
+        System.out.print("Enter your percentage: ");
+        double percentage = sc.nextDouble();
+
+        System.out.print("Enter your grade (A/B/C): ");
+        char grade = sc.next().charAt(0);
+
+        System.out.println("
+--- Student Summary ---");
+        System.out.println("Name       : " + fullName);
+        System.out.println("Age        : " + age);
+        System.out.println("Percentage : " + percentage);
+        System.out.println("Grade      : " + grade);
+
+        sc.close(); // Good practice to close resource
+    }
+}
+```
+
+---
+
+## 🎯 Topic 25 — Mock Interview Q&A Bank
+
+**Q1. Why is there no `nextChar()` method in the `Scanner` class, and how do we read a `char`?**
+> The `Scanner` class reads tokens as `String`s and does not provide a built-in `nextChar()` method. To read a single character, we call `sc.next()` to read the input as a `String` and chain `.charAt(0)` to extract the first character at index `0`.
+
+**Q2. What is the difference between `sc.next()` and `sc.nextLine()`?**
+> * `sc.next()` reads input only up to the **first space** (single word). For example, if you type `"Rahul Sharma"`, `sc.next()` only captures `"Rahul"`.
+> * `sc.nextLine()` reads the **entire line including spaces** until the user presses the Enter key (`
+`), capturing `"Rahul Sharma"`.
+
+**Q3. Famous Interview Bug: What happens when you call `sc.nextLine()` immediately after `sc.nextInt()`?**
+> `sc.nextInt()` reads the number (e.g., `25`) but leaves the trailing **newline character (`
+`)** from pressing Enter inside the input buffer. When `sc.nextLine()` runs immediately after, it consumes that leftover `
+` and returns an empty string `""` without waiting for user input! **Fix:** Add an extra dummy `sc.nextLine();` right after `sc.nextInt()` to clear the buffer.
+
+**Q4. What exception occurs if the user enters `"abc"` when `sc.nextInt()` is expecting an integer?**
+> The JVM throws **`java.util.InputMismatchException`** at runtime.
+
+# 📌 Topic 26: Object-Oriented Fundamentals — Objects, Classes & Blueprints
+
+## 1. What is an Object?
+> **Object:** A physical block of memory allocated inside the **Heap Area** at runtime that stores a heterogeneous collection of variables (state) and methods (behavior). Every object has a unique **Reference (Memory Address)**.
+
+* **Why do we need an Object?** To represent a **real-world entity** (such as a Phone, Book, Student, or Pen) inside the software world.
+* **Key Definition:** Any entity that possesses **States (Properties)** and **Behaviors (Actions)** is called an Object.
+
+---
+
+## 2. Real World vs. Software World Mapping (From Notebook)
+
+### Example 1: `Phone` Entity
+In the real world, a phone has hardware properties and actions. In the software world, properties become **Variables** and actions become **Methods** bundled inside a single memory block (`0x1`) in Heap memory:
+
+```mermaid
+flowchart LR
+    subgraph RW ["Real World Entity: Phone"]
+        P_PROP["Properties (States):<br/>• RAM<br/>• ROM<br/>• Camera<br/>• Battery<br/>• Processor"]
+        P_ACT["Actions (Behaviors):<br/>• call()<br/>• text()"]
+    end
+    subgraph SW ["Software World: Heap Object (Address: 0x1)"]
+        V["Variables (Data Members):<br/>ram, rom, camera, battery, processor"]
+        M["Methods (Member Functions):<br/>call(), text()"]
+    end
+    RW -- "Represented As" --> SW
+```
+
+### Example 2: `Book` Entity — Multiple Heterogeneous Objects
+An object stores **heterogeneous data** (different data types like `String` and `double` combined together). Each book in the real world gets its own independent memory block in Heap:
+
+| Real-World Entity | Software World (Heap Object) | Console Output Trace |
+| :--- | :--- | :--- |
+| **Book 1**<br/>Title: *Harry Potter* (`HP`)<br/>Author: `JD`<br/>Price: `2500.00` | **Address: `0x1`**<br/>`title` = `"HP"`<br/>`author` = `"JD"`<br/>`price` = `2500.00` | `sout(0x1.title)` $
+ightarrow$ `HP`<br/>`sout(0x1.author)` $
+ightarrow$ `JD`<br/>`sout(0x1.price)` $
+ightarrow$ `2500.00` |
+| **Book 2**<br/>Title: *Sheela Ki Jawani* (`SKJ`)<br/>Author: *Atharva Deshmukh* (`AD`)<br/>Price: `4000.00` | **Address: `0x2`**<br/>`title` = `"SKJ"`<br/>`author` = `"AD"`<br/>`price` = `4000.00` | `sout(0x2.title)` $
+ightarrow$ `SKJ`<br/>`sout(0x2.author)` $
+ightarrow$ `AD`<br/>`sout(0x2.price)` $
+ightarrow$ `4000.00` |
+| **Book 3**<br/>Title: *Shakila Ki Prem Katha* (`SKP`)<br/>Author: `Sheela`<br/>Price: `1000.00` | **Address: `0x3`**<br/>`title` = `"SKP"`<br/>`author` = `"Sheela"`<br/>`price` = `1000.00` | `sout(0x3.title)` $
+ightarrow$ `SKP`<br/>`sout(0x3.author)` $
+ightarrow$ `Sheela`<br/>`sout(0x3.price)` $
+ightarrow$ `1000.00` |
+
+---
+
+## 3. Blueprint & The Role of `class`
+> **Blueprint:** A logical design/specification template that defines **what** an object will contain before the object is actually created—including the number of variables, their data types and identifiers, and the methods/behaviors.
+
+* **Rule for Creating an Object:**
+  * If a blueprint already exists $
+ightarrow$ directly create an object.
+  * If a blueprint does **not** exist $
+ightarrow$ **first design/create the blueprint**, then create the object.
+* **How do we create a blueprint in Java?** Using the **`class`** keyword!
+
+### Dual Purpose of a `class` in Java
+1. **Execution Container:** To write `main()` and execute a Java application.
+2. **Object Blueprint:** To act as a logical template for creating objects.
+
+### Class vs. Object Comparison
+
+| Feature | `class` (Blueprint) | Object (Instance) |
+| :--- | :--- | :--- |
+| **Nature** | **Logical entity** (design/template) | **Physical entity** (occupies actual RAM) |
+| **Memory Allocation** | **No memory** is allocated when defining a class | **Memory is allocated** in **Heap Area** upon `new` |
+| **Creation** | Created using the `class` keyword | Created using the `new` operator + Constructor |
+| **Multiplicity** | Defined once as a blueprint | **Any number of objects** can be created from one class |
+
+---
+
+## 🎯 Topic 26 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between a Class and an Object in simple words?**
+> A **class** is a logical blueprint or template (like a house architectural plan) that occupies **zero memory** on its own. An **object** is a real, physical instance created from that blueprint (like the actual built house) that occupies memory in the **Heap Area** and holds real data.
+
+**Q2. Why is an Object called a "heterogeneous collection of data" whereas an Array is "homogeneous"?**
+> An Array can only store elements of the **same data type** (e.g., all `int`s). An Object bundles together variables of **different data types** (e.g., a `Book` object combines `String title`, `String author`, and `double price` inside a single unit).
+
+**Q3. Can we create an object in Java without a `class`?**
+> **No.** In Java, every object must be instantiated from a `class` blueprint so the JVM knows how much memory to allocate in the Heap and what variables/methods belong to it.
+
+---
+---
+
+# 📌 Topic 27: Object Creation (`new` Operator), Constructors & Reference Variables
+
+## 1. Two-Step Process to Create an Object
+1. **Create a `class`** (or use an existing predefined/user-defined class).
+2. **Instantiate an object** for that class using the **`new` operator** and a **Constructor call statement**:
+   ```java
+   new ClassName();
+   // ▲      ▲
+   // │      └── Constructor Calling Statement
+   // └───────── Unary 'new' Operator
+   ```
+
+---
+
+## 2. Deep Dive: `new` Operator & Constructor
+* **`new` Operator:**
+  * It is a **unary operator** in Java.
+  * Performs **Runtime Memory Allocation** by creating a fresh block of memory (Object) inside the **Heap Area** during program execution.
+  * **Return Value:** Returns the **Reference (Memory Address)** of the newly created Heap object (e.g., `0x1` or `Book@2f92e0f4`).
+* **Constructor:**
+  * A special member of a class whose **name is strictly identical to the `ClassName`**.
+  * Invoked automatically when `new ClassName()` runs to initialize the object.
+
+```java
+// Step 1: Blueprint Class
+class Book {
+}
+
+// Step 2: Object Creation
+class Test {
+    public static void main(String[] args) {
+        System.out.println(new Book()); // Creates Book object in Heap & prints its reference (e.g., Book@15db9742)
+    }
+}
+```
+> **Important Notes:**
+> 1. We can create an object for a class **inside the same class** or **inside a different class**.
+> 2. For a single class, we can create **any number of objects** (`new Book()`, `new Book()`, etc.).
+
+---
+
+## 3. Reference Variable (Non-Primitive Variable)
+If we only write `new Book();`, the object is created in Heap, its address is returned, and then lost—we cannot reuse that object later! To store and reuse an object's address, we use a **Reference Variable**.
+
+> **Reference Variable (Non-Primitive Variable):** A variable created using a **non-primitive data type (`ClassName`)** to store the **memory reference (address)** of an object.
+
+### Syntax & Memory Diagram (Stack $
+ightarrow$ Heap)
+```java
+Book b1 = new Book();
+// ▲  ▲       ▲
+// │  │       └── Creates Object at Heap address 0x1 & returns 0x1
+// │  └────────── Reference Variable 'b1' (stored in Stack, holds 0x1)
+// └───────────── Non-Primitive Data Type (ClassName)
+```
+
+```mermaid
+flowchart LR
+    subgraph STACK ["Stack Memory (Execution Area)"]
+        B1["Reference Variable: b1<br/>Stores Address: 0x1"]
+    end
+    subgraph HEAP ["Heap Memory (Storage Area)"]
+        OBJ["Book Object (Address: 0x1)<br/>Contains non-static variables & methods"]
+    end
+    B1 -- "Points To (0x1)" --> OBJ
+```
+
+---
+
+## 🎯 Topic 27 — Mock Interview Q&A Bank
+
+**Q1. What exactly happens in memory when `Book b1 = new Book();` executes?**
+> 1. `new Book()` allocates a new memory block in the **Heap Area** for the `Book` object.
+> 2. All **non-static variables** of `Book` are loaded inside that Heap object with their default values.
+> 3. The `Book()` constructor executes to initialize the object.
+> 4. The `new` operator returns the Heap memory address (`0x1`), which gets stored inside the local reference variable `b1` in **Stack Memory**.
+
+**Q2. What is an Anonymous Object in Java? When would you use it?**
+> Writing `new Book();` without assigning it to a reference variable creates an **Anonymous Object** (an object without a name/reference). It is useful when you only need to call a single method on an object **once** (e.g., `new Book().read();`), after which it immediately becomes eligible for Garbage Collection.
+
+**Q3. Where are Reference Variables stored in memory—Stack or Heap?**
+> * A **local reference variable** declared inside a method (like `Book b1` inside `main()`) is stored in **Stack Memory**, while the actual object it points to is stored in **Heap Memory**.
+> * A **global reference variable** declared inside a class (HAS-A relationship) is stored inside the Heap object (or Static Pool Area if `static`).
+
+---
+---
+
+# 📌 Topic 28: Non-Static (Instance) Variables & Practical `Pen` Task
+
+## 1. Core Concept & Syntax
+> **Non-Static Variable (Instance / Object Variable):** A global variable declared directly inside a class body **without** the `static` modifier.
+
+### Syntax
+```java
+class Demo {
+    datatype identifier; // Declared inside class block, outside all methods, without 'static'
+}
+```
+
+---
+
+## 2. The 5 Characteristics of Non-Static Variables
+1. **Allocated Inside the Object:** Memory is allocated **inside the Heap object** whenever `new` executes—which is why they are also called **Object Variables** or **Instance Variables**.
+2. **Cannot Be Used Without an Object:** Attempting to access a non-static variable directly from a `static` method (like `main()`) without an object reference throws a **Compile-Time Error** (`non-static variable cannot be referenced from a static context`).
+3. **Separate Copy Per Object:** Memory for non-static variables is allocated **freshly in every object created** (multiple copies). Modifying `b1.title` does **not** affect `b2.title`.
+4. **Automatic Default Initialization:** If not initialized by the programmer, the JVM automatically assigns default values (`null` for `String`, `0` for `int`, `0.0` for `double`, `false` for `boolean`, `' '` for `char`).
+5. **Accessed via Object Reference:** Outside the object, non-static variables can be read or updated **only** using `refVar.variableName`.
+
+### Multi-Object Heap Memory Visualization (From Notebook)
+```java
+class Book {
+    String title;
+    String author;
+    double price;
+}
+
+// Creating two separate objects:
+Book b1 = new Book(); // Address 0x1
+Book b2 = new Book(); // Address 0x2
+```
+
+```mermaid
+flowchart LR
+    subgraph STACK ["Stack Memory"]
+        R1["b1 = 0x1"]
+        R2["b2 = 0x2"]
+    end
+    subgraph HEAP ["Heap Memory (Separate Copy per Object)"]
+        subgraph O1 ["Object 1 (Address: 0x1)"]
+            V1["title = null<br/>author = null<br/>price = 0.0"]
+        end
+        subgraph O2 ["Object 2 (Address: 0x2)"]
+            V2["title = null<br/>author = null<br/>price = 0.0"]
+        end
+    end
+    R1 --> O1
+    R2 --> O2
+```
+
+---
+
+## 3. Complete Practice Task Solution: `Pen` & `PenDriver` (From Notebook)
+**Task:** Design a blueprint for a `Pen` object having properties `type`, `colour`, and `price`. Create **3 objects** of type `Pen`, initialize the object variables for each, and print the properties for all 3 objects.
+
+```java
+// Blueprint Class
+class Pen {
+    String type;
+    String colour;
+    double price;
+}
+
+// Execution / Driver Class
+public class PenDriver {
+    public static void main(String[] args) {
+        // Step 1: Create 3 Pen objects in Heap
+        Pen p1 = new Pen();
+        Pen p2 = new Pen();
+        Pen p3 = new Pen();
+
+        // Step 2: Initialize properties for Pen 1
+        p1.type = "Ball";
+        p1.colour = "Black";
+        p1.price = 20.0;
+
+        // Step 3: Initialize properties for Pen 2
+        p2.type = "Gel";
+        p2.colour = "Red";
+        p2.price = 10.0;
+
+        // Step 4: Initialize properties for Pen 3
+        p3.type = "Ball";
+        p3.colour = "Blue";
+        p3.price = 100.0;
+
+        // Step 5: Print properties for all 3 objects
+        System.out.println("--- Pen 1 Details ---");
+        System.out.println("Type: " + p1.type + " | Colour: " + p1.colour + " | Price: " + p1.price);
+
+        System.out.println("--- Pen 2 Details ---");
+        System.out.println("Type: " + p2.type + " | Colour: " + p2.colour + " | Price: " + p2.price);
+
+        System.out.println("--- Pen 3 Details ---");
+        System.out.println("Type: " + p3.type + " | Colour: " + p3.colour + " | Price: " + p3.price);
+    }
+}
+```
+
+---
+
+## 🎯 Topic 28 — Mock Interview Q&A Bank
+
+**Q1. Why are Non-Static variables called "Instance Variables" whereas Static variables are called "Class Variables"?**
+> * **Non-static variables** get a **separate memory copy inside every instance (object)** created with `new`. Changing `p1.price` only affects `p1`, not `p2`—hence *Instance Variables*.
+> * **Static variables** get **only one shared memory copy** inside the Static Pool Area (SPA) for the entire class. Changing it affects every object—hence *Class Variables*.
+
+**Q2. What happens if you create two objects `Pen p1 = new Pen();` and `Pen p2 = new Pen();`, set `p1.price = 20;`, and then print `p2.price`?**
+> It prints **`0.0`**, because `p1` and `p2` point to two completely independent memory blocks in the Heap Area, and `p2.price` retains its JVM-assigned default value (`0.0`).
+
+**Q3. In real-world Java development, what is the drawback of initializing object variables manually one by one (`p1.type = ...; p1.colour = ...;`) like in `PenDriver`?**
+> If a class has 10 properties and you create 50 objects, manually writing `p1.prop = val;` 500 times is repetitive, error-prone, and easy to forget. To solve this cleanly, Java uses **Parameterized Constructors** to initialize all non-static variables in a single line at the moment of object creation!
+
+# 📌 Topic 29: Constructors — Default vs. Programmer-Defined
+
+## 1. What is a Constructor?
+> **Constructor:** A special **non-static member (initializer)** of a class that executes automatically when an object is created using the `new` operator. Its primary purpose is to **load and initialize the object's non-static (instance) variables**.
+
+### The 3 Core Characteristics of a Constructor
+1. **Non-Static Initializer:** Acts as an automatic initializer for non-static members during object instantiation.
+2. **Name Match:** The constructor's name **must be strictly identical** to the `ClassName` (including case sensitivity).
+3. **No Return Type:** A constructor does **not** return anything after execution—hence it has **no return type, not even `void`**. *(If you add `void` before it, Java treats it as a regular method instead of a constructor!)*
+
+### Syntax
+```java
+AccessModifier ClassName() {
+    // Constructor body (initialization logic)
+}
+```
+*(Valid Access Modifiers: `public`, `protected`, `default`, or `private`. Non-access modifiers like `static`, `final`, and `abstract` are **illegal** on constructors.)*
+
+---
+
+## 2. Classification of Constructors
+
+```mermaid
+flowchart TD
+    CON["Java Constructors"] --> DEF["1. Default Constructor<br/>(Added automatically by Java Compiler)"]
+    CON --> PROG["2. Programmer-Defined Constructor<br/>(Written explicitly by Developer)"]
+    PROG --> NOARG["a) No-Argument Constructor<br/>ClassName() { }"]
+    PROG --> PARAM["b) Parameterized Constructor<br/>ClassName(datatype v1, datatype v2) { }"]
+```
+
+---
+
+## 3. Default Constructor (Compiler-Generated)
+> **Default Constructor:** If a programmer **fails to create any constructor** inside a class, the Java Compiler (`javac`) automatically inserts a **no-argument constructor** during compilation.
+
+### Key Rules of the Default Constructor
+1. The compiler can **only** create a **no-argument constructor** (never a parameterized one).
+2. Its access modifier matches the class's access modifier (`public` if the class is `public`, `default` otherwise), and its body contains `super();`.
+3. **Crucial Trap:** The moment a programmer writes **even ONE constructor** (whether no-arg or parameterized), the compiler **stops adding** the default constructor!
+
+### Before Compilation vs. After Compilation (From Notebook)
+
+| Developer Source Code (`.java`) | Compiler Generated Code (`.class`) |
+| :--- | :--- |
+| ```java<br/>class Book {<br/>}<br/>``` | ```java<br/>class Book {<br/>    Book() {<br/>        super();<br/>    }<br/>}<br/>``` |
+| ```java<br/>public class Pen {<br/>}<br/>``` | ```java<br/>public class Pen {<br/>    public Pen() {<br/>        super();<br/>    }<br/>}<br/>``` |
+
+---
+
+## 4. Programmer-Defined Constructors (No-Arg vs. Parameterized)
+
+### A. No-Argument Constructor
+* A constructor defined by the programmer **without any formal arguments** (`ClassName() { ... }`).
+* **Drawback:** Every object created using a no-argument constructor receives the **exact same hardcoded values**.
+
+### B. Parameterized Constructor
+* A constructor defined by the programmer **with one or more formal arguments** (`ClassName(datatype v1, datatype v2, ...) { ... }`).
+* **Advantage:** Allows us to initialize each object's instance variables with **unique, dynamic values at the exact time of object creation** (in a single line!).
+
+---
+
+## 🎯 Topic 29 — Mock Interview Q&A Bank
+
+**Q1. What happens if you write `public void Book() { }` inside `class Book`?**
+> It will **compile without any error**, because Java treats `void Book()` as a **regular non-static method** that happens to share the class name—NOT a constructor! Meanwhile, the compiler still inserts the actual default constructor `Book()`.
+
+**Q2. If you define ONLY a parameterized constructor `public Book(String title)` in `class Book`, what happens when you write `Book b = new Book();` in `main()`?**
+> You get a **Compile-Time Error** (`constructor Book in class Book cannot be applied to given types`). Because you defined a programmer-defined constructor, the compiler **no longer generates** the default no-arg constructor!
+
+**Q3. Can a constructor be `private`? Where is it used in real-world Java?**
+> **Yes!** A constructor can use any of the 4 access modifiers (`public`, `protected`, `default`, `private`). Making a constructor `private` prevents other classes from creating objects directly with `new`, which is the foundation of the **Singleton Design Pattern** and utility classes like `java.lang.Math`.
+
+**Q4. Can constructors be `static`, `final`, or `abstract`?**
+> **No, never.** Constructors are meant to initialize individual objects (non-static), cannot be inherited/overridden (so `final` is meaningless), and must have a body to execute upon `new` (so `abstract` is illegal).
+
+---
+---
+
+# 📌 Topic 30: The `this` Keyword & Object Initialization Workflow
+
+## 1. What is the `this` Keyword?
+> **`this` Keyword:** A predefined non-static reference variable available inside every constructor and non-static method that **always holds the memory address (reference) of the current object** under execution.
+
+### Why Do We Need `this`? (The Shadowing Problem)
+When the formal parameter names of a constructor match the object's non-static variable names (e.g., `title`, `author`, `price`), the local parameter **shadows** the instance variable:
+* `title = title;` $
+ightarrow$ Assigns the local variable to itself! The Heap object's `title` remains `null`.
+* `this.title = title;` $
+ightarrow$ Stores the local parameter `title` into the **current Heap object's** `title` variable!
+
+### The 2 Rules for Using `this` (From Notebook)
+1. **Same Name (Shadowing):** If the local variable (parameter) name and object variable name are the **same**, `this.variableName` is **mandatory** to refer to the object variable.
+2. **Different Name:** If the local variable name and object variable name are **different** (e.g., `String t` vs. `String title`), `title = t;` works directly without `this`.
+
+---
+
+## 2. Complete Code & Heap Memory Workflow (From Notebook)
+
+```java
+// Blueprint Class
+public class Book {
+    String title;
+    String author;
+    double price;
+
+    // Parameterized Constructor using 'this'
+    public Book(String title, String author, double price) {
+        this.title = title;
+        this.author = author;
+        this.price = price;
+    }
+}
+
+// Driver Class
+public class BookDriver {
+    public static void main(String[] args) {
+        Book b1 = new Book("Harry Potter", "JD", 2500);
+        Book b2 = new Book("Sheela Ki Jawani", "Atharva Deshmukh", 4000);
+        Book b3 = new Book("Shakila Ki Prem Katha", "Sheela", 1000);
+
+        System.out.println(b1.title + " | " + b1.author + " | " + b1.price);
+        System.out.println(b2.title + " | " + b2.author + " | " + b2.price);
+        System.out.println(b3.title + " | " + b3.author + " | " + b3.price);
+    }
+}
+```
+
+### Visual Heap Execution Trace (`this` Pointer Resolution)
+
+```mermaid
+flowchart LR
+    subgraph STACK ["Stack Memory"]
+        B1["b1 = 0x1"]
+        B2["b2 = 0x2"]
+        B3["b3 = 0x3"]
+    end
+    subgraph HEAP ["Heap Memory (Initialized via 'this' during Constructor call)"]
+        O1["Object 0x1 (this = 0x1)<br/>title = 'Harry Potter'<br/>author = 'JD'<br/>price = 2500.0"]
+        O2["Object 0x2 (this = 0x2)<br/>title = 'Sheela Ki Jawani'<br/>author = 'Atharva Deshmukh'<br/>price = 4000.0"]
+        O3["Object 0x3 (this = 0x3)<br/>title = 'Shakila Ki Prem Katha'<br/>author = 'Sheela'<br/>price = 1000.0"]
+    end
+    B1 --> O1
+    B2 --> O2
+    B3 --> O3
+```
+
+---
+
+## 3. Hidden JVM Steps Inside Every Constructor (From Notebook)
+Whenever `new ClassName(...)` runs, before your custom constructor lines execute, the JVM performs **3 hidden steps** inside the newly allocated Heap object:
+1. **Loads all non-static variables** into the Heap object.
+2. **Assigns default values** (`null`, `0`, `0.0`, `false`) to all non-static variables.
+3. **Executes all non-static initializers** (single-line declarations like `String brand = "Cello";` and multi-line `{ ... }` non-static blocks) from top to bottom.
+
+---
+
+## 🎯 Topic 30 — Mock Interview Q&A Bank
+
+**Q1. Can we use the `this` keyword inside `main()` or any `static` method?**
+> **No!** Writing `this` inside a `static` method throws a **Compile-Time Error** (`non-static variable this cannot be referenced from a static context`), because `static` methods belong to the class and execute without any current object.
+
+**Q2. What happens if you forget `this.` when parameter names match instance variables (`title = title;`)?**
+> There is **no compile-time error**, which makes it a sneaky logical bug! The parameter simply assigns its value back to itself, leaving the Heap object's `title` uninitialized at its default value (`null`).
+
+**Q3. Can we print `this` inside a constructor (`System.out.println(this);`)?**
+> **Yes!** It prints the exact reference string (`ClassName@hexHashCode`) of the object currently being constructed—which will match `System.out.println(b1);` in `main()`.
+
+---
+---
+
+# 📌 Topic 31: Constructor Overloading & Constructor Chaining (`this()`)
+
+## 1. Constructor Overloading
+> **Constructor Overloading:** The process of creating **multiple constructors inside the same class** with the **same constructor name (`ClassName`)** but **different formal parameter lists** (differing in number, data type, or sequence of parameters).
+
+* **Real-World Purpose:** Gives users flexibility to create an object in multiple ways depending on how much data they have available at creation time (e.g., creating a `Pen` with just default brand, or with colour, or with colour + type, or with all 4 properties).
+
+### Code Example Without Chaining (Notice Code Repetition of `brand = "Cello";`)
+```java
+public class Pen {
+    String brand;
+    String colour;
+    String type;
+    double price;
+
+    public Pen() {
+        brand = "Cello";
+    }
+
+    public Pen(String colour) {
+        brand = "Cello";
+        this.colour = colour;
+    }
+
+    public Pen(String colour, String type) {
+        brand = "Cello";
+        this.colour = colour;
+        this.type = type;
+    }
+
+    public Pen(String colour, String type, double price) {
+        brand = "Cello";
+        this.colour = colour;
+        this.type = type;
+        this.price = price;
+    }
+}
+```
+
+---
+
+## 2. Constructor Chaining & Call to `this()`
+> **Constructor Chaining:** The process of **one constructor calling another constructor** to reuse initialization logic and eliminate duplicate code.
+
+Java provides **two statements** to achieve constructor chaining:
+1. **`this(actual_args, ...);`** — Calls another constructor of the **same class**.
+2. **`super(actual_args, ...);`** — Calls a constructor of the **immediate super (parent) class**.
+
+### The 4 Strict Rules of `this()` (From Notebook)
+1. **Constructor-Only:** `this()` can **only** be written inside a **constructor body** (never inside a normal method).
+2. **Must Be the First Statement:** `this(...)` **must be the very first executable line** inside the constructor body. Writing any statement before `this()` causes a **Compile-Time Error**. *(Consequently, a constructor can contain **at most ONE** `this()` call.)*
+3. **No Recursive Calls:** A constructor cannot call itself directly (`Pen() { this(); }`) or form a cycle (`A -> B -> A`), which throws a **`recursive constructor invocation`** Compile-Time Error.
+4. **The `$n - 1$` Rule:** If a class has **$n$ constructors**, at most **$n - 1$ constructors** can contain a `this()` statement—at least **one constructor** must terminate the chain without calling `this()` (otherwise it forms an infinite cycle!).
+
+---
+
+## 3. Refactored `Pen` Class with Constructor Chaining (From Notebook)
+* **Key Advantage:** **Code Reusability** — `brand = "Cello";` is written **only once** in the no-arg constructor and reused across all overloaded constructors!
+
+```java
+public class Pen {
+    String brand;
+    String colour;
+    String type;
+    double price;
+
+    // 1. Base Constructor (Terminates chain -> n - 1 rule)
+    public Pen() {
+        this.brand = "Cello";
+    }
+
+    // 2. Chains to Pen()
+    public Pen(String colour) {
+        this(); // Calls Pen() -> sets brand = "Cello"
+        this.colour = colour;
+    }
+
+    // 3. Chains to Pen(String colour)
+    public Pen(String colour, String type) {
+        this(colour); // Calls Pen(colour) -> which calls Pen()
+        this.type = type;
+    }
+
+    // 4. Chains to Pen(String colour, String type)
+    public Pen(String colour, String type, double price) {
+        this(colour, type); // Calls Pen(colour, type) -> chains all the way up!
+        this.price = price;
+    }
+
+    public static void main(String[] args) {
+        Pen p = new Pen("Blue", "Gel", 25.0);
+        System.out.println(p.brand + " | " + p.colour + " | " + p.type + " | " + p.price);
+        // Output: Cello | Blue | Gel | 25.0
+    }
+}
+```
+
+### Visual Constructor Chaining Execution Flow (`new Pen("Blue", "Gel", 25.0)`)
+
+```mermaid
+sequenceDiagram
+    participant Main as main(): new Pen("Blue", "Gel", 25.0)
+    participant C4 as Pen(colour, type, price)
+    participant C3 as Pen(colour, type)
+    participant C2 as Pen(colour)
+    participant C1 as Pen()
+
+    Main->>C4: Invokes 3-arg constructor
+    C4->>C3: 1st line: this("Blue", "Gel")
+    C3->>C2: 1st line: this("Blue")
+    C2->>C1: 1st line: this()
+    Note over C1: Executes: brand = "Cello"
+    C1-->>C2: Returns control
+    Note over C2: Executes: this.colour = "Blue"
+    C2-->>C3: Returns control
+    Note over C3: Executes: this.type = "Gel"
+    C3-->>C4: Returns control
+    Note over C4: Executes: this.price = 25.0
+    C4-->>Main: Returns fully initialized object reference!
+```
+
+---
+
+## 🎯 Topic 31 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between `this` keyword and `this()` statement?**
+> * **`this`** is a **reference variable** that holds the memory address of the current object (used to resolve shadowing like `this.name = name`).
+> * **`this()`** is a **constructor-calling statement** used to invoke another overloaded constructor within the same class (Constructor Chaining).
+
+**Q2. Can we use both `this()` and `super()` inside the same constructor?**
+> **No!** Both `this()` and `super()` have the strict rule that they **must be the first statement** inside a constructor. Since two statements cannot both occupy line 1, using both in the same constructor causes a **Compile-Time Error**.
+
+**Q3. If a class has 4 constructors, what is the maximum number of constructors that can have `this()`?**
+> **$4 - 1 = 3$ constructors.** If all 4 constructors had `this()`, they would form a closed loop, causing a **`recursive constructor invocation`** Compile-Time Error.
+
+**Q4. Why must `this()` be the first statement in a constructor?**
+> To guarantee that the object's foundational state is initialized cleanly in a predictable top-down order before the current constructor adds its own specific initialization logic on top of it.
+Core_Java_ ... cs29_31.md
+Displaying Core_Java_Notes_Topics29_31.md.
