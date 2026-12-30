@@ -2812,5 +2812,259 @@ sequenceDiagram
 
 **Q4. Why must `this()` be the first statement in a constructor?**
 > To guarantee that the object's foundational state is initialized cleanly in a predictable top-down order before the current constructor adds its own specific initialization logic on top of it.
-Core_Java_ ... cs29_31.md
-Displaying Core_Java_Notes_Topics29_31.md.
+
+
+# 📌 Topic 32: Non-Static Methods & Non-Static Context
+
+## 1. Core Concept
+> **Non-Static Method (Instance Method):** A method declared inside a class **without** using the `static` modifier. It belongs to an **object (instance)** of that class rather than the class itself.
+
+### Why Do We Need Non-Static Methods?
+The primary purpose of a non-static method is to **access and operate on the object's non-static properties (instance variables)**—such as:
+1. **Reading** object data *(e.g., getters / display methods)*
+2. **Writing / Initializing** object data *(e.g., setters)*
+3. **Validating** object data *(e.g., a `Login` object's `validate()` method checking its `username` and `password`)*
+4. **Manipulating / Calculating** with object data *(e.g., a `Box` object's `getVolume()` calculating `length * breadth * height`)*
+
+### Real-World Object Visualization (From Notebook)
+Every object created in the **Heap Area** (`0x1`, `0x2`, `0x3`) receives its own instance variables along with access to the class's non-static methods:
+
+```mermaid
+flowchart LR
+    subgraph HEAP ["Heap Area (Multiple Object Copies)"]
+        subgraph O1 ["Box Object 1 (0x1)"]
+            B1["l = 2, b = 3, h = 4<br/>getVolume() -> 24"]
+        end
+        subgraph O2 ["Box Object 2 (0x2)"]
+            B2["l = 5, b = 5, h = 2<br/>getVolume() -> 50"]
+        end
+        subgraph O3 ["Login Object (0x3)"]
+            L1["username = 'Alex'<br/>password = '123'<br/>validate() -> true"]
+        end
+    end
+```
+
+---
+
+## 2. The 6 Characteristics of Non-Static Methods
+1. **Object-Level Allocation:** Non-static methods are associated with the **object** (loaded when an object is instantiated via `new`).
+2. **Object Required from Static Context:** We **cannot** call a non-static method directly from a `static` method without first creating an object (causes Compile-Time Error).
+3. **Invoked via Object Reference:** Called using `objectRef.methodName(args);`.
+4. **Available for Every Object:** Every object created from the class can invoke the non-static method on its own specific data.
+5. **Non-Static Context:** Any block belonging to a non-static member—such as a **non-static method body**, **constructor body**, or **non-static initializer block**—is called a **Non-Static Context**.
+6. **Direct Access Inside Non-Static Context:** Inside a non-static context, we can access **BOTH `static` and `non-static` members of the same class directly** without needing `ClassName` or `new` (because `this` object is already active!).
+
+### Code Example: `Login` Validation & `Box` Volume
+```java
+class Login {
+    String username;
+    String password;
+
+    public Login(String username, String password) {
+        this.username = username;
+        this.password = password;
+    }
+
+    // Non-Static Method operating on the current object's properties
+    public boolean validate() {
+        return username.equals("admin") && password.equals("pass123");
+    }
+
+    public static void main(String[] args) {
+        Login user1 = new Login("admin", "pass123");
+        Login user2 = new Login("guest", "0000");
+
+        System.out.println("User 1 Valid? " + user1.validate()); // true
+        System.out.println("User 2 Valid? " + user2.validate()); // false
+    }
+}
+```
+
+---
+
+## 🎯 Topic 32 — Mock Interview Q&A Bank
+
+**Q1. What is a "Non-Static Context" in Java, and what makes it special?**
+> A **Non-Static Context** is any execution block tied to an instance—specifically a **non-static method**, a **constructor**, or a **non-static initializer block**. Because an object (`this`) is guaranteed to exist whenever execution enters a non-static context, you can directly access both **static** and **non-static** variables/methods of that class without creating a new object.
+
+**Q2. When should you make a method `static` vs. `non-static` in a real-world project?**
+> * Make a method **`non-static`** if it needs to read, validate, or modify an object's **instance variables** (e.g., `account.withdraw(500)`).
+> * Make a method **`static`** if it is a general utility operation that depends **only on its input parameters** and does not touch any object state (e.g., `Math.max(10, 20)`).
+
+**Q3. Where are the bytecode instructions of a non-static method actually stored in JVM memory?**
+> Even though we conceptually say every object has its non-static methods, the JVM does **not** duplicate method bytecode inside every Heap object (that would waste RAM). The method's bytecode is stored **once** in the **Method Area / Metaspace**, and when `obj.method()` is called, the JVM implicitly passes `obj`'s address as the hidden **`this`** reference!
+
+---
+---
+
+# 📌 Topic 33: The `static` Modifier — Static Variables & Static Methods
+
+## 1. What is `static`?
+> **`static`:** A reserved keyword and **non-access modifier** used to create **class-level members** that belong to the class itself rather than any individual object.
+
+### The 4 Types of `static` Members in Java
+1. **Static Variables** *(Class Variables)*
+2. **Static Methods** *(Class Methods)*
+3. **Static Initializers** *(Static Blocks — single-line & multi-line)*
+4. **Static Nested Classes** *(A static class declared inside another class)*
+
+*(Note: A top-level outer class, a constructor, or a local variable **cannot** be declared `static`.)*
+
+---
+
+## 2. Static Methods
+> **Static Method:** A method declared using the `static` keyword.
+
+### Characteristics & Calling Rules
+1. Memory/registration for static methods is allocated in the **Class Block / Static Pool Area (SPA)** during class loading.
+2. Can be invoked **without creating an object**.
+3. **Within the Same Class:** Can be called **directly** by method signature (`print();`) or via class name (`Demo.print();`).
+4. **In a Different Class:** Can be called using **`ClassName.methodName();`** (preferred) or via an object reference (`refVar.methodName();` — works, but not recommended).
+
+---
+
+## 3. Static Variables (Class Variables)
+> **Static Variable:** A global variable declared directly inside a class body using the `static` keyword.
+
+### The 6 Characteristics of Static Variables
+1. **Default Initialization:** Automatically assigned default values (`0`, `0.0`, `null`, `false`, `' '`) by the JVM if not explicitly initialized.
+2. **Access Anywhere:** Accessible directly by name within the same class, and via `ClassName.varName` in a different class.
+   * *Shadowing Rule:* If a local variable has the same name as a static variable, use `ClassName.varName` to access the static variable.
+3. **Single Memory Copy:** Memory is allocated **only ONCE** in the **Static Pool Area (SPA)** irrespective of how many objects are created (`0`, `1`, or `1,000`). If one object modifies a static variable, the change is visible to **all** objects!
+4. **No Object Needed:** Can be accessed and modified without creating an object.
+5. **Also Called Class Variables:** Because they belong to the entire class rather than a single instance.
+6. **Not Stored Inside Objects:** Memory for static variables is **never** allocated inside individual Heap objects—it resides in the **Static Pool Area (SPA)**.
+
+---
+
+## 🎯 Topic 33 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between a Static Variable and a Non-Static Variable?**
+> * **Static Variable:** Declared with `static`; stored **once** in the Static Pool Area (SPA); shared across all objects (modifying it affects every object); used for common/fixed class properties (e.g., `static String collegeName = "IIT"`).
+> * **Non-Static Variable:** Declared without `static`; allocated a **separate copy inside every Heap object**; modifying it only affects that specific object; used for unique object properties (e.g., `String studentName`).
+
+**Q2. Can we declare a `static` variable inside `main()` or any method?**
+> **No!** Local variables inside methods cannot be `static`. Declaring `static int x = 10;` inside a method causes a **Compile-Time Error** (`illegal start of expression`).
+
+**Q3. If `Demo d = null;`, what happens when you execute `System.out.println(d.staticVar);` or `d.staticMethod();`?**
+> **Tricky Interview Classic!** It **does NOT throw a `NullPointerException`**! Because `staticVar` and `staticMethod()` are `static`, the compiler resolves them using the **reference type (`Demo`)** at compile time (`Demo.staticVar` / `Demo.staticMethod()`), completely ignoring that `d` is `null` at runtime!
+
+---
+---
+
+# 📌 Topic 34: Static Initializers & Complete JVM Memory Architecture
+
+## 1. Types of Static Initializers
+> **Static Initializer:** A static construct used to initialize `static` variables or execute setup logic automatically when a class is loaded into JVM memory.
+
+There are **two types** of static initializers:
+
+### A. Single-Line Static Initializer
+Declaring and initializing a static variable on the same line:
+```java
+class Demo {
+    static int a = 50; // Single-line static initializer
+}
+```
+
+### B. Multi-Line Static Initializer (Static Block)
+A `static { ... }` block declared directly inside a class body:
+```java
+class Demo {
+    static int a;
+
+    static {
+        // Multi-line static initializer block
+        a = 50;
+        System.out.println("Static block executed during class loading!");
+    }
+}
+```
+
+### The 3 Characteristics of Static Blocks (From Notebook)
+1. **Executes During Class Loading:** Static initializers execute automatically when the **Class Loader** loads the `.class` file into memory—**even before `main()` starts**!
+2. **Executes Only ONCE:** A static block runs **strictly once** per class load in the entire lifetime of the program.
+3. **Top-to-Bottom Execution Order:** If a class contains multiple static variables and multiple static blocks, they execute sequentially from **top to bottom** in the exact order they appear in the source file.
+
+---
+
+## 2. Complete JVM Memory Trace: Method Area, Static Area & Heap Area (From Notebook)
+
+Let's trace the exact program and memory diagram from your notebook pages:
+
+```java
+class Demo {
+    static int a;   // Static variable (default = 0 in Static Area)
+    int age;        // Non-static variable (default = 0 inside Heap Object)
+}
+
+public class DemoDriver {
+    public static void main(String[] args) {
+        Demo d = new Demo();
+        d.age = 10;
+
+        System.out.println(d.age);    // Output: 10 (Fetched from Heap Object 0x1)
+        System.out.println(Demo.a);   // Output: 0  (Fetched from Demo's Static Area)
+        System.out.println(d.a);      // Output: 0  (Fetched via one-way link from Object 0x1 to Demo's Static Area)
+    }
+}
+```
+
+### Visual JVM Memory Architecture (Exact Notebook Diagram)
+
+```mermaid
+flowchart TB
+    subgraph META ["1. Method Area / Metaspace (Bytecode Storage)"]
+        M1["class DemoDriver { main() bytecode }"]
+        M2["class Demo { bytecode }"]
+    end
+
+    subgraph SPA ["2. Static Pool Area / Static Area (In Heap)"]
+        S_DRV["DemoDriver Static Block<br/>Signature Table:<br/>• main(String[]) -> addr: 420"]
+        S_DEMO["Demo Static Block<br/>• static int a = 0"]
+    end
+
+    subgraph HEAP ["3. Heap Area (Object Storage)"]
+        OBJ["Demo Object (Address: 0x1)<br/>• int age = 10"]
+    end
+
+    subgraph STACK ["4. Stack Area (Execution Area)"]
+        FRAME["main() Stack Frame<br/>• Demo d = 0x1"]
+    end
+
+    FRAME -- "Points to Object (0x1)" --> OBJ
+    OBJ -. "One-Way Link to Class Static Area<br/>(resolves d.a)" .-> S_DEMO
+    FRAME -- "Demo.a resolves directly" --> S_DEMO
+```
+
+### Step-by-Step Execution Flow
+1. **Class Loading (`DemoDriver`):** JVM invokes the Class Loader to load `DemoDriver` bytecode into the **Method Area** and registers `main()` in `DemoDriver`'s **Static Area**.
+2. **`main()` Pushed to Stack:** JVM invokes `main()`, creating a stack frame in the **Stack Area**.
+3. **Class Loading (`Demo`):** Upon encountering `Demo d = new Demo();`, the Class Loader loads `Demo` into the **Method Area** and allocates `static int a = 0` inside `Demo`'s **Static Area** (only once).
+4. **Object Instantiation (`new Demo()`):** The `new` operator allocates a `Demo` object at address `0x1` in the **Heap Area**, loading `int age = 0`. Reference variable `d` in `main()`'s stack frame stores `0x1`.
+5. **Execution & Output:**
+   * `d.age = 10;` updates `age` inside Heap object `0x1` to `10`.
+   * `System.out.println(d.age);` $
+ightarrow$ **`10`**
+   * `System.out.println(Demo.a);` $
+ightarrow$ **`0`**
+   * `System.out.println(d.a);` $
+ightarrow$ **`0`** (Object `0x1` follows its internal class metadata pointer to `Demo`'s Static Area).
+
+---
+
+## 🎯 Topic 34 — Mock Interview Q&A Bank
+
+**Q1. Which executes first in Java: a `static` block or the `main()` method?**
+> The **`static` block** always executes first! Because static initializers run during the **class-loading phase**, whereas `main()` is invoked by the JVM *after* the class has finished loading.
+
+**Q2. Can we print something on the console in Java without writing a `main()` method?**
+> **Historical Interview Question!**
+> * In **JDK 1.6 and earlier**, yes—you could put `System.out.println("Hello"); System.exit(0);` inside a `static` block and run the class without `main()`.
+> * From **JDK 1.7 onward**, **no**—the JVM checks for `public static void main(String[] args)` *before* executing static blocks and immediately throws `Main method not found` if it is missing.
+
+**Q3. In what order do Static Blocks, Non-Static Blocks, and Constructors execute when you create an object?**
+> 1. **Static Initializers / Static Blocks** (top-to-bottom, **once** when class loads)
+> 2. **Non-Static Initializers / Instance Blocks** (top-to-bottom, **every time** `new` is called)
+> 3. **Constructor Body** (**every time** `new` is called, immediately after non-static blocks finish)
+
