@@ -3659,6 +3659,564 @@ public class Personal {
 
 **Q5. Which package contains the `Scanner` class, and what does `System.in` represent?**
 > `Scanner` belongs to **`java.util`**, and `System.in` represents the **standard input stream** (keyboard).
+
+# 📌 Topic 25.1: Control Flow — Decision-Making Statements (`if-else` & `switch`)
+
+## 1. What is Control Flow?
+Normally, Java executes code **sequentially from top to bottom**, one line after another. **Decision-making statements** let your program choose which block of code to execute based on conditions at runtime.
+
+```mermaid
+flowchart TD
+    DEC["Decision-Making Statements"] --> IF["1. if Family<br/>(Boolean conditions / ranges)"]
+    DEC --> SW["2. switch Statement<br/>(Exact value matching)"]
+    IF --> I1["if (condition)"]
+    IF --> I2["if - else"]
+    IF --> I3["if - else if - else ladder"]
+    IF --> I4["Nested if"]
+```
+
+---
+
+## 2. The `if` Statement Family
+
+### A. Simple `if` & `if-else`
+* The condition inside `if (...)` **must strictly evaluate to a `boolean`** (`true` or `false`).
+```java
+if (age >= 18) {
+	System.out.println("You can vote!");
+} else {
+	System.out.println("You are not eligible.");
+}
+```
+
+### B. `if - else if - else` Ladder (`decision/Task1.java`)
+Used when checking **multiple mutually exclusive conditions** from top to bottom. The **first** `true` block runs, and all remaining blocks are skipped.
+
+* **Package:** `decision` *(From your Eclipse project)*
+* **File:** `Task1.java`
+
+```java
+package decision;
+
+public class Task1 {
+
+	public static void checkDivisibility(int num) {
+		// Check combined condition FIRST, before individual 5 or 11 checks!
+		if (num % 5 == 0 && num % 11 == 0) {
+			System.out.println("Number is divisible by 5 and 11");
+		} else if (num % 5 == 0) {
+			System.out.println("Number is divisible by 5.");
+		} else if (num % 11 == 0) {
+			System.out.println("Number is divisible by 11.");
+		} else {
+			System.out.println("Number is not divisible by 5 and 11");
+		}
+	}
+
+	public static void main(String[] args) {
+		checkDivisibility(55); // Output: Number is divisible by 5 and 11
+		checkDivisibility(45); // Output: Number is divisible by 5.
+	}
+}
+```
+
+### C. Classic Condition Example: Leap Year (`problems/LeapYear.java`)
+* **Rule:** A year is a leap year if it is divisible by `400`, **OR** (divisible by `4` AND **not** divisible by `100`).
+  *(For example, `2100` is divisible by `4`, but NOT a leap year because it is divisible by `100` and not `400`!)*
+
+* **Package:** `problems` *(From your Eclipse project)*
+* **File:** `LeapYear.java`
+
+```java
+package problems;
+
+public class LeapYear {
+
+	public static void Leap(int year) {
+		if (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)) {
+			System.out.println(year + " is a Leap year.");
+			return;
+		}
+		System.out.println(year + " is not a Leap year.");
+	}
+
+	public static void main(String[] args) {
+		Leap(2100); // Output: 2100 is not a Leap year.
+		Leap(2024); // Output: 2024 is a Leap year.
+	}
+}
+```
+
+---
+
+## 3. The `switch` Statement
+Used when comparing **one variable/expression** against multiple fixed constant values—much cleaner than a long `if-else-if` ladder.
+
+```mermaid
+flowchart TD
+    EXP["Evaluate switch(expression)"] --> C1{"Matches case 1?"}
+    C1 -- "Yes" --> B1["Execute Case 1 -> break exits switch"]
+    C1 -- "No" --> C2{"Matches case 2?"}
+    C2 -- "Yes" --> B2["Execute Case 2 -> break exits switch"]
+    C2 -- "No" --> DEF["Execute default block"]
+```
+
+### Rules of `switch`
+1. **Allowed Data Types:** `byte`, `short`, `char`, `int`, **`String`** (Java 7+), **`enum`**, and wrapper types (`Byte`, `Short`, `Character`, `Integer`).
+2. **Disallowed Data Types:** **`long`, `float`, `double`, and `boolean`** are **NOT allowed** in `switch` (Compile-Time Error).
+3. **Constant Cases Only:** Every `case` label must be a compile-time constant (literal or `final` constant) with **no duplicates**.
+4. **The `break` Fall-Through Rule:** Without `break;`, execution **falls through** into the next `case` block automatically even if its label doesn't match!
+5. **`default` Block:** Runs if no `case` matches (optional; usually placed last).
+
+### Practical Example (`decision/Switch.java` Concept)
+```java
+package decision;
+
+public class SwitchDemo {
+
+	public static void task(int choice) {
+		switch (choice) {
+		case 1:
+			System.out.println("Account Balance Check");
+			break;
+		case 2:
+			System.out.println("Cash Withdrawal");
+			break;
+		case 3:
+			System.out.println("Deposit Cash");
+			break;
+		default:
+			System.out.println("Invalid choice.");
+		}
+	}
+
+	public static void main(String[] args) {
+		task(2); // Output: Cash Withdrawal
+	}
+}
+```
+
+*(Modern Java 14+ Switch Expression Tip: Using arrow syntax `case 1 -> System.out.println("Balance");` automatically prevents fall-through without needing `break;`!)*
+
+---
+
+## 4. `if-else-if` vs. `switch` Comparison
+
+| Feature | `if - else if - else` | `switch` |
+| :--- | :--- | :--- |
+| **Conditions Tested** | Relational (`<`, `>`, `<=`), ranges (`10` to `100`), logical (`&&`, `||`) | **Equality (`==` / `.equals()`) against fixed constants only** |
+| **Data Types Supported** | Any `boolean` expression | `byte`, `short`, `char`, `int`, `String`, `enum` |
+| **Fall-Through Behavior** | No fall-through (only matching block runs) | Falls through without `break;` |
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. Which data types are allowed and NOT allowed in a Java `switch` statement?**
+> * **Allowed:** `byte`, `short`, `char`, `int` (plus their Wrapper classes), `String`, and `enum`.
+> * **Not Allowed:** `long`, `float`, `double`, and `boolean` (causes a Compile-Time Error).
+
+**Q2. What happens if you forget `break;` inside a `switch` `case`?**
+> **Fall-through occurs!** Once a matching `case` executes, Java continues running all subsequent `case` statements below it until it hits a `break;` or the closing `}` of the `switch`.
+
+**Q3. What happens if you write `if (x = 5)` in Java?**
+> In C/C++ it compiles, but in **Java** it throws a **Compile-Time Error** (`int cannot be converted to boolean`) because `if` strictly requires a `boolean` result. *(Trap: `if (flag = true)` compiles because assigning a `boolean` returns a `boolean`!)*
+
+**Q4. In `Task1.java`, why must `if (num % 5 == 0 && num % 11 == 0)` come BEFORE `else if (num % 5 == 0)`?**
+> Because `55 % 5 == 0` is also `true`! If `num % 5 == 0` came first, `55` would stop at the first `else if` and never reach the combined check. Always put the **most specific** condition at the top of an `if-else-if` ladder.
+
+# 📌 Topic 25.2: Control Flow — Looping Statements (`for`, `while`, `do-while`) & Number Programs
+
+## 1. What is a Loop?
+> **Loop:** A control structure that repeatedly executes a block of code as long as a given boolean condition remains `true`.
+
+Every standard loop has **3 core parts**:
+1. **Initialization** *(starting value, e.g., `int i = 1;`)*
+2. **Condition** *(checked every iteration; stops loop when `false`)*
+3. **Update** *(increment/decrement, e.g., `i++`, to move toward termination)*
+
+---
+
+## 2. The 3 Loops Compared
+
+| Feature | `while` Loop | `do-while` Loop | `for` Loop |
+| :--- | :--- | :--- | :--- |
+| **Type** | **Entry-Controlled** (checks condition *before* body) | **Exit-Controlled** (checks condition *after* body) | **Entry-Controlled** (checks condition *before* body) |
+| **Minimum Executions** | **0 times** (if condition is initially `false`) | **At least 1 time** (even if condition is `false`) | **0 times** |
+| **Semicolon `;` After Condition?** | ❌ No | ✅ **Mandatory** (`while (cond);`) | ❌ No |
+| **Best Use Case** | When number of iterations is **unknown** (e.g., digit extraction `while (num > 0)`) | **Menu-driven / repeat-prompt** programs (`Do you want to continue? Y/N`) | When number of iterations is **known** (`1` to `n`, arrays) |
+
+```mermaid
+flowchart LR
+    subgraph W ["while (Entry-Controlled)"]
+        WC{"Condition?"} -- "true" --> WB["Run Body & Update"] --> WC
+        WC -- "false" --> WE["Exit Loop"]
+    end
+    subgraph DW ["do-while (Exit-Controlled)"]
+        DWB["Run Body (At least once)"] --> DWC{"Condition?"}
+        DWC -- "true" --> DWB
+        DWC -- "false" --> DWE["Exit Loop"]
+    end
+```
+
+### `break` vs. `continue`
+* **`break;`:** **Immediately terminates** the entire loop and jumps to the line after the loop.
+* **`continue;`:** **Skips only the current iteration** and jumps directly to the next iteration (update/condition check).
+
+---
+
+## 3. Practical Loops from Your Eclipse Project (`looping/` Package)
+
+### Example 1: `do-while` Repeat Prompt (`looping/ApologySheela.java`)
+* **Package:** `looping`
+* **File:** `ApologySheela.java`
+
+```java
+package looping;
+
+import java.util.Scanner;
+
+public class ApologySheela {
+
+	public static void enhancedsorryprinting() {
+		Scanner sc = new Scanner(System.in);
+		char ch;
+		// Runs at least once, then asks user whether to repeat
+		do {
+			System.out.println("Sorry sheela");
+			System.out.print("Repeat? (Y/N): ");
+			ch = sc.next().charAt(0);
+		} while (ch == 'Y' || ch == 'y');
+
+		System.out.println("Love you.");
+		sc.close();
+	}
+
+	public static void main(String[] args) {
+		enhancedsorryprinting();
+	}
+}
+```
+
+---
+
+### Example 2: Prime Number & Prime Range (`looping/Prime.java`)
+* **Why check only up to $\sqrt{n}$ (`Math.sqrt(n)`)?** Because if $n$ has any factor larger than $\sqrt{n}$, its pair factor must be smaller than or equal to $\sqrt{n}$—saving massive loop iterations!
+* **Important Edge Case:** Numbers `< 2` (`0`, `1`, negatives) are **NOT prime**.
+
+* **Package:** `looping`
+* **File:** `Prime.java`
+
+```java
+package looping;
+
+public class Prime {
+
+	static boolean isPrime(int n) {
+		if (n < 2) {
+			return false;
+		}
+		for (int i = 2; i <= Math.sqrt(n); i++) {
+			if (n % i == 0) {
+				return false; // Found a divisor -> not prime
+			}
+		}
+		return true;
+	}
+
+	static void Range(int start, int end) {
+		for (int n = start; n <= end; n++) {
+			if (isPrime(n)) {
+				System.out.print(n + " ");
+			}
+		}
+	}
+
+	public static void main(String[] args) {
+		Range(1, 20); // Output: 2 3 5 7 11 13 17 19
+	}
+}
+```
+
+---
+
+### Example 3: Factorial (Loop vs. Recursion) & Fibonacci (`looping/`)
+* **Recursion** is when a method calls itself with a smaller input until reaching a **base case** (`n == 0 || n == 1`).
+
+```java
+package looping;
+
+public class FactorialAndFib {
+
+	// Iterative Factorial
+	public static int factLoop(int num) {
+		int fact = 1;
+		for (int i = num; i >= 1; i--) {
+			fact *= i;
+		}
+		return fact;
+	}
+
+	// Recursive Factorial (from Programming/Factorial.java)
+	public static int factRecursive(int n) {
+		if (n == 0 || n == 1) {
+			return 1; // Base case stops recursion
+		}
+		return n * factRecursive(n - 1);
+	}
+
+	// Fibonacci Series: 0, 1, 1, 2, 3, 5, 8...
+	public static void fib(int terms) {
+		int a = 0, b = 1;
+		for (int i = 0; i < terms; i++) {
+			System.out.print(a + " ");
+			int next = a + b;
+			a = b;
+			b = next;
+		}
+	}
+
+	public static void main(String[] args) {
+		System.out.println("5! = " + factLoop(5)); // 120
+		fib(7);                                   // 0 1 1 2 3 5 8
+	}
+}
+```
+
+---
+
+### Example 4: Digit Extraction — Reverse, Palindrome & Armstrong (`Programming/`)
+
+> **Golden Digit Extraction Pattern:**
+> 1. Get last digit: `int digit = n % 10;`
+> 2. Remove last digit: `n /= 10;`
+> 3. **Save `int original = n;`** before the loop if you need to compare against the original number afterward! *(Note: In your Eclipse `Programming/Palindrome.java`, `n` became `0` at the end, so `rev == n` returned `false` for `121`! Saving `original = n` fixes it.)*
+
+```java
+package Programming;
+
+public class NumberLogicDemo {
+
+	// 1. Reverse & Palindrome Check (Fixed by saving original)
+	public static boolean isPalindrome(int n) {
+		int original = n; // Must save original before loop reduces n to 0!
+		int rev = 0;
+		while (n > 0) {
+			int digit = n % 10;
+			rev = rev * 10 + digit;
+			n /= 10;
+		}
+		return rev == original;
+	}
+
+	// 2. Armstrong Number (e.g., 153 = 1^3 + 5^3 + 3^3)
+	public static boolean isArmstrong(int n) {
+		int original = n, temp = n, digits = 0, sum = 0;
+		while (temp > 0) {
+			digits++;
+			temp /= 10;
+		}
+		temp = original;
+		while (temp > 0) {
+			int digit = temp % 10;
+			sum += (int) Math.pow(digit, digits);
+			temp /= 10;
+		}
+		return sum == original;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("121 Palindrome? " + isPalindrome(121)); // true
+		System.out.println("153 Armstrong?  " + isArmstrong(153));  // true
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between `while` and `do-while`?**
+> `while` is **entry-controlled** (checks the condition first, so the body may run `0` times). `do-while` is **exit-controlled** (runs the body first and checks the condition at the end, guaranteeing **at least 1 execution**).
+
+**Q2. What is the difference between `break` and `continue`?**
+> * `break` **exits the loop completely**.
+> * `continue` **skips the rest of the current iteration** and moves straight to the next iteration.
+
+**Q3. How do you write an infinite loop using `for` and `while`?**
+> * `while (true) { ... }`
+> * `for (;;) { ... }` *(both condition and update are optional in a `for` header; an empty condition defaults to `true`)*.
+
+**Q4. Why is `1` NOT a prime number, and why do we loop up to `Math.sqrt(n)` when checking primes?**
+> By definition, a prime number has **exactly two distinct positive divisors** (`1` and itself)—`1` has only one divisor. Looping up to `Math.sqrt(n)` works because if `n` has a factor larger than $\sqrt{n}$, it must pair with a factor smaller than or equal to $\sqrt{n}$.
+
+**Q5. What is a common bug when writing a Palindrome or Armstrong number program?**
+> Forgetting to store `int original = n;` before modifying `n /= 10;` in the `while` loop. By the end of the loop, `n` becomes `0`, causing `rev == n` to fail!
+
+# 📌 Topic 25.3: Arrays in Java (`1D`, `2D` & Heap Memory Model)
+
+## 1. Core Concept & Characteristics
+> **Array:** A **fixed-size, indexed container object** in Java that stores a collection of **homogeneous (same data type)** elements in contiguous memory inside the **Heap Area**.
+
+### Key Characteristics of Java Arrays
+1. **Arrays Are Objects:** Every array (`int[]`, `String[]`) is created dynamically in **Heap** using `new` and implicitly inherits **`java.lang.Object`**.
+2. **Homogeneous Only:** An `int[]` stores only `int` values (or values that implicitly widen to `int` like `byte`, `short`, `char`).
+3. **Fixed Size:** Once created (`new int[5]`), its size **cannot grow or shrink**.
+4. **Zero-Based Indexing:** Valid indices run from **`0` to `arr.length - 1`**. Accessing `arr[-1]` or `arr[arr.length]` throws **`ArrayIndexOutOfBoundsException`** at runtime.
+5. **Automatic Default Values:** `new int[5]` fills slots with `0` (`0.0` for `double`, `false` for `boolean`, `'\u0000'` for `char`, `null` for objects).
+6. **`arr.length` vs. `str.length()`:**
+   * Arrays use a `final` **variable** (`arr.length`) — *no parentheses*.
+   * `String` uses a **method** (`str.length()`) — *with parentheses*.
+
+---
+
+## 2. 1D Array Heap Memory Model
+
+```java
+int[] a = new int[3];
+a[0] = 10; a[1] = 20; a[2] = 30;
+```
+
+```mermaid
+flowchart LR
+    STACK["Stack Memory<br/>int[] a = 0x100"] --> HEAP["Heap Array Object (0x100)<br/>length = 3<br/>[ index 0: 10 | index 1: 20 | index 2: 30 ]"]
+```
+
+---
+
+## 3. Practical Implementation in Eclipse (`array/` Package)
+
+### Example 1: Array Traversal, Sum & Reverse (`array/ReverseArray.java`)
+Your Eclipse project demonstrates two classic array-reversal techniques—creating a reversed copy (`reverse1`) vs. **in-place two-pointer swapping** (`reverse2`):
+
+* **Package:** `array`
+* **File:** `ReverseArray.java`
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class ReverseArray {
+
+	// Approach 1: Create a new array and copy elements backward
+	public static int[] reverse1(int[] arr) {
+		int[] nums = new int[arr.length];
+
+		for (int i = arr.length - 1, j = 0; i >= 0; i--, j++) {
+			nums[j] = arr[i];
+		}
+		return nums;
+	}
+
+	// Approach 2 (Optimal O(1) space): Two-pointer in-place swap
+	public static void reverse2(int[] nums) {
+		int i = 0, j = nums.length - 1;
+		while (i < j) {
+			int temp = nums[i];
+			nums[i] = nums[j];
+			nums[j] = temp;
+			i++;
+			j--;
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 1, 2, 3, 4, 5, 6, 7 };
+		System.out.println("Original : " + Arrays.toString(arr));
+		System.out.println("Copy Rev : " + Arrays.toString(reverse1(arr)));
+		reverse2(arr);
+		System.out.println("In-Place : " + Arrays.toString(arr));
+	}
+}
+```
+* **Output:**
+```text
+Original : [1, 2, 3, 4, 5, 6, 7]
+Copy Rev : [7, 6, 5, 4, 3, 2, 1]
+In-Place : [7, 6, 5, 4, 3, 2, 1]
+```
+
+### Example 2: Min, Max & Bubble Sort (`Array1DDemo.java`)
+```java
+package array;
+
+import java.util.Arrays;
+
+public class Array1DDemo {
+	public static void main(String[] args) {
+		int[] nums = { 22, 5, 88, 9, 14 };
+
+		// 1. Find Max & Min
+		int max = nums[0], min = nums[0];
+		for (int val : nums) {
+			if (val > max) max = val;
+			if (val < min) min = val;
+		}
+		System.out.println("Max: " + max + " | Min: " + min);
+
+		// 2. Bubble Sort (Ascending)
+		for (int i = 0; i < nums.length - 1; i++) {
+			for (int j = 0; j < nums.length - 1 - i; j++) {
+				if (nums[j] > nums[j + 1]) {
+					int temp = nums[j];
+					nums[j] = nums[j + 1];
+					nums[j + 1] = temp;
+				}
+			}
+		}
+		System.out.println("Sorted: " + Arrays.toString(nums));
+	}
+}
+```
+
+---
+
+## 4. 2D & Jagged Arrays
+* A **2D array** in Java is an **array of 1D arrays** (`int[][] matrix = new int[rows][cols];`).
+* **Jagged Array:** A 2D array where each row can have a **different column length**:
+  ```java
+  int[][] jagged = new int[2][];
+  jagged[0] = new int[2]; // Row 0 has 2 columns
+  jagged[1] = new int[4]; // Row 1 has 4 columns
+  ```
+
+```java
+package array;
+
+public class Array2DDemo {
+	public static void main(String[] args) {
+		int[][] matrix = {
+			{ 10, 20, 30 },
+			{ 40, 50, 60 },
+			{ 70, 80, 90 }
+		};
+
+		for (int row = 0; row < matrix.length; row++) {
+			for (int col = 0; col < matrix[row].length; col++) {
+				System.out.print(matrix[row][col] + " ");
+			}
+			System.out.println();
+		}
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What happens if you write `int[] arr = new int[-3];`?**
+> It compiles without error (`-3` is a valid `int`), but at runtime the JVM throws **`java.lang.NegativeArraySizeException`**.
+
+**Q2. What happens if you print an array reference directly (`System.out.println(arr);`)?**
+> Arrays do not override `Object.toString()`, so it prints the internal type code + `@` + hex hashCode (for example, **`[I@2f92e0f4`**). Use **`Arrays.toString(arr)`** to print readable elements!
+
+**Q3. Can an array store heterogeneous objects in Java?**
+> **Yes, if you declare an `Object[]` array!** Since every class extends `Object`, `Object[] data = {"Java", 101, 99.5, true};` works via Upcasting.
+
+**Q4. Can we resize an array after it is created?**
+> **No.** Arrays have a fixed length. If you need a dynamically resizing container, create a new larger array and copy elements (`Arrays.copyOf`) or use **`ArrayList`**.
 # 📌 Topic 26: Object-Oriented Fundamentals — Objects, Classes & Blueprints
 
 ## 1. What is an Object?
@@ -6045,6 +6603,287 @@ $$\text{private} \;<\; \text{default (package-private)} \;<\; \text{protected} \
 
 **Q4. Can we apply `private` or `public` to a local variable inside `main()`?**
 > **No.** Local variables exist only inside their `{ ... }` method/block scope, so access modifiers (`public`, `private`, `protected`) cannot be applied to them (causes a Compile-Time Error).
+
+# 📌 Topic 42.1: Abstraction (`abstract` Classes & `abstract` Methods)
+
+## 1. Core Concept
+> **Abstraction:** Hiding complex internal implementation details and showing only the **essential functionality (method overview / signature)** to the user.
+> * *Real-World Examples:* Pressing a car's brake pedal (you know it stops the car, without needing to see the hydraulic pipes); clicking "Book Cab" in Uber without seeing the internal dispatch logic.
+
+### 2 Ways to Achieve Abstraction in Java
+1. **`abstract` Class** $\rightarrow$ **Partial Abstraction ($0\%$ to $100\%$)**
+2. **`interface`** $\rightarrow$ **Complete Abstraction ($100\%$)**
+
+---
+
+## 2. Concrete vs. Abstract Methods
+
+| Feature | Concrete (Complete) Method | Abstract (Incomplete) Method |
+| :--- | :--- | :--- |
+| **Structure** | Has **both** header and `{ ... }` implementation body | Has **only** header ending with `;` (NO `{ }` body) |
+| **`abstract` Keyword** | Not used | **Mandatory** (`public abstract void book();`) |
+| **Where Allowed** | Normal classes and `abstract` classes | **Only inside `abstract` classes** (or interfaces) |
+
+---
+
+## 3. Rules of an `abstract` Class
+1. **Keyword Mandatory:** If a class contains **even ONE `abstract` method**, the class **must** be marked `abstract` (otherwise Compile-Time Error). *(An `abstract` class can also have zero abstract methods to block direct instantiation.)*
+2. **No Direct Instantiation:** You **cannot** create an object of an `abstract` class (`new Cab();` $\rightarrow$ ❌ CTE), because it is incomplete. However, you **can create reference variables** (`Cab c;`) for **Upcasting / Run-Time Polymorphism**.
+3. **Subclass Responsibility (2 Options):** Any class extending an `abstract` class **must** either:
+   * Override and implement **ALL** inherited `abstract` methods, **OR**
+   * Declare the subclass itself as **`abstract`** (passing the responsibility to a grandchild class).
+4. **Allowed Members Inside an `abstract` Class:**
+   * Both concrete and abstract methods
+   * `static`, `non-static`, and `final` variables
+   * **Constructors** *(invoked via `super()` when a concrete child object is created!)*
+   * `static` and non-static initializer blocks
+5. **Illegal Keyword Combinations with `abstract`:**
+   * `abstract` + `final` $\rightarrow$ ❌ CTE (`final` blocks inheritance/overriding; `abstract` requires it)
+   * `abstract` + `static` $\rightarrow$ ❌ CTE (`static` methods cannot be overridden)
+   * `abstract` + `private` $\rightarrow$ ❌ CTE (`private` methods are invisible to subclasses)
+
+---
+
+## 4. Practical Implementation in Eclipse (`abstraction/` Package)
+
+Your Eclipse project models an Uber/Ola `Cab` booking system using an `abstract` parent class `Cab` and specialized concrete subclasses (`Mini`, `Sedan`, `Suv`):
+
+* **Package:** `abstraction`
+* **Files:** `Cab.java`, `Mini.java`, `Sedan.java`, `Suv.java`, `Driver.java`
+
+```java
+package abstraction;
+
+public abstract class Cab {
+	// Abstract method: forces every cab type to define its own booking behavior
+	public abstract void Book();
+}
+```
+
+```java
+package abstraction;
+
+public class Mini extends Cab {
+	@Override
+	public void Book() {
+		System.out.println("Mini Booked");
+	}
+}
+
+public class Sedan extends Cab {
+	@Override
+	public void Book() {
+		System.out.println("Sedan Booked");
+	}
+}
+
+public class Suv extends Cab {
+	@Override
+	public void Book() {
+		System.out.println("SUV booked.");
+	}
+}
+```
+
+```java
+package abstraction;
+
+public class Driver {
+	public static void main(String[] args) {
+		// Cab c = new Cab(); // ❌ CTE: Cannot instantiate abstract class
+
+		// Upcasting to abstract parent reference -> Run-Time Polymorphism!
+		Cab a1 = new Mini();
+		a1.Book();
+
+		Cab a2 = new Sedan();
+		a2.Book();
+
+		Cab a3 = new Suv();
+		a3.Book();
+	}
+}
+```
+
+### Output
+```text
+Mini Booked
+Sedan Booked
+SUV booked.
+```
+
+---
+
+## 5. Multilevel Abstraction Flow (`Vehicles` $\rightarrow$ `RoyalEnfield` $\rightarrow$ `EnfieldModels`)
+
+If a subclass implements only *some* inherited abstract methods, it must stay `abstract` until a concrete grandchild completes the rest:
+
+```mermaid
+classDiagram
+    class Vehicles {
+        <<abstract>>
+        +price()
+        +noOfWheels()*
+    }
+    class RoyalEnfield {
+        <<abstract>>
+        +noOfWheels()
+        +models()*
+    }
+    class EnfieldModels {
+        +models()
+    }
+    Vehicles <|-- RoyalEnfield
+    RoyalEnfield <|-- EnfieldModels
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. If we cannot create an object of an `abstract` class using `new`, why does Java allow constructors inside an `abstract` class?**
+> Whenever a concrete child class is instantiated (`new Mini()`), its constructor calls **`super()`**, which executes the `abstract` parent class constructor to initialize any parent instance variables!
+
+**Q2. Can an `abstract` class have zero `abstract` methods?**
+> **Yes!** Marking a class with only concrete methods as `abstract` prevents developers from creating standalone objects of that base class directly while still letting subclasses inherit its concrete methods.
+
+**Q3. Can we declare an `abstract` method as `static`, `final`, or `private`?**
+> **No, never.** An `abstract` method must be overridden in a child class—`static` (class-bound), `final` (locked), and `private` (hidden from child) all block overriding and cause Compile-Time Errors.
+
+**Q4. Why can't we instantiate an `abstract` class directly with `new Cab()`?**
+> Because an `abstract` class is an incomplete blueprint (its abstract methods have no body). If `new Cab()` were allowed, calling `c.Book()` would have no code to execute.
+
+# 📌 Topic 42.2: Interfaces (`interface` & `implements`) & Abstract Class vs. Interface
+
+## 1. Core Concept
+> **Interface:** A pure blueprint / behavioral contract declared with the **`interface`** keyword that specifies **what a class must do** without dictating **how it does it**—achieving **$100\%$ abstraction** and **Multiple Inheritance** in Java.
+
+### Implicit Modifiers Added Automatically by `javac`
+1. **Variables:** Every variable inside an interface is **implicitly `public static final`** (a global constant)—so it **must be initialized at declaration**.
+   ```java
+   interface Config {
+   	int MAX_USERS = 100; // Compiler treats as: public static final int MAX_USERS = 100;
+   }
+   ```
+2. **Methods (Pre-Java 8):** Every regular method inside an interface is **implicitly `public abstract`**.
+   ```java
+   interface Payment {
+   	void pay(); // Compiler treats as: public abstract void pay();
+   }
+   ```
+
+> **Classic Compile-Time Trap (Look at `abstraction/UPI.java` in your Eclipse project!):**
+> Because interface methods are implicitly **`public`**, any class implementing the interface **MUST write `public`** when overriding them! If you write `void pay() { }` without `public`, Java assigns weaker `default` visibility and throws a **Compile-Time Error** (`attempting to assign weaker access privileges`).
+
+### Java 8 & Java 9 Interface Enhancements
+* **Java 8 `default` Methods (`default void log() { ... }`):** Concrete instance methods so new features can be added to existing interfaces without breaking older implementing classes.
+* **Java 8 `static` Methods (`static void helper() { ... }`):** Utility methods belonging to the interface itself, invoked strictly via `InterfaceName.helper()` (not inherited by implementing classes).
+* **Java 9 `private` Methods (`private void common() { ... }`):** Helper methods used internally to share logic between multiple `default` methods inside the same interface.
+
+---
+
+## 2. Inheritance Keywords & Multiple Inheritance via Interfaces
+
+```mermaid
+flowchart LR
+    C1["class A"] -- "extends (Single)" --> C2["class B"]
+    I1["interface X"] -- "extends (Multiple Allowed!)" --> I2["interface Y, Z"]
+    C3["class Impl"] -- "implements (Multiple Allowed!)" --> I3["interface X, Y"]
+    I4["interface X"] -. "❌ NEVER" .-> C4["class A"]
+```
+
+### Achieving Multiple Inheritance Without the Diamond Problem
+```java
+package abstraction;
+
+interface Camera {
+	void capture();
+}
+
+interface MusicPlayer {
+	void play();
+}
+
+// Multiple Inheritance via interfaces using 'implements'
+class SmartPhone implements Camera, MusicPlayer {
+	@Override
+	public void capture() {
+		System.out.println("Capturing 4K photo");
+	}
+
+	@Override
+	public void play() {
+		System.out.println("Playing audio");
+	}
+}
+
+public class PhoneDriver {
+	public static void main(String[] args) {
+		Camera cam = new SmartPhone(); // Interface reference (Loose coupling)
+		cam.capture();
+
+		MusicPlayer mp = new SmartPhone();
+		mp.play();
+	}
+}
+```
+* **Why Multiple Inheritance Works Here:**
+  1. **No Constructor Ambiguity:** Interfaces have **no constructors**, so `super()` never faces conflicting parent constructors.
+  2. **No Method Ambiguity:** Even if both interfaces declare `void start();`, `SmartPhone` writes **one unified implementation** `public void start()`.
+
+### Corrected Eclipse Example (`abstraction/Payment.java` & `UPI.java`)
+* **Package:** `abstraction`
+
+```java
+package abstraction;
+
+public interface Payment {
+	void pay(); // Implicitly public abstract
+}
+```
+
+```java
+package abstraction;
+
+public class UPI implements Payment {
+	@Override
+	public void pay() { // 'public' is MANDATORY here!
+		System.out.println("UPI payment successful.");
+	}
+}
+```
+
+---
+
+## 3. Master Comparison: `abstract` Class vs. `interface`
+
+| Feature | `abstract` Class | `interface` |
+| :--- | :--- | :--- |
+| **Keyword** | `abstract class ClassName` | `interface InterfaceName` |
+| **Abstraction Level** | **Partial ($0\%$ to $100\%$)** | **Complete ($100\%$)** *(before Java 8 `default`/`static`)* |
+| **Methods Allowed** | Both **concrete** and **`abstract`** methods | Implicitly **`public abstract`** *(plus `default`, `static`, `private` in Java 8/9+)* |
+| **Variables Allowed** | Any modifier (`private`, `protected`, `static`, non-final, etc.) | Implicitly **`public static final` constants ONLY** |
+| **Constructors** | ✅ **Allowed** (called via `super()`) | ❌ **Not Allowed** |
+| **Initializer Blocks** | ✅ Allowed | ❌ Not Allowed |
+| **Inheritance Keyword** | Subclass uses **`extends`** | Class uses **`implements`**; Interface uses **`extends`** |
+| **Multiple Inheritance** | ❌ **Not supported** (1 parent class max) | ✅ **Supported** (`implements A, B, C`) |
+| **When to Choose** | Related classes sharing **common state/code** | Unrelated classes sharing a **common behavioral contract** |
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. Why do you get a Compile-Time Error if you write `void pay() { }` without `public` inside a class implementing `interface Payment`?**
+> Because every method in an interface is **implicitly `public abstract`**. Omitting `public` in the implementing class gives it `default` package-private visibility, violating the overriding rule that subclass visibility cannot be weaker than the parent/interface method.
+
+**Q2. What is a Marker Interface? Give 2 examples.**
+> A **Marker (Tagging) Interface** is an empty interface with **zero methods and zero constants**, used to signal special capabilities to the JVM at runtime. Examples: **`java.io.Serializable`** and **`java.lang.Cloneable`**.
+
+**Q3. What is a Functional Interface?**
+> An interface containing **strictly ONE abstract method** (SAM — Single Abstract Method), optionally marked with `@FunctionalInterface`, used as the target for **Java 8 Lambda Expressions** (e.g., `Runnable`, `Comparable`, `Comparator`).
+
+**Q4. Can an interface extend a class, or can an interface implement another interface?**
+> **No** to both! An interface can **only `extend` one or more interfaces** (`interface C extends A, B`), and a class **`implements`** interfaces (`class Impl implements A, B`).
 # 📌 Topic 43: The `java.lang.Object` Class & Its Core Methods
 
 ## 1. Overview of `java.lang.Object`
@@ -6562,6 +7401,126 @@ public class Voting {
 
 **Q4. Can we write a `try` block without a `catch` block?**
 > **Yes**, as long as it is followed by a **`finally` block** (`try { ... } finally { ... }`), or if it is a **try-with-resources** block (`try (Scanner sc = ...) { ... }`).
+
+# 📌 Topic 45.1: File Handling, I/O Streams & Serialization
+
+## 1. File Handling (`java.io`)
+Java performs file operations using classes in the **`java.io`** package (many throw checked `IOException` / `FileNotFoundException`, so handle them with `try-catch` or `try-with-resources`).
+
+### A. `File` Class (Metadata & Directory Operations)
+* `File f = new File("notes.txt");` represents a file or folder path (it does **not** automatically create the physical file on disk until `f.createNewFile()` or a stream writes to it).
+* Common methods: `exists()`, `createNewFile()`, `mkdir()`, `delete()`, `length()`, `getName()`.
+
+### B. Byte Streams vs. Character Streams
+
+| Stream Category | Base Classes | Reads / Writes | Best Used For |
+| :--- | :--- | :--- | :--- |
+| **Byte Streams** | `InputStream` / `OutputStream`<br/>(`FileInputStream`, `FileOutputStream`) | **8-bit raw bytes** | Images, audio, video, PDFs, serialized objects |
+| **Character Streams** | `Reader` / `Writer`<br/>(`FileReader`, `FileWriter`, `BufferedReader`, `BufferedWriter`) | **16-bit Unicode characters** | Plain text files (`.txt`, `.csv`, `.java`) |
+
+### Clean File Write & Read Example (Using `try-with-resources`)
+```java
+package fileio;
+
+import java.io.*;
+
+public class FileReadWriteDemo {
+	public static void main(String[] args) {
+		String path = "sample.txt";
+
+		// 1. Write text to file (try-with-resources closes writer automatically!)
+		try (BufferedWriter bw = new BufferedWriter(new FileWriter(path))) {
+			bw.write("Hello Core Java!");
+			bw.newLine();
+			bw.write("File I/O with BufferedWriter.");
+		} catch (IOException e) {
+			System.out.println("Write error: " + e.getMessage());
+		}
+
+		// 2. Read text line by line
+		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+			String line;
+			while ((line = br.readLine()) != null) {
+				System.out.println(line);
+			}
+		} catch (IOException e) {
+			System.out.println("Read error: " + e.getMessage());
+		}
+	}
+}
+```
+
+---
+
+## 2. Serialization & Deserialization
+* **Serialization:** Converting a Java **Object** from RAM into a **byte stream** so it can be saved to a file, stored in a database, or sent across a network (`ObjectOutputStream.writeObject(obj)`).
+* **Deserialization:** Reconstructing the exact Java **Object** back from that byte stream (`ObjectInputStream.readObject()`).
+
+```mermaid
+flowchart LR
+    OBJ["Java Object in Heap"] -- "Serialization<br/>(ObjectOutputStream)" --> BYTES["Byte Stream<br/>(File / Network)"]
+    BYTES -- "Deserialization<br/>(ObjectInputStream)" --> OBJ2["Restored Java Object in Heap"]
+```
+
+### Mandatory Requirements & Keywords
+1. **`java.io.Serializable` (Marker Interface):** The class **must** implement `Serializable` (empty marker interface). Otherwise, `writeObject()` throws **`NotSerializableException`** at runtime!
+2. **`transient` Keyword:** Used on sensitive or temporary fields (like `password` or `otp`) to **skip them during serialization**. Upon deserialization, `transient` fields receive their **default values** (`null`, `0`, `false`).
+3. **`static` Fields:** Are **NOT serialized** either, because `static` belongs to the class, not an individual object!
+4. **`serialVersionUID`:** A version ID (`private static final long serialVersionUID = 1L;`) used to verify that the serialized object and loaded class match—preventing **`InvalidClassException`** if the class changes later.
+
+### Serialization Example
+```java
+package fileio;
+
+import java.io.*;
+
+class User implements Serializable {
+	private static final long serialVersionUID = 1L;
+
+	String username;
+	transient String password; // Excluded from serialization!
+
+	public User(String username, String password) {
+		this.username = username;
+		this.password = password;
+	}
+}
+
+public class SerializationDemo {
+	public static void main(String[] args) throws Exception {
+		User u1 = new User("sahil_dev", "Secret@123");
+
+		// Serialize object to file
+		try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("user.ser"))) {
+			oos.writeObject(u1);
+		}
+
+		// Deserialize object back from file
+		try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("user.ser"))) {
+			User restored = (User) ois.readObject();
+			System.out.println("Username: " + restored.username); // sahil_dev
+			System.out.println("Password: " + restored.password); // null (transient!)
+		}
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between Byte Streams and Character Streams?**
+> Byte streams (`FileInputStream`/`FileOutputStream`) read and write **8-bit bytes** and are used for binary data (images, PDFs, objects). Character streams (`FileReader`/`FileWriter`) read and write **16-bit Unicode characters** and are meant for text files.
+
+**Q2. What happens if you try to serialize an object whose class does NOT implement `Serializable`?**
+> `ObjectOutputStream.writeObject()` throws **`java.io.NotSerializableException`** at runtime.
+
+**Q3. What is the difference between `transient` and `static` during Serialization?**
+> Neither `transient` nor `static` fields are serialized into the object's byte stream. However, **`transient`** skips the field specifically for security/non-serializability (restoring as `null`/`0`), whereas **`static`** isn't serialized simply because it belongs to the class, not the object—so after deserialization it holds whatever current value the class has in memory.
+
+**Q4. Why should you declare `serialVersionUID` in a `Serializable` class?**
+> During deserialization, the JVM compares the saved `serialVersionUID` in the file with the class's `serialVersionUID`. Explicitly declaring `serialVersionUID` prevents **`InvalidClassException`** if minor non-breaking edits are made to the class later.
+
 # 📌 Topic 46: Wrapper Classes, Autoboxing & Unboxing
 
 ## 1. Core Concept & Need for Wrapper Classes
@@ -6828,6 +7787,161 @@ public class Driver {
 **Q3. What is the difference between `List<? extends Number>` and `List<? super Integer>`?**
 > * `<? extends Number>` (Upper-Bounded) lets you safely **read** elements as `Number`, but you cannot add items (except `null`) because the exact subtype is unknown.
 > * `<? super Integer>` (Lower-Bounded) lets you safely **add** `Integer` elements, while reading returns `Object`. *(PECS rule: **P**roducer `extends`, **C**onsumer `super`.)*
+
+# 📌 Topic 47.1: Complete Java Collections Framework (`List`, `Set`, `Queue`, `Map`)
+
+## 1. Arrays vs. Collections
+
+| Feature | Arrays (`int[]`, `Object[]`) | Collections (`ArrayList`, `HashSet`, etc.) |
+| :--- | :--- | :--- |
+| **Size** | **Fixed size** once created | **Dynamic / Growable** automatically at runtime |
+| **Data Type** | Homogeneous only (unless `Object[]`) | Homogeneous via Generics `<T>` or heterogeneous |
+| **Primitives vs. Objects** | Supports **both** primitives and objects | **Objects ONLY** (requires Wrapper classes) |
+| **Built-in Utilities** | Minimal (length only) | Rich API (`add`, `remove`, `contains`, `size`, `sort`) |
+
+---
+
+## 2. Complete Collections & Map Hierarchy (`java.util`)
+
+*(Note: `Map` is part of the Collections Framework conceptually, but does **NOT** extend `Collection` because it stores **Key–Value pairs** rather than single elements.)*
+
+```mermaid
+flowchart TD
+    ITB["«interface» Iterable"] --> COL["«interface» Collection"]
+
+    COL --> LIST["«interface» List<br/>(Indexed, Duplicates Allowed)"]
+    COL --> SET["«interface» Set<br/>(No Index, Unique Elements Only)"]
+    COL --> QUEUE["«interface» Queue<br/>(FIFO / Priority Order)"]
+
+    LIST --> AL["ArrayList"]
+    LIST --> LL["LinkedList"]
+    LIST --> VEC["Vector (Legacy 1.0)"]
+    VEC --> STK["Stack (LIFO)"]
+
+    SET --> HS["HashSet"]
+    HS --> LHS["LinkedHashSet"]
+    SET --> SSET["«interface» SortedSet"]
+    SSET --> NSET["«interface» NavigableSet"]
+    NSET --> TS["TreeSet"]
+
+    QUEUE --> PQ["PriorityQueue"]
+    QUEUE --> DQ["«interface» Deque"]
+    DQ --> ADQ["ArrayDeque"]
+    DQ --> LL
+
+    MAP["«interface» Map (Separate Hierarchy)<br/>(Key-Value Pairs, Unique Keys)"] --> HM["HashMap"]
+    HM --> LHM["LinkedHashMap"]
+    MAP --> SMAP["«interface» SortedMap"]
+    SMAP --> NMAP["«interface» NavigableMap"]
+    NMAP --> TM["TreeMap"]
+    MAP --> HT["Hashtable (Legacy 1.0)"]
+```
+
+---
+
+## 3. `List` (`ArrayList`, `LinkedList`, `Vector`, `Stack`)
+* **Core Traits:** Index-based (`0` to `size() - 1`), **preserves insertion order**, allows **duplicates** and **multiple `null`s**.
+
+| Feature | `ArrayList` | `LinkedList` | `Vector` (Legacy 1.0) |
+| :--- | :--- | :--- | :--- |
+| **Underlying Structure** | **Dynamic Array** | **Doubly Linked List** | **Dynamic Array** |
+| **Default Capacity** | **10** | Node-based (no initial capacity) | **10** |
+| **Growth Formula** | **1.5x** (`old + (old >> 1)`) | 1 node per add | **2x** (`old * 2`) |
+| **Thread Safety** | Not synchronized (Fast) | Not synchronized (Fast) | **Synchronized** (Slower) |
+| **Fastest At** | **Random read `get(i)`** $\rightarrow O(1)$ | **Insert/delete in middle** $\rightarrow O(1)$ once node found | Legacy thread-safe code |
+| **Slowest At** | Insert/delete in middle $\rightarrow O(n)$ | Random read `get(i)` $\rightarrow O(n)$ | Single-threaded apps |
+
+* **`Stack` (extends `Vector`):** **LIFO (Last-In, First-Out)** via `push()`, `pop()`, `peek()`, `empty()`, `search()`. *(In modern Java, `ArrayDeque` is faster and preferred over `Stack`.)*
+
+---
+
+## 4. `Set` (`HashSet`, `LinkedHashSet`, `TreeSet`)
+* **Core Traits:** **No indexing**, **no duplicates allowed** (`add()` returns `false` on duplicate), unidirectional `Iterator` only.
+
+| Feature | `HashSet` | `LinkedHashSet` | `TreeSet` |
+| :--- | :--- | :--- | :--- |
+| **Data Structure** | **Hash Table** *(backed by `HashMap`)* | **Hash Table + Doubly Linked List** | **Red-Black Tree** (Self-balancing BST) |
+| **Ordering** | **Unordered** (hash-based) | **Insertion Order** | **Sorted Order** (`Comparable` / `Comparator`) |
+| **`null` Allowed?** | ✅ Max **1 `null`** | ✅ Max **1 `null`** | ❌ **No `null`** (`NullPointerException`) |
+| **Heterogeneous?** | ✅ Yes | ✅ Yes | ❌ No (`ClassCastException`) |
+| **Time Complexity** | **$O(1)$** average | **$O(1)$** average | **$O(\log n)$** |
+
+---
+
+## 5. `Queue` (`PriorityQueue`, `ArrayDeque`)
+* **Core Traits:** Processes elements in **FIFO** or **Priority** order.
+* **Safe vs. Throwing Methods:**
+  * Insert: `offer(e)` *(returns false if full)* vs. `add(e)` *(throws exception)*
+  * Remove head: `poll()` *(returns `null` if empty)* vs. `remove()` *(throws exception)*
+  * Inspect head: `peek()` *(returns `null` if empty)* vs. `element()` *(throws exception)*
+* **`PriorityQueue`:** Backed by a **Min-Heap** (smallest element at head by default; pass `Collections.reverseOrder()` for Max-Heap—see `queue11/Heap.java` in Eclipse); **no `null` allowed**.
+* **`ArrayDeque`:** Fast double-ended queue (`offerFirst`, `offerLast`); **no `null` allowed**.
+
+---
+
+## 6. `Map` (`HashMap`, `LinkedHashMap`, `TreeMap`, `Hashtable`)
+* **Core Traits:** Stores `Entry<K, V>` (**Key–Value pairs**). **Keys are unique** (putting an existing key overwrites and returns the old value); **values can duplicate**. Traverse via `keySet()`, `values()`, or **`entrySet()`**.
+
+| Feature | `HashMap` | `LinkedHashMap` | `TreeMap` | `Hashtable` (Legacy) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Data Structure** | **Buckets + LinkedList / Red-Black Tree** | **Hash Table + Doubly Linked List** | **Red-Black Tree** (sorted by Keys) | **Hash Table** |
+| **Ordering** | **Unordered** | **Insertion Order** *(or Access Order)* | **Sorted by Keys** | **Unordered** |
+| **`null` Keys** | ✅ **1 `null` key** | ✅ **1 `null` key** | ❌ **No `null` key** (`NPE`) | ❌ **No `null` key** (`NPE`) |
+| **`null` Values** | ✅ Multiple allowed | ✅ Multiple allowed | ✅ Multiple allowed | ❌ **No `null` values** (`NPE`) |
+| **Thread Safety** | Not synchronized (Fast) | Not synchronized (Fast) | Not synchronized | **Synchronized** (Slow) |
+
+### How `HashMap` Works Internally (Interview Favorite!)
+1. **Default Capacity & Load Factor:** Starts with **16 buckets** (`0`–`15`) and a **0.75 Load Factor** (resizes to 32 buckets when $16 \times 0.75 = 12$ entries are inserted).
+2. **`put(K, V)` Flow:**
+   * Computes `key.hashCode()` and hashes it to a bucket index (`0`–`15`).
+   * If bucket is empty, stores the `Node<K, V>`.
+   * **Collision Handling:** If the bucket already has nodes, `HashMap` checks `existingKey.equals(newKey)`: if `true`, **overwrites** the value; if `false`, appends to the bucket's **LinkedList**.
+   * **Java 8+ Treeification:** When a single bucket reaches **8 nodes** (and capacity $\ge 64$), `HashMap` converts that bucket's LinkedList into a **Red-Black Tree**, improving worst-case lookup from **$O(n)$ to $O(\log n)$**!
+
+### Practical Examples (`collection/SetExample.java` & `map/MapExample.java`)
+```java
+package map;
+
+import java.util.*;
+
+public class CollectionsQuickDemo {
+	public static void main(String[] args) {
+		// 1. HashSet rejects duplicates automatically
+		Set<Integer> set = new HashSet<>(Arrays.asList(8, 23, 87, 87, 7));
+		System.out.println("HashSet (unique): " + set);
+
+		// 2. HashMap traversal using entrySet()
+		Map<Integer, String> students = new HashMap<>();
+		students.put(101, "Sahil");
+		students.put(102, "Swasti");
+		students.put(102, "Atharva"); // Overwrites "Swasti"
+
+		for (Map.Entry<Integer, String> entry : students.entrySet()) {
+			System.out.println(entry.getKey() + " -> " + entry.getValue());
+		}
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. Why does `Map` NOT extend the `Collection` interface?**
+> Because `Collection` holds **single elements** (`add(E e)`), whereas `Map` holds **Key–Value pairs** (`put(K k, V v)`). They have fundamentally different data contracts, so `Map` has its own hierarchy.
+
+**Q2. How does `HashSet` prevent duplicate elements internally?**
+> Internally, `HashSet` is backed by a **`HashMap`**! Calling `set.add("Java")` executes `map.put("Java", PRESENT)` (a dummy constant object). Because `HashMap` enforces unique keys using `hashCode()` and `equals()`, duplicates are rejected automatically.
+
+**Q3. What happens if you use a custom `Student` object as a `HashMap` key without overriding `hashCode()` and `equals()`?**
+> `HashMap` uses `Object`'s default `hashCode()` and `equals()` (memory addresses). Looking up `map.get(new Student(101, "Sahil"))` will hash to a different bucket and return **`null`**, even if the fields match!
+
+**Q4. When should you pick `ArrayList`, `LinkedList`, `HashSet`, `TreeSet`, or `HashMap`?**
+> * **`ArrayList`:** Default list for ordered data and fast index lookups (`get(i)`).
+> * **`LinkedList`:** Frequent insertions/deletions at the start or middle.
+> * **`HashSet`:** Fast $O(1)$ uniqueness checks (no order needed).
+> * **`TreeSet`:** Unique elements kept automatically **sorted**.
+> * **`HashMap`:** Fast $O(1)$ **Key $\rightarrow$ Value** lookups.
 # 📌 Topic 48: `Iterable`, `Iterator` & `ListIterator` (Cursors)
 
 ## 1. How `Iterable` & `Iterator` Work Together
@@ -7099,605 +8213,8 @@ public class Driver {
 
 **Q3. When should you choose `Comparable` vs. `Comparator`?**
 > Use **`Comparable`** when an entity has one obvious natural order (e.g., `Student` by `rollNo`) and you control its source code. Use **`Comparator`** when you need **multiple sorting choices** (e.g., Amazon sorting products by price, rating, or name) or when you cannot modify the original class.
-# 📌 Topic 47.1: Complete Java Collections Framework (`List`, `Set`, `Queue`, `Map`)
 
-## 1. Arrays vs. Collections
-
-| Feature | Arrays (`int[]`, `Object[]`) | Collections (`ArrayList`, `HashSet`, etc.) |
-| :--- | :--- | :--- |
-| **Size** | **Fixed size** once created | **Dynamic / Growable** automatically at runtime |
-| **Data Type** | Homogeneous only (unless `Object[]`) | Homogeneous via Generics `<T>` or heterogeneous |
-| **Primitives vs. Objects** | Supports **both** primitives and objects | **Objects ONLY** (requires Wrapper classes) |
-| **Built-in Utilities** | Minimal (length only) | Rich API (`add`, `remove`, `contains`, `size`, `sort`) |
-
----
-
-## 2. Complete Collections & Map Hierarchy (`java.util`)
-
-*(Note: `Map` is part of the Collections Framework conceptually, but does **NOT** extend `Collection` because it stores **Key–Value pairs** rather than single elements.)*
-
-```mermaid
-flowchart TD
-    ITB["«interface» Iterable"] --> COL["«interface» Collection"]
-
-    COL --> LIST["«interface» List<br/>(Indexed, Duplicates Allowed)"]
-    COL --> SET["«interface» Set<br/>(No Index, Unique Elements Only)"]
-    COL --> QUEUE["«interface» Queue<br/>(FIFO / Priority Order)"]
-
-    LIST --> AL["ArrayList"]
-    LIST --> LL["LinkedList"]
-    LIST --> VEC["Vector (Legacy 1.0)"]
-    VEC --> STK["Stack (LIFO)"]
-
-    SET --> HS["HashSet"]
-    HS --> LHS["LinkedHashSet"]
-    SET --> SSET["«interface» SortedSet"]
-    SSET --> NSET["«interface» NavigableSet"]
-    NSET --> TS["TreeSet"]
-
-    QUEUE --> PQ["PriorityQueue"]
-    QUEUE --> DQ["«interface» Deque"]
-    DQ --> ADQ["ArrayDeque"]
-    DQ --> LL
-
-    MAP["«interface» Map (Separate Hierarchy)<br/>(Key-Value Pairs, Unique Keys)"] --> HM["HashMap"]
-    HM --> LHM["LinkedHashMap"]
-    MAP --> SMAP["«interface» SortedMap"]
-    SMAP --> NMAP["«interface» NavigableMap"]
-    NMAP --> TM["TreeMap"]
-    MAP --> HT["Hashtable (Legacy 1.0)"]
-```
-
----
-
-## 3. `List` (`ArrayList`, `LinkedList`, `Vector`, `Stack`)
-* **Core Traits:** Index-based (`0` to `size() - 1`), **preserves insertion order**, allows **duplicates** and **multiple `null`s**.
-
-| Feature | `ArrayList` | `LinkedList` | `Vector` (Legacy 1.0) |
-| :--- | :--- | :--- | :--- |
-| **Underlying Structure** | **Dynamic Array** | **Doubly Linked List** | **Dynamic Array** |
-| **Default Capacity** | **10** | Node-based (no initial capacity) | **10** |
-| **Growth Formula** | **1.5x** (`old + (old >> 1)`) | 1 node per add | **2x** (`old * 2`) |
-| **Thread Safety** | Not synchronized (Fast) | Not synchronized (Fast) | **Synchronized** (Slower) |
-| **Fastest At** | **Random read `get(i)`** $\rightarrow O(1)$ | **Insert/delete in middle** $\rightarrow O(1)$ once node found | Legacy thread-safe code |
-| **Slowest At** | Insert/delete in middle $\rightarrow O(n)$ | Random read `get(i)` $\rightarrow O(n)$ | Single-threaded apps |
-
-* **`Stack` (extends `Vector`):** **LIFO (Last-In, First-Out)** via `push()`, `pop()`, `peek()`, `empty()`, `search()`. *(In modern Java, `ArrayDeque` is faster and preferred over `Stack`.)*
-
----
-
-## 4. `Set` (`HashSet`, `LinkedHashSet`, `TreeSet`)
-* **Core Traits:** **No indexing**, **no duplicates allowed** (`add()` returns `false` on duplicate), unidirectional `Iterator` only.
-
-| Feature | `HashSet` | `LinkedHashSet` | `TreeSet` |
-| :--- | :--- | :--- | :--- |
-| **Data Structure** | **Hash Table** *(backed by `HashMap`)* | **Hash Table + Doubly Linked List** | **Red-Black Tree** (Self-balancing BST) |
-| **Ordering** | **Unordered** (hash-based) | **Insertion Order** | **Sorted Order** (`Comparable` / `Comparator`) |
-| **`null` Allowed?** | ✅ Max **1 `null`** | ✅ Max **1 `null`** | ❌ **No `null`** (`NullPointerException`) |
-| **Heterogeneous?** | ✅ Yes | ✅ Yes | ❌ No (`ClassCastException`) |
-| **Time Complexity** | **$O(1)$** average | **$O(1)$** average | **$O(\log n)$** |
-
----
-
-## 5. `Queue` (`PriorityQueue`, `ArrayDeque`)
-* **Core Traits:** Processes elements in **FIFO** or **Priority** order.
-* **Safe vs. Throwing Methods:**
-  * Insert: `offer(e)` *(returns false if full)* vs. `add(e)` *(throws exception)*
-  * Remove head: `poll()` *(returns `null` if empty)* vs. `remove()` *(throws exception)*
-  * Inspect head: `peek()` *(returns `null` if empty)* vs. `element()` *(throws exception)*
-* **`PriorityQueue`:** Backed by a **Min-Heap** (smallest element at head by default; pass `Collections.reverseOrder()` for Max-Heap—see `queue11/Heap.java` in Eclipse); **no `null` allowed**.
-* **`ArrayDeque`:** Fast double-ended queue (`offerFirst`, `offerLast`); **no `null` allowed**.
-
----
-
-## 6. `Map` (`HashMap`, `LinkedHashMap`, `TreeMap`, `Hashtable`)
-* **Core Traits:** Stores `Entry<K, V>` (**Key–Value pairs**). **Keys are unique** (putting an existing key overwrites and returns the old value); **values can duplicate**. Traverse via `keySet()`, `values()`, or **`entrySet()`**.
-
-| Feature | `HashMap` | `LinkedHashMap` | `TreeMap` | `Hashtable` (Legacy) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Data Structure** | **Buckets + LinkedList / Red-Black Tree** | **Hash Table + Doubly Linked List** | **Red-Black Tree** (sorted by Keys) | **Hash Table** |
-| **Ordering** | **Unordered** | **Insertion Order** *(or Access Order)* | **Sorted by Keys** | **Unordered** |
-| **`null` Keys** | ✅ **1 `null` key** | ✅ **1 `null` key** | ❌ **No `null` key** (`NPE`) | ❌ **No `null` key** (`NPE`) |
-| **`null` Values** | ✅ Multiple allowed | ✅ Multiple allowed | ✅ Multiple allowed | ❌ **No `null` values** (`NPE`) |
-| **Thread Safety** | Not synchronized (Fast) | Not synchronized (Fast) | Not synchronized | **Synchronized** (Slow) |
-
-### How `HashMap` Works Internally (Interview Favorite!)
-1. **Default Capacity & Load Factor:** Starts with **16 buckets** (`0`–`15`) and a **0.75 Load Factor** (resizes to 32 buckets when $16 \times 0.75 = 12$ entries are inserted).
-2. **`put(K, V)` Flow:**
-   * Computes `key.hashCode()` and hashes it to a bucket index (`0`–`15`).
-   * If bucket is empty, stores the `Node<K, V>`.
-   * **Collision Handling:** If the bucket already has nodes, `HashMap` checks `existingKey.equals(newKey)`: if `true`, **overwrites** the value; if `false`, appends to the bucket's **LinkedList**.
-   * **Java 8+ Treeification:** When a single bucket reaches **8 nodes** (and capacity $\ge 64$), `HashMap` converts that bucket's LinkedList into a **Red-Black Tree**, improving worst-case lookup from **$O(n)$ to $O(\log n)$**!
-
-### Practical Examples (`collection/SetExample.java` & `map/MapExample.java`)
-```java
-package map;
-
-import java.util.*;
-
-public class CollectionsQuickDemo {
-	public static void main(String[] args) {
-		// 1. HashSet rejects duplicates automatically
-		Set<Integer> set = new HashSet<>(Arrays.asList(8, 23, 87, 87, 7));
-		System.out.println("HashSet (unique): " + set);
-
-		// 2. HashMap traversal using entrySet()
-		Map<Integer, String> students = new HashMap<>();
-		students.put(101, "Sahil");
-		students.put(102, "Swasti");
-		students.put(102, "Atharva"); // Overwrites "Swasti"
-
-		for (Map.Entry<Integer, String> entry : students.entrySet()) {
-			System.out.println(entry.getKey() + " -> " + entry.getValue());
-		}
-	}
-}
-```
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. Why does `Map` NOT extend the `Collection` interface?**
-> Because `Collection` holds **single elements** (`add(E e)`), whereas `Map` holds **Key–Value pairs** (`put(K k, V v)`). They have fundamentally different data contracts, so `Map` has its own hierarchy.
-
-**Q2. How does `HashSet` prevent duplicate elements internally?**
-> Internally, `HashSet` is backed by a **`HashMap`**! Calling `set.add("Java")` executes `map.put("Java", PRESENT)` (a dummy constant object). Because `HashMap` enforces unique keys using `hashCode()` and `equals()`, duplicates are rejected automatically.
-
-**Q3. What happens if you use a custom `Student` object as a `HashMap` key without overriding `hashCode()` and `equals()`?**
-> `HashMap` uses `Object`'s default `hashCode()` and `equals()` (memory addresses). Looking up `map.get(new Student(101, "Sahil"))` will hash to a different bucket and return **`null`**, even if the fields match!
-
-**Q4. When should you pick `ArrayList`, `LinkedList`, `HashSet`, `TreeSet`, or `HashMap`?**
-> * **`ArrayList`:** Default list for ordered data and fast index lookups (`get(i)`).
-> * **`LinkedList`:** Frequent insertions/deletions at the start or middle.
-> * **`HashSet`:** Fast $O(1)$ uniqueness checks (no order needed).
-> * **`TreeSet`:** Unique elements kept automatically **sorted**.
-> * **`HashMap`:** Fast $O(1)$ **Key $\rightarrow$ Value** lookups.
-# 📌 Topic 42.1: Abstraction (`abstract` Classes & `abstract` Methods)
-
-## 1. Core Concept
-> **Abstraction:** Hiding complex internal implementation details and showing only the **essential functionality (method overview / signature)** to the user.
-> * *Real-World Examples:* Pressing a car's brake pedal (you know it stops the car, without needing to see the hydraulic pipes); clicking "Book Cab" in Uber without seeing the internal dispatch logic.
-
-### 2 Ways to Achieve Abstraction in Java
-1. **`abstract` Class** $\rightarrow$ **Partial Abstraction ($0\%$ to $100\%$)**
-2. **`interface`** $\rightarrow$ **Complete Abstraction ($100\%$)**
-
----
-
-## 2. Concrete vs. Abstract Methods
-
-| Feature | Concrete (Complete) Method | Abstract (Incomplete) Method |
-| :--- | :--- | :--- |
-| **Structure** | Has **both** header and `{ ... }` implementation body | Has **only** header ending with `;` (NO `{ }` body) |
-| **`abstract` Keyword** | Not used | **Mandatory** (`public abstract void book();`) |
-| **Where Allowed** | Normal classes and `abstract` classes | **Only inside `abstract` classes** (or interfaces) |
-
----
-
-## 3. Rules of an `abstract` Class
-1. **Keyword Mandatory:** If a class contains **even ONE `abstract` method**, the class **must** be marked `abstract` (otherwise Compile-Time Error). *(An `abstract` class can also have zero abstract methods to block direct instantiation.)*
-2. **No Direct Instantiation:** You **cannot** create an object of an `abstract` class (`new Cab();` $\rightarrow$ ❌ CTE), because it is incomplete. However, you **can create reference variables** (`Cab c;`) for **Upcasting / Run-Time Polymorphism**.
-3. **Subclass Responsibility (2 Options):** Any class extending an `abstract` class **must** either:
-   * Override and implement **ALL** inherited `abstract` methods, **OR**
-   * Declare the subclass itself as **`abstract`** (passing the responsibility to a grandchild class).
-4. **Allowed Members Inside an `abstract` Class:**
-   * Both concrete and abstract methods
-   * `static`, `non-static`, and `final` variables
-   * **Constructors** *(invoked via `super()` when a concrete child object is created!)*
-   * `static` and non-static initializer blocks
-5. **Illegal Keyword Combinations with `abstract`:**
-   * `abstract` + `final` $\rightarrow$ ❌ CTE (`final` blocks inheritance/overriding; `abstract` requires it)
-   * `abstract` + `static` $\rightarrow$ ❌ CTE (`static` methods cannot be overridden)
-   * `abstract` + `private` $\rightarrow$ ❌ CTE (`private` methods are invisible to subclasses)
-
----
-
-## 4. Practical Implementation in Eclipse (`abstraction/` Package)
-
-Your Eclipse project models an Uber/Ola `Cab` booking system using an `abstract` parent class `Cab` and specialized concrete subclasses (`Mini`, `Sedan`, `Suv`):
-
-* **Package:** `abstraction`
-* **Files:** `Cab.java`, `Mini.java`, `Sedan.java`, `Suv.java`, `Driver.java`
-
-```java
-package abstraction;
-
-public abstract class Cab {
-	// Abstract method: forces every cab type to define its own booking behavior
-	public abstract void Book();
-}
-```
-
-```java
-package abstraction;
-
-public class Mini extends Cab {
-	@Override
-	public void Book() {
-		System.out.println("Mini Booked");
-	}
-}
-
-public class Sedan extends Cab {
-	@Override
-	public void Book() {
-		System.out.println("Sedan Booked");
-	}
-}
-
-public class Suv extends Cab {
-	@Override
-	public void Book() {
-		System.out.println("SUV booked.");
-	}
-}
-```
-
-```java
-package abstraction;
-
-public class Driver {
-	public static void main(String[] args) {
-		// Cab c = new Cab(); // ❌ CTE: Cannot instantiate abstract class
-
-		// Upcasting to abstract parent reference -> Run-Time Polymorphism!
-		Cab a1 = new Mini();
-		a1.Book();
-
-		Cab a2 = new Sedan();
-		a2.Book();
-
-		Cab a3 = new Suv();
-		a3.Book();
-	}
-}
-```
-
-### Output
-```text
-Mini Booked
-Sedan Booked
-SUV booked.
-```
-
----
-
-## 5. Multilevel Abstraction Flow (`Vehicles` $\rightarrow$ `RoyalEnfield` $\rightarrow$ `EnfieldModels`)
-
-If a subclass implements only *some* inherited abstract methods, it must stay `abstract` until a concrete grandchild completes the rest:
-
-```mermaid
-classDiagram
-    class Vehicles {
-        <<abstract>>
-        +price()
-        +noOfWheels()*
-    }
-    class RoyalEnfield {
-        <<abstract>>
-        +noOfWheels()
-        +models()*
-    }
-    class EnfieldModels {
-        +models()
-    }
-    Vehicles <|-- RoyalEnfield
-    RoyalEnfield <|-- EnfieldModels
-```
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. If we cannot create an object of an `abstract` class using `new`, why does Java allow constructors inside an `abstract` class?**
-> Whenever a concrete child class is instantiated (`new Mini()`), its constructor calls **`super()`**, which executes the `abstract` parent class constructor to initialize any parent instance variables!
-
-**Q2. Can an `abstract` class have zero `abstract` methods?**
-> **Yes!** Marking a class with only concrete methods as `abstract` prevents developers from creating standalone objects of that base class directly while still letting subclasses inherit its concrete methods.
-
-**Q3. Can we declare an `abstract` method as `static`, `final`, or `private`?**
-> **No, never.** An `abstract` method must be overridden in a child class—`static` (class-bound), `final` (locked), and `private` (hidden from child) all block overriding and cause Compile-Time Errors.
-
-**Q4. Why can't we instantiate an `abstract` class directly with `new Cab()`?**
-> Because an `abstract` class is an incomplete blueprint (its abstract methods have no body). If `new Cab()` were allowed, calling `c.Book()` would have no code to execute.
-# 📌 Topic 42.2: Interfaces (`interface` & `implements`) & Abstract Class vs. Interface
-
-## 1. Core Concept
-> **Interface:** A pure blueprint / behavioral contract declared with the **`interface`** keyword that specifies **what a class must do** without dictating **how it does it**—achieving **$100\%$ abstraction** and **Multiple Inheritance** in Java.
-
-### Implicit Modifiers Added Automatically by `javac`
-1. **Variables:** Every variable inside an interface is **implicitly `public static final`** (a global constant)—so it **must be initialized at declaration**.
-   ```java
-   interface Config {
-   	int MAX_USERS = 100; // Compiler treats as: public static final int MAX_USERS = 100;
-   }
-   ```
-2. **Methods (Pre-Java 8):** Every regular method inside an interface is **implicitly `public abstract`**.
-   ```java
-   interface Payment {
-   	void pay(); // Compiler treats as: public abstract void pay();
-   }
-   ```
-
-> **Classic Compile-Time Trap (Look at `abstraction/UPI.java` in your Eclipse project!):**
-> Because interface methods are implicitly **`public`**, any class implementing the interface **MUST write `public`** when overriding them! If you write `void pay() { }` without `public`, Java assigns weaker `default` visibility and throws a **Compile-Time Error** (`attempting to assign weaker access privileges`).
-
-### Java 8 & Java 9 Interface Enhancements
-* **Java 8 `default` Methods (`default void log() { ... }`):** Concrete instance methods so new features can be added to existing interfaces without breaking older implementing classes.
-* **Java 8 `static` Methods (`static void helper() { ... }`):** Utility methods belonging to the interface itself, invoked strictly via `InterfaceName.helper()` (not inherited by implementing classes).
-* **Java 9 `private` Methods (`private void common() { ... }`):** Helper methods used internally to share logic between multiple `default` methods inside the same interface.
-
----
-
-## 2. Inheritance Keywords & Multiple Inheritance via Interfaces
-
-```mermaid
-flowchart LR
-    C1["class A"] -- "extends (Single)" --> C2["class B"]
-    I1["interface X"] -- "extends (Multiple Allowed!)" --> I2["interface Y, Z"]
-    C3["class Impl"] -- "implements (Multiple Allowed!)" --> I3["interface X, Y"]
-    I4["interface X"] -. "❌ NEVER" .-> C4["class A"]
-```
-
-### Achieving Multiple Inheritance Without the Diamond Problem
-```java
-package abstraction;
-
-interface Camera {
-	void capture();
-}
-
-interface MusicPlayer {
-	void play();
-}
-
-// Multiple Inheritance via interfaces using 'implements'
-class SmartPhone implements Camera, MusicPlayer {
-	@Override
-	public void capture() {
-		System.out.println("Capturing 4K photo");
-	}
-
-	@Override
-	public void play() {
-		System.out.println("Playing audio");
-	}
-}
-
-public class PhoneDriver {
-	public static void main(String[] args) {
-		Camera cam = new SmartPhone(); // Interface reference (Loose coupling)
-		cam.capture();
-
-		MusicPlayer mp = new SmartPhone();
-		mp.play();
-	}
-}
-```
-* **Why Multiple Inheritance Works Here:**
-  1. **No Constructor Ambiguity:** Interfaces have **no constructors**, so `super()` never faces conflicting parent constructors.
-  2. **No Method Ambiguity:** Even if both interfaces declare `void start();`, `SmartPhone` writes **one unified implementation** `public void start()`.
-
-### Corrected Eclipse Example (`abstraction/Payment.java` & `UPI.java`)
-* **Package:** `abstraction`
-
-```java
-package abstraction;
-
-public interface Payment {
-	void pay(); // Implicitly public abstract
-}
-```
-
-```java
-package abstraction;
-
-public class UPI implements Payment {
-	@Override
-	public void pay() { // 'public' is MANDATORY here!
-		System.out.println("UPI payment successful.");
-	}
-}
-```
-
----
-
-## 3. Master Comparison: `abstract` Class vs. `interface`
-
-| Feature | `abstract` Class | `interface` |
-| :--- | :--- | :--- |
-| **Keyword** | `abstract class ClassName` | `interface InterfaceName` |
-| **Abstraction Level** | **Partial ($0\%$ to $100\%$)** | **Complete ($100\%$)** *(before Java 8 `default`/`static`)* |
-| **Methods Allowed** | Both **concrete** and **`abstract`** methods | Implicitly **`public abstract`** *(plus `default`, `static`, `private` in Java 8/9+)* |
-| **Variables Allowed** | Any modifier (`private`, `protected`, `static`, non-final, etc.) | Implicitly **`public static final` constants ONLY** |
-| **Constructors** | ✅ **Allowed** (called via `super()`) | ❌ **Not Allowed** |
-| **Initializer Blocks** | ✅ Allowed | ❌ Not Allowed |
-| **Inheritance Keyword** | Subclass uses **`extends`** | Class uses **`implements`**; Interface uses **`extends`** |
-| **Multiple Inheritance** | ❌ **Not supported** (1 parent class max) | ✅ **Supported** (`implements A, B, C`) |
-| **When to Choose** | Related classes sharing **common state/code** | Unrelated classes sharing a **common behavioral contract** |
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. Why do you get a Compile-Time Error if you write `void pay() { }` without `public` inside a class implementing `interface Payment`?**
-> Because every method in an interface is **implicitly `public abstract`**. Omitting `public` in the implementing class gives it `default` package-private visibility, violating the overriding rule that subclass visibility cannot be weaker than the parent/interface method.
-
-**Q2. What is a Marker Interface? Give 2 examples.**
-> A **Marker (Tagging) Interface** is an empty interface with **zero methods and zero constants**, used to signal special capabilities to the JVM at runtime. Examples: **`java.io.Serializable`** and **`java.lang.Cloneable`**.
-
-**Q3. What is a Functional Interface?**
-> An interface containing **strictly ONE abstract method** (SAM — Single Abstract Method), optionally marked with `@FunctionalInterface`, used as the target for **Java 8 Lambda Expressions** (e.g., `Runnable`, `Comparable`, `Comparator`).
-
-**Q4. Can an interface extend a class, or can an interface implement another interface?**
-> **No** to both! An interface can **only `extend` one or more interfaces** (`interface C extends A, B`), and a class **`implements`** interfaces (`class Impl implements A, B`).
-
-# 📌 Topic 25.3: Arrays in Java (`1D`, `2D` & Heap Memory Model)
-
-## 1. Core Concept & Characteristics
-> **Array:** A **fixed-size, indexed container object** in Java that stores a collection of **homogeneous (same data type)** elements in contiguous memory inside the **Heap Area**.
-
-### Key Characteristics of Java Arrays
-1. **Arrays Are Objects:** Every array (`int[]`, `String[]`) is created dynamically in **Heap** using `new` and implicitly inherits **`java.lang.Object`**.
-2. **Homogeneous Only:** An `int[]` stores only `int` values (or values that implicitly widen to `int` like `byte`, `short`, `char`).
-3. **Fixed Size:** Once created (`new int[5]`), its size **cannot grow or shrink**.
-4. **Zero-Based Indexing:** Valid indices run from **`0` to `arr.length - 1`**. Accessing `arr[-1]` or `arr[arr.length]` throws **`ArrayIndexOutOfBoundsException`** at runtime.
-5. **Automatic Default Values:** `new int[5]` fills slots with `0` (`0.0` for `double`, `false` for `boolean`, `'\u0000'` for `char`, `null` for objects).
-6. **`arr.length` vs. `str.length()`:**
-   * Arrays use a `final` **variable** (`arr.length`) — *no parentheses*.
-   * `String` uses a **method** (`str.length()`) — *with parentheses*.
-
----
-
-## 2. 1D Array Heap Memory Model
-
-```java
-int[] a = new int[3];
-a[0] = 10; a[1] = 20; a[2] = 30;
-```
-
-```mermaid
-flowchart LR
-    STACK["Stack Memory<br/>int[] a = 0x100"] --> HEAP["Heap Array Object (0x100)<br/>length = 3<br/>[ index 0: 10 | index 1: 20 | index 2: 30 ]"]
-```
-
----
-
-## 3. Practical Implementation in Eclipse (`array/` Package)
-
-### Example 1: Array Traversal, Sum & Reverse (`array/ReverseArray.java`)
-Your Eclipse project demonstrates two classic array-reversal techniques—creating a reversed copy (`reverse1`) vs. **in-place two-pointer swapping** (`reverse2`):
-
-* **Package:** `array`
-* **File:** `ReverseArray.java`
-
-```java
-package array;
-
-import java.util.Arrays;
-
-public class ReverseArray {
-
-	// Approach 1: Create a new array and copy elements backward
-	public static int[] reverse1(int[] arr) {
-		int[] nums = new int[arr.length];
-
-		for (int i = arr.length - 1, j = 0; i >= 0; i--, j++) {
-			nums[j] = arr[i];
-		}
-		return nums;
-	}
-
-	// Approach 2 (Optimal O(1) space): Two-pointer in-place swap
-	public static void reverse2(int[] nums) {
-		int i = 0, j = nums.length - 1;
-		while (i < j) {
-			int temp = nums[i];
-			nums[i] = nums[j];
-			nums[j] = temp;
-			i++;
-			j--;
-		}
-	}
-
-	public static void main(String[] args) {
-		int[] arr = { 1, 2, 3, 4, 5, 6, 7 };
-		System.out.println("Original : " + Arrays.toString(arr));
-		System.out.println("Copy Rev : " + Arrays.toString(reverse1(arr)));
-		reverse2(arr);
-		System.out.println("In-Place : " + Arrays.toString(arr));
-	}
-}
-```
-* **Output:**
-```text
-Original : [1, 2, 3, 4, 5, 6, 7]
-Copy Rev : [7, 6, 5, 4, 3, 2, 1]
-In-Place : [7, 6, 5, 4, 3, 2, 1]
-```
-
-### Example 2: Min, Max & Bubble Sort (`Array1DDemo.java`)
-```java
-package array;
-
-import java.util.Arrays;
-
-public class Array1DDemo {
-	public static void main(String[] args) {
-		int[] nums = { 22, 5, 88, 9, 14 };
-
-		// 1. Find Max & Min
-		int max = nums[0], min = nums[0];
-		for (int val : nums) {
-			if (val > max) max = val;
-			if (val < min) min = val;
-		}
-		System.out.println("Max: " + max + " | Min: " + min);
-
-		// 2. Bubble Sort (Ascending)
-		for (int i = 0; i < nums.length - 1; i++) {
-			for (int j = 0; j < nums.length - 1 - i; j++) {
-				if (nums[j] > nums[j + 1]) {
-					int temp = nums[j];
-					nums[j] = nums[j + 1];
-					nums[j + 1] = temp;
-				}
-			}
-		}
-		System.out.println("Sorted: " + Arrays.toString(nums));
-	}
-}
-```
-
----
-
-## 4. 2D & Jagged Arrays
-* A **2D array** in Java is an **array of 1D arrays** (`int[][] matrix = new int[rows][cols];`).
-* **Jagged Array:** A 2D array where each row can have a **different column length**:
-  ```java
-  int[][] jagged = new int[2][];
-  jagged[0] = new int[2]; // Row 0 has 2 columns
-  jagged[1] = new int[4]; // Row 1 has 4 columns
-  ```
-
-```java
-package array;
-
-public class Array2DDemo {
-	public static void main(String[] args) {
-		int[][] matrix = {
-			{ 10, 20, 30 },
-			{ 40, 50, 60 },
-			{ 70, 80, 90 }
-		};
-
-		for (int row = 0; row < matrix.length; row++) {
-			for (int col = 0; col < matrix[row].length; col++) {
-				System.out.print(matrix[row][col] + " ");
-			}
-			System.out.println();
-		}
-	}
-}
-```
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. What happens if you write `int[] arr = new int[-3];`?**
-> It compiles without error (`-3` is a valid `int`), but at runtime the JVM throws **`java.lang.NegativeArraySizeException`**.
-
-**Q2. What happens if you print an array reference directly (`System.out.println(arr);`)?**
-> Arrays do not override `Object.toString()`, so it prints the internal type code + `@` + hex hashCode (for example, **`[I@2f92e0f4`**). Use **`Arrays.toString(arr)`** to print readable elements!
-
-**Q3. Can an array store heterogeneous objects in Java?**
-> **Yes, if you declare an `Object[]` array!** Since every class extends `Object`, `Object[] data = {"Java", 101, 99.5, true};` works via Upcasting.
-
-**Q4. Can we resize an array after it is created?**
-> **No.** Arrays have a fixed length. If you need a dynamically resizing container, create a new larger array and copy elements (`Arrays.copyOf`) or use **`ArrayList`**.
-# 📌 Topic 54: Multithreading & Synchronization
+# 📌 Topic 50: Multithreading & Synchronization
 
 ## 1. Core Concept: Multitasking vs. Multithreading
 * **Process-Based Multitasking:** Running multiple independent programs simultaneously at the OS level (Chrome + Eclipse + Spotify), each with its own separate memory.
@@ -7813,7 +8330,7 @@ class BankAccount {
 
 **Q4. What is a Deadlock in multithreading?**
 > A situation where **Thread 1** holds Lock A and waits forever for Lock B, while **Thread 2** holds Lock B and waits forever for Lock A—causing both threads to freeze permanently.
-# 📌 Topic 55: Java 8 Essentials (Lambdas, Functional Interfaces & Streams)
+# 📌 Topic 51: Java 8 Essentials (Lambdas, Functional Interfaces & Streams)
 
 ## 1. Functional Interfaces & Lambda Expressions (`->`)
 * **Functional Interface:** An interface with **strictly ONE abstract method** (marked with `@FunctionalInterface`), though it may also have `default` or `static` methods.
@@ -7910,520 +8427,8 @@ public class StreamApiDemo {
 **Q3. Can a Functional Interface have `default` or `static` methods?**
 > **Yes!** A Functional Interface can have any number of `default` and `static` methods (plus `Object` class methods like `toString()`), as long as it has **only ONE abstract method**.
 
-# 📌 Topic 25.1: Control Flow — Decision-Making Statements (`if-else` & `switch`)
 
-## 1. What is Control Flow?
-Normally, Java executes code **sequentially from top to bottom**, one line after another. **Decision-making statements** let your program choose which block of code to execute based on conditions at runtime.
-
-```mermaid
-flowchart TD
-    DEC["Decision-Making Statements"] --> IF["1. if Family<br/>(Boolean conditions / ranges)"]
-    DEC --> SW["2. switch Statement<br/>(Exact value matching)"]
-    IF --> I1["if (condition)"]
-    IF --> I2["if - else"]
-    IF --> I3["if - else if - else ladder"]
-    IF --> I4["Nested if"]
-```
-
----
-
-## 2. The `if` Statement Family
-
-### A. Simple `if` & `if-else`
-* The condition inside `if (...)` **must strictly evaluate to a `boolean`** (`true` or `false`).
-```java
-if (age >= 18) {
-	System.out.println("You can vote!");
-} else {
-	System.out.println("You are not eligible.");
-}
-```
-
-### B. `if - else if - else` Ladder (`decision/Task1.java`)
-Used when checking **multiple mutually exclusive conditions** from top to bottom. The **first** `true` block runs, and all remaining blocks are skipped.
-
-* **Package:** `decision` *(From your Eclipse project)*
-* **File:** `Task1.java`
-
-```java
-package decision;
-
-public class Task1 {
-
-	public static void checkDivisibility(int num) {
-		// Check combined condition FIRST, before individual 5 or 11 checks!
-		if (num % 5 == 0 && num % 11 == 0) {
-			System.out.println("Number is divisible by 5 and 11");
-		} else if (num % 5 == 0) {
-			System.out.println("Number is divisible by 5.");
-		} else if (num % 11 == 0) {
-			System.out.println("Number is divisible by 11.");
-		} else {
-			System.out.println("Number is not divisible by 5 and 11");
-		}
-	}
-
-	public static void main(String[] args) {
-		checkDivisibility(55); // Output: Number is divisible by 5 and 11
-		checkDivisibility(45); // Output: Number is divisible by 5.
-	}
-}
-```
-
-### C. Classic Condition Example: Leap Year (`problems/LeapYear.java`)
-* **Rule:** A year is a leap year if it is divisible by `400`, **OR** (divisible by `4` AND **not** divisible by `100`).
-  *(For example, `2100` is divisible by `4`, but NOT a leap year because it is divisible by `100` and not `400`!)*
-
-* **Package:** `problems` *(From your Eclipse project)*
-* **File:** `LeapYear.java`
-
-```java
-package problems;
-
-public class LeapYear {
-
-	public static void Leap(int year) {
-		if (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)) {
-			System.out.println(year + " is a Leap year.");
-			return;
-		}
-		System.out.println(year + " is not a Leap year.");
-	}
-
-	public static void main(String[] args) {
-		Leap(2100); // Output: 2100 is not a Leap year.
-		Leap(2024); // Output: 2024 is a Leap year.
-	}
-}
-```
-
----
-
-## 3. The `switch` Statement
-Used when comparing **one variable/expression** against multiple fixed constant values—much cleaner than a long `if-else-if` ladder.
-
-```mermaid
-flowchart TD
-    EXP["Evaluate switch(expression)"] --> C1{"Matches case 1?"}
-    C1 -- "Yes" --> B1["Execute Case 1 -> break exits switch"]
-    C1 -- "No" --> C2{"Matches case 2?"}
-    C2 -- "Yes" --> B2["Execute Case 2 -> break exits switch"]
-    C2 -- "No" --> DEF["Execute default block"]
-```
-
-### Rules of `switch`
-1. **Allowed Data Types:** `byte`, `short`, `char`, `int`, **`String`** (Java 7+), **`enum`**, and wrapper types (`Byte`, `Short`, `Character`, `Integer`).
-2. **Disallowed Data Types:** **`long`, `float`, `double`, and `boolean`** are **NOT allowed** in `switch` (Compile-Time Error).
-3. **Constant Cases Only:** Every `case` label must be a compile-time constant (literal or `final` constant) with **no duplicates**.
-4. **The `break` Fall-Through Rule:** Without `break;`, execution **falls through** into the next `case` block automatically even if its label doesn't match!
-5. **`default` Block:** Runs if no `case` matches (optional; usually placed last).
-
-### Practical Example (`decision/Switch.java` Concept)
-```java
-package decision;
-
-public class SwitchDemo {
-
-	public static void task(int choice) {
-		switch (choice) {
-		case 1:
-			System.out.println("Account Balance Check");
-			break;
-		case 2:
-			System.out.println("Cash Withdrawal");
-			break;
-		case 3:
-			System.out.println("Deposit Cash");
-			break;
-		default:
-			System.out.println("Invalid choice.");
-		}
-	}
-
-	public static void main(String[] args) {
-		task(2); // Output: Cash Withdrawal
-	}
-}
-```
-
-*(Modern Java 14+ Switch Expression Tip: Using arrow syntax `case 1 -> System.out.println("Balance");` automatically prevents fall-through without needing `break;`!)*
-
----
-
-## 4. `if-else-if` vs. `switch` Comparison
-
-| Feature | `if - else if - else` | `switch` |
-| :--- | :--- | :--- |
-| **Conditions Tested** | Relational (`<`, `>`, `<=`), ranges (`10` to `100`), logical (`&&`, `||`) | **Equality (`==` / `.equals()`) against fixed constants only** |
-| **Data Types Supported** | Any `boolean` expression | `byte`, `short`, `char`, `int`, `String`, `enum` |
-| **Fall-Through Behavior** | No fall-through (only matching block runs) | Falls through without `break;` |
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. Which data types are allowed and NOT allowed in a Java `switch` statement?**
-> * **Allowed:** `byte`, `short`, `char`, `int` (plus their Wrapper classes), `String`, and `enum`.
-> * **Not Allowed:** `long`, `float`, `double`, and `boolean` (causes a Compile-Time Error).
-
-**Q2. What happens if you forget `break;` inside a `switch` `case`?**
-> **Fall-through occurs!** Once a matching `case` executes, Java continues running all subsequent `case` statements below it until it hits a `break;` or the closing `}` of the `switch`.
-
-**Q3. What happens if you write `if (x = 5)` in Java?**
-> In C/C++ it compiles, but in **Java** it throws a **Compile-Time Error** (`int cannot be converted to boolean`) because `if` strictly requires a `boolean` result. *(Trap: `if (flag = true)` compiles because assigning a `boolean` returns a `boolean`!)*
-
-**Q4. In `Task1.java`, why must `if (num % 5 == 0 && num % 11 == 0)` come BEFORE `else if (num % 5 == 0)`?**
-> Because `55 % 5 == 0` is also `true`! If `num % 5 == 0` came first, `55` would stop at the first `else if` and never reach the combined check. Always put the **most specific** condition at the top of an `if-else-if` ladder.
-
-# 📌 Topic 25.2: Control Flow — Looping Statements (`for`, `while`, `do-while`) & Number Programs
-
-## 1. What is a Loop?
-> **Loop:** A control structure that repeatedly executes a block of code as long as a given boolean condition remains `true`.
-
-Every standard loop has **3 core parts**:
-1. **Initialization** *(starting value, e.g., `int i = 1;`)*
-2. **Condition** *(checked every iteration; stops loop when `false`)*
-3. **Update** *(increment/decrement, e.g., `i++`, to move toward termination)*
-
----
-
-## 2. The 3 Loops Compared
-
-| Feature | `while` Loop | `do-while` Loop | `for` Loop |
-| :--- | :--- | :--- | :--- |
-| **Type** | **Entry-Controlled** (checks condition *before* body) | **Exit-Controlled** (checks condition *after* body) | **Entry-Controlled** (checks condition *before* body) |
-| **Minimum Executions** | **0 times** (if condition is initially `false`) | **At least 1 time** (even if condition is `false`) | **0 times** |
-| **Semicolon `;` After Condition?** | ❌ No | ✅ **Mandatory** (`while (cond);`) | ❌ No |
-| **Best Use Case** | When number of iterations is **unknown** (e.g., digit extraction `while (num > 0)`) | **Menu-driven / repeat-prompt** programs (`Do you want to continue? Y/N`) | When number of iterations is **known** (`1` to `n`, arrays) |
-
-```mermaid
-flowchart LR
-    subgraph W ["while (Entry-Controlled)"]
-        WC{"Condition?"} -- "true" --> WB["Run Body & Update"] --> WC
-        WC -- "false" --> WE["Exit Loop"]
-    end
-    subgraph DW ["do-while (Exit-Controlled)"]
-        DWB["Run Body (At least once)"] --> DWC{"Condition?"}
-        DWC -- "true" --> DWB
-        DWC -- "false" --> DWE["Exit Loop"]
-    end
-```
-
-### `break` vs. `continue`
-* **`break;`:** **Immediately terminates** the entire loop and jumps to the line after the loop.
-* **`continue;`:** **Skips only the current iteration** and jumps directly to the next iteration (update/condition check).
-
----
-
-## 3. Practical Loops from Your Eclipse Project (`looping/` Package)
-
-### Example 1: `do-while` Repeat Prompt (`looping/ApologySheela.java`)
-* **Package:** `looping`
-* **File:** `ApologySheela.java`
-
-```java
-package looping;
-
-import java.util.Scanner;
-
-public class ApologySheela {
-
-	public static void enhancedsorryprinting() {
-		Scanner sc = new Scanner(System.in);
-		char ch;
-		// Runs at least once, then asks user whether to repeat
-		do {
-			System.out.println("Sorry sheela");
-			System.out.print("Repeat? (Y/N): ");
-			ch = sc.next().charAt(0);
-		} while (ch == 'Y' || ch == 'y');
-
-		System.out.println("Love you.");
-		sc.close();
-	}
-
-	public static void main(String[] args) {
-		enhancedsorryprinting();
-	}
-}
-```
-
----
-
-### Example 2: Prime Number & Prime Range (`looping/Prime.java`)
-* **Why check only up to $\sqrt{n}$ (`Math.sqrt(n)`)?** Because if $n$ has any factor larger than $\sqrt{n}$, its pair factor must be smaller than or equal to $\sqrt{n}$—saving massive loop iterations!
-* **Important Edge Case:** Numbers `< 2` (`0`, `1`, negatives) are **NOT prime**.
-
-* **Package:** `looping`
-* **File:** `Prime.java`
-
-```java
-package looping;
-
-public class Prime {
-
-	static boolean isPrime(int n) {
-		if (n < 2) {
-			return false;
-		}
-		for (int i = 2; i <= Math.sqrt(n); i++) {
-			if (n % i == 0) {
-				return false; // Found a divisor -> not prime
-			}
-		}
-		return true;
-	}
-
-	static void Range(int start, int end) {
-		for (int n = start; n <= end; n++) {
-			if (isPrime(n)) {
-				System.out.print(n + " ");
-			}
-		}
-	}
-
-	public static void main(String[] args) {
-		Range(1, 20); // Output: 2 3 5 7 11 13 17 19
-	}
-}
-```
-
----
-
-### Example 3: Factorial (Loop vs. Recursion) & Fibonacci (`looping/`)
-* **Recursion** is when a method calls itself with a smaller input until reaching a **base case** (`n == 0 || n == 1`).
-
-```java
-package looping;
-
-public class FactorialAndFib {
-
-	// Iterative Factorial
-	public static int factLoop(int num) {
-		int fact = 1;
-		for (int i = num; i >= 1; i--) {
-			fact *= i;
-		}
-		return fact;
-	}
-
-	// Recursive Factorial (from Programming/Factorial.java)
-	public static int factRecursive(int n) {
-		if (n == 0 || n == 1) {
-			return 1; // Base case stops recursion
-		}
-		return n * factRecursive(n - 1);
-	}
-
-	// Fibonacci Series: 0, 1, 1, 2, 3, 5, 8...
-	public static void fib(int terms) {
-		int a = 0, b = 1;
-		for (int i = 0; i < terms; i++) {
-			System.out.print(a + " ");
-			int next = a + b;
-			a = b;
-			b = next;
-		}
-	}
-
-	public static void main(String[] args) {
-		System.out.println("5! = " + factLoop(5)); // 120
-		fib(7);                                   // 0 1 1 2 3 5 8
-	}
-}
-```
-
----
-
-### Example 4: Digit Extraction — Reverse, Palindrome & Armstrong (`Programming/`)
-
-> **Golden Digit Extraction Pattern:**
-> 1. Get last digit: `int digit = n % 10;`
-> 2. Remove last digit: `n /= 10;`
-> 3. **Save `int original = n;`** before the loop if you need to compare against the original number afterward! *(Note: In your Eclipse `Programming/Palindrome.java`, `n` became `0` at the end, so `rev == n` returned `false` for `121`! Saving `original = n` fixes it.)*
-
-```java
-package Programming;
-
-public class NumberLogicDemo {
-
-	// 1. Reverse & Palindrome Check (Fixed by saving original)
-	public static boolean isPalindrome(int n) {
-		int original = n; // Must save original before loop reduces n to 0!
-		int rev = 0;
-		while (n > 0) {
-			int digit = n % 10;
-			rev = rev * 10 + digit;
-			n /= 10;
-		}
-		return rev == original;
-	}
-
-	// 2. Armstrong Number (e.g., 153 = 1^3 + 5^3 + 3^3)
-	public static boolean isArmstrong(int n) {
-		int original = n, temp = n, digits = 0, sum = 0;
-		while (temp > 0) {
-			digits++;
-			temp /= 10;
-		}
-		temp = original;
-		while (temp > 0) {
-			int digit = temp % 10;
-			sum += (int) Math.pow(digit, digits);
-			temp /= 10;
-		}
-		return sum == original;
-	}
-
-	public static void main(String[] args) {
-		System.out.println("121 Palindrome? " + isPalindrome(121)); // true
-		System.out.println("153 Armstrong?  " + isArmstrong(153));  // true
-	}
-}
-```
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. What is the difference between `while` and `do-while`?**
-> `while` is **entry-controlled** (checks the condition first, so the body may run `0` times). `do-while` is **exit-controlled** (runs the body first and checks the condition at the end, guaranteeing **at least 1 execution**).
-
-**Q2. What is the difference between `break` and `continue`?**
-> * `break` **exits the loop completely**.
-> * `continue` **skips the rest of the current iteration** and moves straight to the next iteration.
-
-**Q3. How do you write an infinite loop using `for` and `while`?**
-> * `while (true) { ... }`
-> * `for (;;) { ... }` *(both condition and update are optional in a `for` header; an empty condition defaults to `true`)*.
-
-**Q4. Why is `1` NOT a prime number, and why do we loop up to `Math.sqrt(n)` when checking primes?**
-> By definition, a prime number has **exactly two distinct positive divisors** (`1` and itself)—`1` has only one divisor. Looping up to `Math.sqrt(n)` works because if `n` has a factor larger than $\sqrt{n}$, it must pair with a factor smaller than or equal to $\sqrt{n}$.
-
-**Q5. What is a common bug when writing a Palindrome or Armstrong number program?**
-> Forgetting to store `int original = n;` before modifying `n /= 10;` in the `while` loop. By the end of the loop, `n` becomes `0`, causing `rev == n` to fail!
-
-
-# 📌 Topic 45.1: File Handling, I/O Streams & Serialization
-
-## 1. File Handling (`java.io`)
-Java performs file operations using classes in the **`java.io`** package (many throw checked `IOException` / `FileNotFoundException`, so handle them with `try-catch` or `try-with-resources`).
-
-### A. `File` Class (Metadata & Directory Operations)
-* `File f = new File("notes.txt");` represents a file or folder path (it does **not** automatically create the physical file on disk until `f.createNewFile()` or a stream writes to it).
-* Common methods: `exists()`, `createNewFile()`, `mkdir()`, `delete()`, `length()`, `getName()`.
-
-### B. Byte Streams vs. Character Streams
-
-| Stream Category | Base Classes | Reads / Writes | Best Used For |
-| :--- | :--- | :--- | :--- |
-| **Byte Streams** | `InputStream` / `OutputStream`<br/>(`FileInputStream`, `FileOutputStream`) | **8-bit raw bytes** | Images, audio, video, PDFs, serialized objects |
-| **Character Streams** | `Reader` / `Writer`<br/>(`FileReader`, `FileWriter`, `BufferedReader`, `BufferedWriter`) | **16-bit Unicode characters** | Plain text files (`.txt`, `.csv`, `.java`) |
-
-### Clean File Write & Read Example (Using `try-with-resources`)
-```java
-package fileio;
-
-import java.io.*;
-
-public class FileReadWriteDemo {
-	public static void main(String[] args) {
-		String path = "sample.txt";
-
-		// 1. Write text to file (try-with-resources closes writer automatically!)
-		try (BufferedWriter bw = new BufferedWriter(new FileWriter(path))) {
-			bw.write("Hello Core Java!");
-			bw.newLine();
-			bw.write("File I/O with BufferedWriter.");
-		} catch (IOException e) {
-			System.out.println("Write error: " + e.getMessage());
-		}
-
-		// 2. Read text line by line
-		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
-			String line;
-			while ((line = br.readLine()) != null) {
-				System.out.println(line);
-			}
-		} catch (IOException e) {
-			System.out.println("Read error: " + e.getMessage());
-		}
-	}
-}
-```
-
----
-
-## 2. Serialization & Deserialization
-* **Serialization:** Converting a Java **Object** from RAM into a **byte stream** so it can be saved to a file, stored in a database, or sent across a network (`ObjectOutputStream.writeObject(obj)`).
-* **Deserialization:** Reconstructing the exact Java **Object** back from that byte stream (`ObjectInputStream.readObject()`).
-
-```mermaid
-flowchart LR
-    OBJ["Java Object in Heap"] -- "Serialization<br/>(ObjectOutputStream)" --> BYTES["Byte Stream<br/>(File / Network)"]
-    BYTES -- "Deserialization<br/>(ObjectInputStream)" --> OBJ2["Restored Java Object in Heap"]
-```
-
-### Mandatory Requirements & Keywords
-1. **`java.io.Serializable` (Marker Interface):** The class **must** implement `Serializable` (empty marker interface). Otherwise, `writeObject()` throws **`NotSerializableException`** at runtime!
-2. **`transient` Keyword:** Used on sensitive or temporary fields (like `password` or `otp`) to **skip them during serialization**. Upon deserialization, `transient` fields receive their **default values** (`null`, `0`, `false`).
-3. **`static` Fields:** Are **NOT serialized** either, because `static` belongs to the class, not an individual object!
-4. **`serialVersionUID`:** A version ID (`private static final long serialVersionUID = 1L;`) used to verify that the serialized object and loaded class match—preventing **`InvalidClassException`** if the class changes later.
-
-### Serialization Example
-```java
-package fileio;
-
-import java.io.*;
-
-class User implements Serializable {
-	private static final long serialVersionUID = 1L;
-
-	String username;
-	transient String password; // Excluded from serialization!
-
-	public User(String username, String password) {
-		this.username = username;
-		this.password = password;
-	}
-}
-
-public class SerializationDemo {
-	public static void main(String[] args) throws Exception {
-		User u1 = new User("sahil_dev", "Secret@123");
-
-		// Serialize object to file
-		try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("user.ser"))) {
-			oos.writeObject(u1);
-		}
-
-		// Deserialize object back from file
-		try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("user.ser"))) {
-			User restored = (User) ois.readObject();
-			System.out.println("Username: " + restored.username); // sahil_dev
-			System.out.println("Password: " + restored.password); // null (transient!)
-		}
-	}
-}
-```
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. What is the difference between Byte Streams and Character Streams?**
-> Byte streams (`FileInputStream`/`FileOutputStream`) read and write **8-bit bytes** and are used for binary data (images, PDFs, objects). Character streams (`FileReader`/`FileWriter`) read and write **16-bit Unicode characters** and are meant for text files.
-
-**Q2. What happens if you try to serialize an object whose class does NOT implement `Serializable`?**
-> `ObjectOutputStream.writeObject()` throws **`java.io.NotSerializableException`** at runtime.
-
-**Q3. What is the difference between `transient` and `static` during Serialization?**
-> Neither `transient` nor `static` fields are serialized into the object's byte stream. However, **`transient`** skips the field specifically for security/non-serializability (restoring as `null`/`0`), whereas **`static`** isn't serialized simply because it belongs to the class, not the object—so after deserialization it holds whatever current value the class has in memory.
-
-**Q4. Why should you declare `serialVersionUID` in a `Serializable` class?**
-> During deserialization, the JVM compares the saved `serialVersionUID` in the file with the class's `serialVersionUID`. Explicitly declaring `serialVersionUID` prevents **`InvalidClassException`** if minor non-breaking edits are made to the class later.
-
-# 📌 Topic 60: `enum`, Inner Classes & Garbage Collection Essentials
+# 📌 Topic 52: `enum`, Inner Classes & Garbage Collection Essentials
 
 ## 1. Enumerations (`enum`)
 > **`enum`:** A special data type (introduced in Java 5) representing a **fixed set of named constants** (such as days of the week, order statuses, or directions), giving type safety over raw integer or string constants.
