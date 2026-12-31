@@ -2476,15 +2476,19 @@ public static void printCount(int... nums) {
 > A **function** is an independent block of code (as in C), whereas a **method** is a function defined **inside a class** in Object-Oriented programming (Java only has methods).
 # 📌 Topic 18: Method Calling Workflow, Formal vs. Actual Arguments
 
-## 1. Characteristics of Methods
-1. A method executes **only when it is called** (except `main()`, which is called automatically by the JVM).
-2. A method can be called **any number of times** (Code Reusability).
-3. We call a method using its **Method Signature**:
+## 1. Core Characteristics of Methods
+1. A method executes **only when it is called** (except `main()`, which is invoked automatically by the JVM).
+2. A method can be called **any number of times** (**Code Reusability**).
+3. We call a method by writing its name and passing matching arguments:
    ```java
    methodName(actual_arguments);
    ```
 
-## 2. What Happens Step-by-Step When a Method Call Executes?
+---
+
+## 2. Step-by-Step Method Calling Workflow
+
+When one method (**Caller**, e.g., `main()`) calls another method (**Called**, e.g., `printDetails()`), Java executes 5 exact steps using **Stack Memory**:
 
 ```mermaid
 sequenceDiagram
@@ -2492,125 +2496,184 @@ sequenceDiagram
     participant Print as Called Method: printDetails()
     Note over Main: 1. Prints "Main Start"
     Main->>Print: 2. Calls printDetails() -> main() PAUSES
-    Note over Print: 3. Control transfers to printDetails()<br/>Executes from top to bottom
+    Note over Print: 3. Control transfers to printDetails()<br/>Executes statements top-to-bottom
     Print-->>Main: 4. Execution completes -> Control returns to main()
     Note over Main: 5. main() RESUMES & prints "Main End"
 ```
 
-### The 5 Execution Steps (From Notebook)
-1. Execution of the current (**caller**) method **pauses** at the method call line.
-2. Control transfers from the **caller method** to the **called method**.
-3. Execution of the **called method** begins from its first line.
-4. Once the called method finishes execution, control **returns back** to the caller method.
-5. Execution of the **caller method resumes** from the very next statement.
+### The 5 Execution Steps
+1. Execution of the **caller method** (`main`) **pauses** at the method-call line.
+2. Control transfers from the **caller method** to the **called method** (`printDetails`), pushing a new **Stack Frame** onto Stack memory.
+3. The **called method** executes its statements from top to bottom.
+4. Once the called method finishes (or hits `return`), its stack frame is removed and control **returns back** to the caller method.
+5. The **caller method resumes** from the very next statement after the call.
 
 ---
 
 ## 3. No-Argument Method vs. Parameterized Method
 
 ### A. No-Argument Method
-* Declared **without** any formal parameters inside `()`.
-* **Advantage:** Very simple and easy to call (`sum();`).
-* **Disadvantage:** The caller **cannot pass dynamic data** into the method; it operates on hardcoded values every time.
+* Declared **without** any parameters inside `()`.
+* **Advantage:** Simple and quick to invoke (`sum();`).
+* **Disadvantage:** The caller **cannot pass dynamic input** into the method; it runs on the same hardcoded values every time.
 
 ```java
-class NoArgDemo {
-    public static void sum() {
-        int num1 = 21;
-        int num2 = 65;
-        System.out.println("Sum: " + (num1 + num2)); // Always prints 86
-    }
+package methods;
 
-    public static void main(String[] args) {
-        sum();
-    }
+public class NoArgDemo {
+	public static void sum() {
+		int num1 = 21;
+		int num2 = 65;
+		System.out.println("Sum: " + (num1 + num2)); // Always prints 86
+	}
+
+	public static void main(String[] args) {
+		sum();
+	}
 }
 ```
 
 ### B. Parameterized Method (Formal vs. Actual Arguments)
-* Declared **with** parameters inside `()` so the caller can pass different values each time.
-* **Formal Arguments (Parameters):** Variables declared in the **method definition** (`int a, int b`).
-* **Actual Arguments (Arguments):** Actual values/variables passed during the **method call** (`10, 98`).
+* Declared **with** parameters inside `()` so callers can pass different inputs on every call.
+* **Formal Arguments (Parameters):** Variables declared in the **method definition header** (`int a, int b`). They act as local variables of that method.
+* **Actual Arguments (Arguments):** Real values, variables, or expressions passed at the **method call** (`10, 98`).
 
 ```java
-class ParameterizedDemo {
-    // 'int a' and 'int b' are FORMAL ARGUMENTS
-    public static void add(int a, int b) {
-        System.out.println("Addition: " + (a + b));
-    }
+package methods;
 
-    public static void main(String[] args) {
-        // '10' and '98' are ACTUAL ARGUMENTS
-        add(10, 98);   // Output: 108
-        add(50, 25);   // Output: 75
-    }
+public class ParameterizedDemo {
+	// 'int a' and 'int b' are FORMAL ARGUMENTS
+	public static void add(int a, int b) {
+		System.out.println("Addition: " + (a + b));
+	}
+
+	public static void main(String[] args) {
+		// '10, 98' and '50, 25' are ACTUAL ARGUMENTS
+		add(10, 98); // Output: Addition: 108
+		add(50, 25); // Output: Addition: 75
+	}
 }
 ```
 
-### Example: `printDetails()` Trace (From Notebook)
-```java
-class DetailsDemo {
-    public static void printDetails() {
-        System.out.println("Name: Alex");
-        System.out.println("Age: 22");
-        System.out.println("Gender: M");
-        System.out.println("College: ABC Institute");
-        System.out.println("Status: Single");
-    }
+### No-Argument vs. Parameterized Comparison
 
-    public static void main(String[] args) {
-        System.out.println("Main Start");
-        printDetails();
-        System.out.println("Main End");
-    }
+| Feature | No-Argument Method | Parameterized Method |
+| :--- | :--- | :--- |
+| **Definition** | Empty parentheses `()` | Variables declared inside `(type v1, type v2)` |
+| **Input Flexibility** | Fixed / hardcoded logic | Dynamic—accepts different data per call |
+| **Reusability** | Low for varying inputs | High across different inputs |
+
+---
+
+## 4. Practical Trace & Pass-by-Value Rule
+
+### Trace 1: `printDetails()` Control Flow
+```java
+package methods;
+
+public class DetailsDemo {
+	public static void printDetails() {
+		System.out.println("Name: Alex");
+		System.out.println("Age: 22");
+		System.out.println("Gender: M");
+	}
+
+	public static void main(String[] args) {
+		System.out.println("Main Start");
+		printDetails();
+		System.out.println("Main End");
+	}
+}
+```
+* **Output:**
+```text
+Main Start
+Name: Alex
+Age: 22
+Gender: M
+Main End
+```
+
+### Crucial Java Rule: Java is Strictly **Pass-by-Value**
+When you pass a primitive variable (like `num`) into a method, Java passes a **copy** of its value—NOT the original variable itself. Modifying the formal parameter inside the method **never changes** the caller's original variable!
+
+```java
+public class PassByValueDemo {
+	public static void modify(int x) {
+		x = x + 50; // Modifies ONLY the local copy 'x'
+		System.out.println("Inside modify: " + x); // 60
+	}
+
+	public static void main(String[] args) {
+		int num = 10;
+		modify(num);
+		System.out.println("Inside main  : " + num); // Still 10!
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 18 — Mock Interview Q&A Bank
+## 5. Common Mistakes & Traps
+
+1. **Forgetting parentheses when calling a method:**
+   * `printDetails;` $\rightarrow$ ❌ Compile-Time Error. Always include `()` $\rightarrow$ `printDetails();`.
+2. **Expecting a `modify(num)` method to update `num` in `main()`:**
+   * Because Java passes a **copy** of `num` (Pass-by-Value), `num` in `main()` stays `10` unless the method returns the new value and `main()` assigns it (`num = modify(num);`).
+3. **Declaring a local variable inside the method body with the same name as a formal parameter:**
+   ```java
+   public static void add(int a, int b) {
+       // int a = 5; // ❌ CTE: variable a is already defined!
+   }
+   ```
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between Formal Arguments and Actual Arguments?**
-> * **Formal Arguments (Parameters)** are the variables declared in the method header during method definition (e.g., `void add(int a, int b)`).
-> * **Actual Arguments (Arguments)** are the real values or expressions passed by the caller when invoking the method (e.g., `add(10, 98)`).
+> * **Formal Arguments (Parameters)** are the variables declared inside the method header during definition (e.g., `void add(int a, int b)`).
+> * **Actual Arguments (Arguments)** are the real values, variables, or expressions passed by the caller when invoking the method (e.g., `add(10, 98)`).
 
 **Q2. Where are methods and their local variables stored during execution?**
-> Every time a method is called, the JVM pushes a new **Stack Frame** onto the **Stack Memory** containing that method's local variables and parameters. Once the method completes, its stack frame is popped (removed), and control returns to the caller's stack frame.
+> Every time a method is called, the JVM pushes a new **Stack Frame** onto **Stack Memory** containing that method's formal parameters and local variables. Once the method completes, its stack frame is popped (removed), and control returns to the caller's stack frame.
 
-**Q3. What happens if the number, type, or order of Actual Arguments does not match the Formal Arguments?**
-> The compiler throws a **Compile-Time Error** (`method add in class ... cannot be applied to given types`), unless Java can safely apply implicit widening (e.g., passing an `int` to a `double` parameter).
+**Q3. Is Java Pass-by-Value or Pass-by-Reference?**
+> Java is **strictly Pass-by-Value**. When passing a primitive variable, a copy of the value is passed—so changing the parameter inside the called method does not affect the original variable in the caller.
 
+**Q4. What happens if the number, type, or order of Actual Arguments does not match the Formal Arguments?**
+> The compiler throws a **Compile-Time Error**, unless Java can safely perform implicit widening (for example, passing an `int` to a `double` parameter).
 # 📌 Topic 19: Type Casting (Primitive Widening & Narrowing)
 
-## 1. Core Concept & Hierarchy
-> **Type Casting:** The process of converting one type of data into another type of data.
+## 1. Core Concept & Classification
+> **Type Casting:** The process of converting data from one data type into another data type.
 
-Type casting can be performed in **two ways**:
-1. **Implicit Type Casting:** Performed automatically by the Java compiler.
-2. **Explicit Type Casting:** Performed manually by the programmer using the **Type Cast Operator** `(datatype)`.
+Type casting happens in **two ways**:
+1. **Implicit Type Casting:** Done **automatically** by the Java compiler.
+2. **Explicit Type Casting:** Done **manually** by the programmer using the **Type Cast Operator** `(datatype)`.
 
 ```mermaid
 flowchart TD
     TC["Type Casting"] --> PRIM["1. Primitive Type Casting<br/>(Converting one primitive type into another)"]
-    TC --> NONPRIM["2. Non-Primitive Type Casting<br/>(Object Casting — covered in OOPs)"]
+    TC --> NONPRIM["2. Non-Primitive Type Casting<br/>(Object Casting — covered later in OOP)"]
     PRIM --> WID["Widening<br/>(Smaller -> Larger)"]
     PRIM --> NAR["Narrowing<br/>(Larger -> Smaller)"]
     WID --> W1["• Implicit (Automatic)<br/>• Explicit (Manual)"]
-    NAR --> N1["• Explicit ONLY (Manual via Type Cast Operator)<br/>• Implicit is NOT allowed"]
-    NONPRIM --> UP["Upcasting (Implicit)"]
-    NONPRIM --> DOWN["Downcasting (Explicit)"]
+    NAR --> N1["• Explicit ONLY via (datatype)<br/>• Implicit is NOT allowed"]
 ```
 
 ---
 
 ## 2. Primitive Type Casting Chain
+
 ```text
 byte  <  short  <  int  <  long  <  float  <  double
           ▲
           │
          char
 ```
-> **Crucial Rule:** `boolean` **does NOT take part** in type casting. You cannot convert `boolean` into any other primitive data type, nor can any type be cast to `boolean` (causes Compile-Time Error).
+
+> **Crucial Rule:** `boolean` **does NOT participate** in type casting. You cannot cast `boolean` to any number/char, nor cast any type to `boolean` (causes a Compile-Time Error).
 
 ---
 
@@ -2618,211 +2681,277 @@ byte  <  short  <  int  <  long  <  float  <  double
 
 | Feature | 1. Widening | 2. Narrowing |
 | :--- | :--- | :--- |
-| **Direction** | Smaller primitive type $
-ightarrow$ Larger primitive type | Larger primitive type $
-ightarrow$ Smaller primitive type |
-| **Data Loss** | **No data loss** (larger container safely holds smaller data) | **Possibility of data loss** (truncation or overflow) |
+| **Direction** | Smaller primitive type $\rightarrow$ Larger primitive type | Larger primitive type $\rightarrow$ Smaller primitive type |
+| **Data Loss** | **No data loss** (larger container safely holds smaller data) | **Possible data loss** (decimals truncated or value overflows) |
 | **Implicit (Automatic)?** | **Yes** — Compiler converts automatically | **No** — Compiler throws `possible lossy conversion` CTE |
-| **Explicit (Manual)?** | Optional (useful in integer division expressions) | **Mandatory** using Type Cast Operator `(datatype)` |
+| **Explicit (Manual)?** | Optional (helpful to avoid integer division truncation) | **Mandatory** using Type Cast Operator `(datatype)` |
 
 ---
 
-## 4. Detailed Code Workflows & Tricky Edge Cases (From Notebook)
+## 4. Practical Implementation & Edge Cases
 
 ### A. Implicit & Explicit Widening
 ```java
-class WideningDemo {
-    public static void main(String[] args) {
-        byte b = 10;
-        int a = b;              // Implicit Widening (byte -> int)
+package methods;
 
-        int x = 10;
-        double d = x;           // Implicit Widening (int -> double -> 10.0)
+public class WideningDemo {
+	public static void main(String[] args) {
+		byte b = 10;
+		int a = b;    // Implicit Widening (byte -> int)
 
-        // Practical Use Case: Explicit Widening to avoid integer division truncation
-        int marks = 60 + 90 + 89 + 78 + 89; // 406
-        int subjects = 5;
+		int x = 10;
+		double d = x; // Implicit Widening (int -> double = 10.0)
 
-        // If we write (marks / subjects), int / int = 81 (loses .2)
-        // Since 'subjects' is a variable, we cannot write subjects.0, so we explicitly widen:
-        double percentage = (double) marks / subjects; // 406.0 / 5 = 81.2 (Explicit Widening)
-        System.out.println("Percentage: " + percentage);
-    }
+		// Practical Use Case: Avoid integer division losing decimals
+		int marks = 60 + 90 + 89 + 78 + 89; // 406
+		int subjects = 5;
+
+		// Without (double), 406 / 5 gives 81 (loses .2)!
+		double percentage = (double) marks / subjects; // Explicit Widening -> 406.0 / 5 = 81.2
+		System.out.println("Percentage: " + percentage);
+	}
 }
 ```
+* **Output:**
+```text
+Percentage: 81.2
+```
 
-### B. Explicit Narrowing (Using Type Cast Operator)
-* **Syntax:** `(target_datatype) variable / expression / value;`
+### B. Explicit Narrowing
+* **Syntax:** `(target_datatype) variable / value / expression;`
 
 ```java
-class NarrowingDemo {
-    public static void main(String[] args) {
-        double d = 10.2;
-        // int a = d;           // ❌ CTE: incompatible types: possible lossy conversion
-        int a = (int) d;        // ✅ Explicit Narrowing -> a = 10 (.2 is lost!)
+package methods;
 
-        double percentage = 81.2;
-        int finalPer = (int) percentage; // Explicit Narrowing -> finalPer = 81
-        System.out.println("Final Percentage: " + finalPer);
-    }
+public class NarrowingDemo {
+	public static void main(String[] args) {
+		double d = 10.2;
+		// int a = d;    // ❌ CTE: incompatible types: possible lossy conversion
+		int a = (int) d; // ✅ Explicit Narrowing -> a = 10 (.2 is truncated!)
+
+		double percentage = 81.2;
+		int finalPer = (int) percentage;
+		System.out.println("a: " + a + " | Final Percentage: " + finalPer);
+	}
 }
 ```
+* **Output:**
+```text
+a: 10 | Final Percentage: 81
+```
 
-### C. Special Compiler Trap: `long` vs. `float` Literals (From Notebook)
+---
+
+### C. Tricky Interview Cases (From Eclipse Notes `methods/TypeCasting.java`)
+
+#### Trap 1: `long` vs. `float` Literals
 Why does `long l = (long) 9845678348;` fail while `float f = (float) 10.8;` works?
 
 1. **The `long` Trap:**
-   * Any whole number written in Java is treated as an **`int` literal** by default (max value: `2,147,483,647`).
-   * `long l = 9845678348;` $
-ightarrow$ **CTE: `integer number too large`** (it exceeds `int` capacity *before* assignment even happens).
-   * `long l = (long) 9845678348;` $
-ightarrow$ **Still CTE!** Because Java must first store `9845678348` in a temporary `int` container before applying `(long)`, which fails immediately.
-   * **Solution:** Use the `L` suffix so Java creates a `long` container directly:
+   * Any whole number literal is treated as an **`int`** by default (max `2,147,483,647`).
+   * `long l = 9845678348;` $\rightarrow$ ❌ **CTE: `integer number too large`**.
+   * `long l = (long) 9845678348;` $\rightarrow$ ❌ **Still CTE!** Java tries to store `9845678348` in a temporary `int` *before* applying `(long)`, which fails immediately.
+   * **Fix:** Append `L` so Java creates a `long` literal directly:
      ```java
      long l = 9845678348L; // ✅ Valid!
      ```
 
 2. **The `float` Behavior:**
-   * Any decimal number written in Java is treated as a **`double` literal** by default (8 bytes), which easily holds `10.8`.
+   * Any decimal literal (`10.8`) is treated as an 8-byte **`double`** by default, which holds `10.8` easily.
    * Therefore, **both** ways work for `float`:
      ```java
-     float f1 = (float) 10.8; // ✅ Valid (double 10.8 narrowed to float)
-     float f2 = 10.8f;        // ✅ Valid (directly created as float literal)
+     float f1 = (float) 10.8; // ✅ Valid (Explicit Narrowing from double)
+     float f2 = 10.8f;        // ✅ Valid (Directly a float literal)
      ```
 
+#### Trap 2: Overflow Wrap-Around When Narrowing (`byte`)
+`byte` only holds **`-128` to `127`**. If you force `130` into a `byte`:
+```java
+int a = 130;
+byte b = (byte) a;
+System.out.println(b); // Output: -126!
+```
+*Why `-126`?* After `127`, binary wraps around past `-128`: `128 -> -128`, `129 -> -127`, `130 -> -126`.
+
+#### Trap 3: `char` $\leftrightarrow$ `byte` / `short` Conversion
+Even though `short` and `char` are both **2 bytes**:
+* `short` is **signed** (`-32,768` to `32,767`).
+* `char` is **unsigned** (`0` to `65,535`).
+Because neither range completely fits inside the other, converting between `byte`/`short` and `char` **always requires explicit casting**:
+```java
+char ch = 'A';          // 65
+short s = (short) ch;   // ✅ Explicit cast required
+char ch2 = (char) s;    // ✅ Explicit cast required
+```
+
 ---
 
-## 🎯 Topic 19 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. Why is Widening called "Implicit Casting" while Narrowing requires "Explicit Casting"?**
-> In Widening, we move data from a smaller container into a larger container (e.g., `int` to `double`), so there is **zero risk of data loss**—the compiler handles it automatically. In Narrowing, we force a larger value into a smaller container (e.g., `double` to `int`), risking truncation or overflow, so Java forces the programmer to explicitly acknowledge the data loss using `(datatype)`.
+> In Widening, data moves from a smaller container into a larger container (e.g., `int` to `double`), so there is **zero risk of data loss**—the compiler converts it automatically. In Narrowing, data moves from a larger container into a smaller one (e.g., `double` to `int`), risking truncation or overflow, so Java forces the programmer to acknowledge the potential data loss using `(datatype)`.
 
 **Q2. Can `char` be implicitly widened to `short` or `byte`, or vice versa?**
-> **No!** Even though `short` and `char` are both **2 bytes**, `short` is **signed** (`-32,768` to `32,767`) while `char` is **unsigned** (`0` to `65,535`). Because their ranges do not fully overlap, converting between `byte`/`short` and `char` always requires **explicit casting** (e.g., `char ch = (char) 65;`). `char` can only be implicitly widened to `int`, `long`, `float`, or `double`.
+> **No!** Even though `short` and `char` are both 2 bytes, `short` holds negative numbers (`-32,768` to `32,767`) while `char` holds only non-negative numbers (`0` to `65,535`). Converting between `byte`/`short` and `char` always requires **explicit casting**. `char` can only implicitly widen to `int`, `long`, `float`, or `double`.
 
-**Q3. Why does `long phone = (long) 9876543210;` give a Compile-Time Error even though we used explicit casting?**
-> Because the compiler evaluates the literal `9876543210` as an `int` *before* executing the `(long)` cast operator. Since `9876543210` exceeds `Integer.MAX_VALUE` (`2,147,483,647`), compilation fails immediately. Adding `L` (`9876543210L`) tells the compiler to treat the literal itself as a `long`.
+**Q3. Why does `long phone = (long) 9876543210;` give a Compile-Time Error even though explicit casting is used?**
+> Because the compiler evaluates the literal `9876543210` as an `int` *before* executing `(long)`. Since it exceeds `Integer.MAX_VALUE`, compilation fails immediately. Writing `9876543210L` tells the compiler to treat the literal itself as a `long`.
 
 **Q4. What happens if you narrow `int a = 130;` into a `byte` (`byte b = (byte) a;`)?**
-> Since `byte` holds `-128` to `127`, `130` overflows by 3 steps and wraps around in two's complement binary to **`-126`**.
-
----
----
-
+> Since `byte` ranges from `-128` to `127`, `130` overflows and wraps around to **`-126`**.
 # 📌 Topic 20: Parameterized Methods & Calling Rules
 
 ## 1. Core Concept & Syntax
-> **Parameterized Method:** A method declared with one or more **formal arguments (parameters)** inside parentheses `(...)` so that the caller can pass dynamic data into the method at runtime.
+> **Parameterized Method:** A method declared with one or more **formal arguments (parameters)** inside parentheses `(...)` so callers can pass dynamic input data into the method at runtime.
 
-### Method Definition Syntax
+### Method Definition & Call Syntax
 ```java
+// Definition: var1 and var2 act as LOCAL VARIABLES inside this method
 modifiers returnType methodName(datatype var1, datatype var2) {
-    // Formal arguments (var1, var2) act as LOCAL VARIABLES of this method
+    // Method body
 }
+
+// Call: Pass literals, variables, or expressions as actual arguments
+methodName(actual_arg1, actual_arg2);
 ```
 
-### Method Call Syntax
-```java
-methodName(actual_arg1, actual_arg2); // Can pass values, variables, or expressions
-```
-
-### Advantages & Trade-offs
-* **Advantage:** The caller can pass dynamic data, making the method reusable for different inputs.
-* **Disadvantage / Constraint:** The caller **cannot** call a parameterized method without passing the required matching arguments.
+### Advantage vs. Constraint
+* **Advantage:** One method works dynamically on any inputs you pass (high reusability).
+* **Constraint:** You **cannot** call a parameterized method without passing the required matching arguments.
 
 ---
 
-## 2. The 2 Mandatory Rules to Call a Parameterized Method
-When invoking a parameterized method, the compiler checks two strict conditions:
-1. **Count Match:** The **number** of actual arguments passed in the call must exactly equal the number of formal arguments in the declaration.
-2. **Type Match:** The **data type** (and order) of each actual argument must match (or implicitly widen to) the corresponding formal argument.
+## 2. The 3 Mandatory Rules for Calling a Parameterized Method
 
-### Call Validation Trace (From Notebook)
-Given the method declaration:
+When invoking a parameterized method, the compiler checks three strict conditions:
+1. **Count Match:** The **number** of actual arguments passed must exactly match the number of formal arguments declared.
+2. **Type Match:** The **data type** of each actual argument must match (or **implicitly widen** to) the corresponding formal argument.
+3. **Order (Sequence) Match:** Arguments must be passed in the **exact same order** as declared (`(String name, int age)` cannot be called as `(22, "Sahil")`).
+
+### Call Validation Trace
+Given the declaration:
 ```java
 public static void demo(int a) { }
 ```
 
 | Method Call | Valid / Invalid | Reason |
 | :--- | :---: | :--- |
-| `demo(10);` | ✅ **Valid** | `10` is `int` $
-ightarrow$ exact match for `int a` |
+| `demo(10);` | ✅ **Valid** | `10` is `int` $\rightarrow$ exact match for `int a` |
 | `demo('a');` | ✅ **Valid** | `'a'` (`char`) implicitly widens to `int` (`97`) |
-| `demo(10.2);` | ❌ **CTE** | `10.2` is `double` $
-ightarrow$ cannot implicitly narrow to `int` |
+| `demo(10.2);` | ❌ **CTE** | `10.2` is `double` $\rightarrow$ cannot implicitly narrow to `int` |
 | `demo((int) 10.2);` | ✅ **Valid** | Explicitly narrowed to `int` (`10`) before passing |
-| `demo(10, 20);` | ❌ **CTE** | Argument count mismatch (passed 2, expected 1) |
+| `demo(10, 20);` | ❌ **CTE** | Count mismatch (passed 2 arguments, expected 1) |
 
 ---
 
-## 3. Code Examples (From Notebook)
+## 3. Practical Implementation Examples
 
-### Example 1: Print Sum of Two Numbers
+### Example 1: Print Sum of Two Numbers (Accepting Literals, Variables & Expressions)
+* **Package:** `methods`
+* **File:** `Add.java`
+
 ```java
-public class Add {
-    public static void add(int a, int b) {
-        System.out.println("Sum: " + (a + b));
-    }
+package methods;
 
-    public static void main(String[] args) {
-        add(14, 89); // Output: Sum: 103
-    }
+public class Add {
+	public static void add(int a, int b) {
+		System.out.println("Sum: " + (a + b));
+	}
+
+	public static void main(String[] args) {
+		add(14, 89); // Passing literal values
+
+		int x = 20, y = 30;
+		add(x, y + 5); // Passing a variable and an expression (20, 35)
+	}
 }
+```
+* **Output:**
+```text
+Sum: 103
+Sum: 55
 ```
 
 ### Example 2: Accept a Character & Print Its ASCII Value
-```java
-public class Ascii {
-    public static void printAscii(char ch) {
-        System.out.println("ASCII value of character '" + ch + "' is: " + (int) ch);
-    }
+* **Package:** `methods`
+* **File:** `Ascii.java`
 
-    public static void main(String[] args) {
-        printAscii('s'); // Output: ASCII value of character 's' is: 115
-    }
+```java
+package methods;
+
+public class Ascii {
+	public static void printAscii(char ch) {
+		// Explicit cast (int) displays the numeric ASCII/Unicode code instead of the character
+		System.out.println("ASCII value of character '" + ch + "' is: " + (int) ch);
+	}
+
+	public static void main(String[] args) {
+		printAscii('s');
+		printAscii('A');
+	}
 }
+```
+* **Output:**
+```text
+ASCII value of character 's' is: 115
+ASCII value of character 'A' is: 65
 ```
 
 ---
 
-## 🎯 Topic 20 — Mock Interview Q&A Bank
+## 4. Common Mistakes & Traps
+
+1. **Passing arguments in the wrong order:**
+   * If `void register(String name, int age)` is called as `register(21, "Sahil");`, compilation fails—even though both a `String` and an `int` were passed!
+2. **Writing data types inside the method call:**
+   ```java
+   // add(int 14, int 89); // ❌ CTE! Data types belong ONLY in the method definition, never in the call.
+   add(14, 89);            // ✅ Correct
+   ```
+3. **Forgetting implicit widening works automatically:**
+   * If a method takes `double`, you do **not** need `(double)` when passing an `int` (`test(10);` works automatically!).
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Are formal arguments considered local variables or global variables?**
-> Formal arguments are **local variables** of that method. They are created in the method's Stack Frame when the method is called and destroyed as soon as the method finishes executing.
+> Formal arguments are **local variables** of that method. They are created in the method's Stack Frame when called and destroyed as soon as the method finishes executing.
 
 **Q2. If a method expects a `double` parameter (`void test(double d)`), can we call it with `test(10)` or `test('A')`?**
 > **Yes!** Both `int` (`10`) and `char` (`'A'`) can be **implicitly widened** to `double` (`10.0` and `65.0`), so the compiler accepts both calls automatically.
 
 **Q3. Can we declare a formal parameter as `final` (e.g., `void add(final int a, int b)`)?**
-> **Yes.** Making a formal parameter `final` prevents anyone from modifying/reassigning `a` inside the method body.
+> **Yes.** Marking a formal parameter `final` prevents anyone from reassigning `a` inside the method body.
 
----
----
-
+**Q4. Can we pass an expression like `add(5 + 3, 10 * 2)` as actual arguments?**
+> **Yes!** Java evaluates the expressions first (`8` and `20`) and passes those resulting values into the method's formal parameters.
 # 📌 Topic 21: Methods Returning Values & The `return` Statement
 
 ## 1. Returning Data Back to the Caller
-When a method needs to compute a result and send it back to the caller instead of just printing it:
-1. Specify a **non-`void` return type** in the method header (e.g., `int`, `double`, `char`, `boolean`, `String`).
-2. Use the **`return` statement** followed by a matching value, variable, or expression.
+When a method computes a result and needs to **send that value back** to the caller instead of just printing it:
+1. Specify a **non-`void` return type** in the method header (`int`, `double`, `char`, `boolean`, `String`, etc.).
+2. Use the **`return` keyword** followed by a matching value, variable, or expression.
 
-### How the Caller Consumes Returned Data (2 Ways)
-1. **Store in a Variable:** Save the returned data for later use.
+### 2 Ways the Caller Consumes Returned Data
+1. **Store in a Variable:** Save the result for later reuse.
    ```java
    int res = add(14, 89);
    System.out.println(res);
    ```
-2. **Use Directly as an Expression / Inside Print:** Pass the method call directly inside an arithmetic expression or `System.out.println(...)`.
+2. **Use Directly in an Expression or `println()`:**
    ```java
    int n = add(89, 15) * 67;
    System.out.println(n);
-   System.out.println(printAscii('s'));
+   System.out.println(getAscii('s'));
    ```
-> **Important Note:** A method call can be used inside an expression or `System.out.println(...)` **ONLY if its return type is non-`void`**. Calling a `void` method inside `System.out.println(voidMethod())` causes a **Compile-Time Error**.
+
+> **Crucial Rule (`void` vs. Non-`void`):**
+> A method call can be stored in a variable, used in an expression, or passed inside `System.out.println(...)` **ONLY if its return type is non-`void`**. Calling a `void` method inside `System.out.println(voidMethod())` or `int x = voidMethod();` causes a **Compile-Time Error**.
 
 ---
 
-## 2. Execution Flow Visualization (Method with Return Value)
+## 2. Execution Flow Visualization
 
 ```mermaid
 sequenceDiagram
@@ -2837,113 +2966,146 @@ sequenceDiagram
 ---
 
 ## 3. The `return` Keyword & Its 4 Strict Rules
-> **`return` Statement:** A reserved keyword and **control-transfer statement** that immediately stops the execution of the current method and transfers control (along with optional data) back to the caller.
+> **`return` Statement:** A control-transfer keyword that immediately **stops the current method's execution** and sends control (along with an optional value) back to the caller.
 
 * **Syntax:** `return value / variable / expression;`
 
 ### The 4 Rules of `return`
-1. **Mandatory for Non-`void` Methods:** If a method's return type is anything other than `void`, a `return` statement returning a compatible value is **compulsory** across all execution paths.
-2. **Optional for `void` Methods:** If the return type is `void`, writing `return;` (with **no value**) is optional and simply exits the method early.
-3. **Single Value Only:** A `return` statement in Java can return **only one value** at a time *(to return multiple values, wrap them in an Array or an Object)*.
-4. **Must Be the Last Statement of Its Block:** Any code written immediately after a `return` statement inside the same block becomes an **Unreachable Statement** $
-ightarrow$ **Compile-Time Error**.
+1. **Mandatory for Non-`void` Methods:** If the return type is not `void`, every possible execution path in that method **must** end with a `return` statement returning a compatible type.
+2. **Optional for `void` Methods:** Inside a `void` method, `return;` (with **no value**) is optional and simply exits the method early.
+3. **Single Value Only:** A `return` statement can return **only ONE value** at a time.
+4. **Must Be Last in Its Block:** Writing any statement immediately after an unconditional `return` inside the same `{ ... }` block causes an **Unreachable Statement Compile-Time Error**.
 
 ---
 
-## 4. Complete Code Examples (From Notebook)
+## 4. Practical Implementation Examples
 
-### Example 1: Method Returning Sum of 2 Numbers
+### Example 1: Method Returning Sum & `char` Implicit Widening (`Add` & `Ascii`)
 ```java
-public class Add {
-    public static int add(int a, int b) {
-        return a + b; // Computes sum and returns int back to caller
-    }
+package methods;
 
-    public static void main(String[] args) {
-        // Way 1: Store returned value in a variable
-        int res = add(14, 89);
-        System.out.println(res); // Output: 103
+public class ReturnDemo {
+	public static int add(int a, int b) {
+		return a + b; // Computes sum and returns int to caller
+	}
 
-        // Way 2: Use method call directly inside an expression
-        int n = add(89, 15) * 67;
-        System.out.println(n);   // Output: 6968
-    }
+	public static int getAscii(char ch) {
+		return ch; // Implicit widening: char 'ch' widens automatically to int return type
+	}
+
+	public static void main(String[] args) {
+		// Way 1: Store returned value in a variable
+		int res = add(14, 89);
+		System.out.println("Sum: " + res);
+
+		// Way 2: Use returned value directly inside an expression
+		int n = add(89, 15) * 67;
+		System.out.println("Expression result: " + n);
+
+		// Way 2: Pass directly to println()
+		System.out.println("ASCII of 's': " + getAscii('s'));
+	}
 }
 ```
-
-### Example 2: Method Accepting `char` and Returning Its ASCII `int` Value
-```java
-public class Ascii {
-    public static int getAscii(char ch) {
-        return ch; // Implicit widening: char 'ch' automatically widens to int return type!
-    }
-
-    public static void main(String[] args) {
-        System.out.println(getAscii('s')); // Output: 115
-    }
-}
+* **Output:**
+```text
+Sum: 103
+Expression result: 6968
+ASCII of 's': 115
 ```
 
 ---
 
-## 🎯 Topic 21 — Mock Interview Q&A Bank
+### Example 2: From Your Eclipse Project (`methods/Task.java`)
+Demonstrates a non-`void` method (`per`) returning a `double` vs. a `void` method (`print`) that executes its body but returns nothing.
+
+* **Package:** `methods`
+* **File:** `Task.java`
+
+```java
+package methods;
+
+public class Task {
+
+	public static double per(int a, int b, int c, int d, int e) {
+		// 5d forces double division so decimals are not truncated
+		double per = (a + b + c + d + e) / 5d;
+		return per;
+	}
+
+	public static void print() {
+		System.out.println("hi");
+	}
+
+	public static void main(String[] args) {
+		System.out.println(per(64, 64, 98, 64, 97));
+
+		// String str = print(); -> CTE! 'void' returns nothing, so it cannot be stored in a variable.
+		print(); // Valid: executes what is inside print(), returns nothing
+	}
+}
+```
+* **Output:**
+```text
+77.4
+hi
+```
+
+---
+
+## 5. Common Mistakes & Traps
+
+1. **Missing `return` on one branch of `if-else`:**
+   ```java
+   public static String check(int n) {
+       if (n > 0) {
+           return "Positive";
+       }
+       // ❌ CTE: missing return statement (what if n <= 0?)
+   }
+   ```
+   **Fix:** Always provide a fallback `return` outside `if` or inside `else`.
+2. **Returning a larger type without casting:**
+   * Trying to return a `double` (`return 10.5;`) from an `int` method causes a **Compile-Time Error**.
+3. **Writing code after `return;`:**
+   * Causes an `unreachable statement` Compile-Time Error.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. In `public static int getAscii(char ch) { return ch; }`, why didn't we need `(int) ch` in the `return` statement?**
-> Because the method's return type is `int` (4 bytes) and `ch` is `char` (2 bytes). Java automatically performs **implicit widening** from `char` to `int` when returning the value.
+> Because the return type is `int` (4 bytes) and `ch` is `char` (2 bytes). Java automatically performs **implicit widening** from `char` to `int` when returning the value.
 
 **Q2. Can a method have multiple `return` statements?**
-> **Yes**, inside conditional branches (`if-else` or `switch`), as long as only **one** `return` statement executes per method call and every possible path returns a value (for non-`void` methods). However, writing two `return` statements sequentially in the same block causes an **Unreachable Statement Compile-Time Error**.
+> **Yes**, inside conditional branches (`if-else` or `switch`), as long as only **one** `return` statement executes per call and every possible path returns a value (for non-`void` methods). Writing two sequential `return` statements in the same block causes an Unreachable Statement CTE.
 
 **Q3. Can we return an `int` value from a method whose return type is `double`?**
-> **Yes**, because `int` implicitly widens to `double`. However, returning a `double` from a method with an `int` return type causes a **Compile-Time Error** unless explicitly cast with `(int)`.
+> **Yes**, because `int` implicitly widens to `double`. However, returning a `double` from a method with an `int` return type fails to compile unless explicitly cast with `(int)`.
 
 **Q4. What happens if you call a non-`void` method like `add(10, 20);` without storing or printing its returned value?**
-> It **compiles and executes completely fine**—the returned value (`30`) is simply discarded by the caller.
-
+> It **compiles and runs completely fine**—the returned value (`30`) is simply ignored/discarded by the caller.
 # 📌 Topic 22: Method Overloading & Compile-Time Binding
 
 ## 1. Core Concept & Rules
-> **Method Overloading:** The process of creating multiple methods inside the same class with the **same method name** but **different parameter lists (method signatures)**.
+> **Method Overloading:** Creating multiple methods inside the same class with the **same method name** but **different formal parameter lists (method signatures)**.
 
 ### Rules to Achieve Method Overloading
 1. **Same Method Name:** All overloaded methods must share the exact same name.
-2. **Different Argument List:** The parameter list inside `(...)` **must differ** in at least one of the following ways:
-   * **Length (Number of arguments):** e.g., `add(int a, int b)` vs. `add(int a, int b, int c)`
-   * **Data Type of arguments:** e.g., `add(int a, int b)` vs. `add(double a, double b)`
-   * **Sequence / Order of data types:** e.g., `login(String user, int id)` vs. `login(int id, String user)`
-3. **Return Type & Modifiers:** Can be the same or different. **Changing ONLY the return type does NOT overload a method** and causes a Compile-Time Error (`method is already defined`).
-
-### Code Example (From Notebook)
-```java
-public class Addition {
-    public static int add(int a, int b) {
-        return a + b;
-    }
-
-    public static int add(int a, int b, int c) {
-        return a + b + c;
-    }
-
-    public static int add(int a, int b, int c, int d) {
-        return a + b + c + d;
-    }
-
-    public static void main(String[] args) {
-        System.out.println(add(1, 2));          // Binds to 2-arg add() -> Output: 3
-        System.out.println(add(3, 7, 9));       // Binds to 3-arg add() -> Output: 19
-        System.out.println(add(1, 2, 3, 4));    // Binds to 4-arg add() -> Output: 10
-    }
-}
-```
+2. **Different Parameter List:** Parameters inside `(...)` **must differ** in at least one of three ways:
+   * **Length (Number of parameters):** e.g., `add(int a, int b)` vs. `add(int a, int b, int c)`
+   * **Data Type of parameters:** e.g., `add(int a, int b)` vs. `add(double a, double b)`
+   * **Order (Sequence) of data types:** e.g., `login(String user, int id)` vs. `login(int id, String user)`
+3. **Return Type & Modifiers:** Can be the same or different. **Changing ONLY the return type does NOT overload a method**—it throws a Compile-Time Error (`method is already defined`).
 
 ---
 
 ## 2. Compile-Time Binding (Static / Early Binding)
-> **Compile-Time Binding:** The process by which the **Java Compiler (`javac`)** connects (binds) a method call statement with its matching method definition **at compile time** by inspecting the **actual arguments** and **formal arguments**.
+> **Compile-Time Binding:** The process where the **Java Compiler (`javac`)** connects a method call statement to its matching method definition **at compile time** by inspecting the **actual arguments** and **formal arguments**.
 
-Because the compiler resolves overloaded methods before the program even runs, Method Overloading is also called **Compile-Time Polymorphism** or **Static Polymorphism**.
+Because the compiler resolves which method will execute before the program even runs, Method Overloading is also known as **Compile-Time Polymorphism** or **Static Polymorphism**.
 
-### Compiler Binding Resolution Diagram (From Notebook)
+### Compiler Binding Resolution Diagram
 Suppose a class has two overloaded methods:
 1. `public static void demo(int a, int b)`
 2. `public static void demo(double d)`
@@ -2957,30 +3119,118 @@ flowchart LR
     C5["demo(3.4);"] -- "Exact Match (double)" --> M2
 ```
 
-### Step-by-Step Resolution Priority
-When resolving an overloaded call, the compiler follows a strict priority order:
+### Compiler Resolution Priority Order
+When matching a method call, `javac` checks in this order:
 1. **Exact Type Match** *(e.g., `demo(3, 4)` matches `demo(int, int)`)*
-2. **Implicit Widening** *(e.g., `demo('a')` widens `char` $
-ightarrow$ `int` $
-ightarrow$ `double` if no `char` or `int` version exists)*
-3. **Autoboxing / Varargs** *(if no primitive match is found)*
+2. **Implicit Widening** *(e.g., `demo('a')` widens `char` $\rightarrow$ `int` $\rightarrow$ `double` if no `char`/`int` overload exists)*
+3. **Autoboxing / Varargs** *(only if no primitive widening match exists)*
 
 ---
 
-## 🎯 Topic 22 — Mock Interview Q&A Bank
+## 3. Practical Implementation in Eclipse
+
+### Example 1: Overloading by Parameter Count (`methods/Method_Overloading.java`)
+* **Package:** `methods`
+* **File:** `Method_Overloading.java`
+
+```java
+package methods;
+
+public class Method_Overloading {
+
+	public static int add(int a, int b) {
+		return a + b;
+	}
+
+	public static int add(int a, int b, int c) {
+		return a + b + c;
+	}
+
+	public static int add(int a, int b, int c, int d) {
+		return a + b + c + d;
+	}
+
+	public static void main(String[] args) {
+		System.out.println(add(1, 2));       // Binds to 2-arg add() -> 3
+		System.out.println(add(1, 2, 3));    // Binds to 3-arg add() -> 6
+		System.out.println(add(1, 2, 3, 4)); // Binds to 4-arg add() -> 10
+	}
+}
+```
+* **Output:**
+```text
+3
+6
+10
+```
+
+### Example 2: Overloading by Data Type & Parameter Order
+```java
+package methods;
+
+public class OverloadTypesDemo {
+	// Different data types
+	public static void show(int a) {
+		System.out.println("int: " + a);
+	}
+
+	public static void show(double d) {
+		System.out.println("double: " + d);
+	}
+
+	// Different sequence/order of types
+	public static void printInfo(String name, int id) {
+		System.out.println("Name: " + name + ", ID: " + id);
+	}
+
+	public static void printInfo(int id, String name) {
+		System.out.println("ID: " + id + ", Name: " + name);
+	}
+
+	public static void main(String[] args) {
+		show(10);          // Calls show(int)
+		show(10.5);        // Calls show(double)
+		printInfo("Alex", 101);
+		printInfo(102, "Riya");
+	}
+}
+```
+
+---
+
+## 4. Common Mistakes & Interview Traps
+
+1. **Changing ONLY the return type (Invalid Overloading):**
+   ```java
+   public static int calc(int a) { return a; }
+   // public static double calc(int a) { return a; } // ❌ CTE: method calc(int) is already defined!
+   ```
+2. **Changing ONLY the parameter variable names:**
+   * `void sum(int a, int b)` and `void sum(int x, int y)` have the **exact same signature** `(int, int)` $\rightarrow$ Compile-Time Error!
+3. **Ambiguous Method Call Trap:**
+   ```java
+   public static void test(int a, double b) { }
+   public static void test(double a, int b) { }
+
+   // test(10, 20); // ❌ CTE: reference to test is ambiguous!
+   ```
+   *Why?* `10` can widen to `double` in the 2nd method, and `20` can widen to `double` in the 1st method—neither match is better! (Fix: pass `test(10, 20.0)`.)
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Can we overload a method by changing ONLY its return type (e.g., `int add(int a, int b)` and `double add(int a, int b)`)?**
-> **No!** The compiler ignores the return type when checking method signatures. Having two methods with the exact same name and parameter list throws a **Compile-Time Error** (`method add(int, int) is already defined`).
+> **No!** The compiler ignores return types when distinguishing overloaded methods. Two methods with the exact same name and parameter types cause a **Compile-Time Error** (`method add(int, int) is already defined`).
 
 **Q2. What happens if a class has both `demo(int a, double b)` and `demo(double a, int b)`, and you call `demo(10, 20)`?**
-> The compiler throws an **Ambiguous Method Call Compile-Time Error** (`reference to demo is ambiguous`), because `10` can widen to `double` in the second method and `20` can widen to `double` in the first method—neither is a more specific match!
+> The compiler throws an **Ambiguous Method Call Compile-Time Error** (`reference to demo is ambiguous`), because either `10` or `20` would have to be widened and neither method is more specific.
 
 **Q3. Can we overload `static` methods, `private` methods, `final` methods, and `main()`?**
-> **Yes, all of them!** Method overloading happens within the same class at compile time, so `static`, `private`, `final`, and even `main()` can be overloaded as long as their parameter lists differ.
+> **Yes, all of them!** Method overloading is resolved within the class at compile time, so `static`, `private`, `final`, and `main()` can all be overloaded as long as their parameter lists differ.
 
----
----
-
+**Q4. Why is Method Overloading called Compile-Time Polymorphism?**
+> Because one method name takes multiple forms (different parameter lists), and the **compiler (`javac`)** decides which exact form to bind at **compile time** based on the arguments passed.
 # 📌 Topic 23: Class Members — Static vs. Non-Static Methods
 
 ## 1. Classification of Class Members
@@ -2989,7 +3239,7 @@ Every member declared inside a Java class belongs to one of two categories:
 ```mermaid
 flowchart TD
     CM["Class Members"] --> ST["1. Static Members (Class-Level)<br/>Loaded once into Static Pool Area (SPA)"]
-    CM --> NST["2. Non-Static Members (Object-Level)<br/>Loaded into Heap Object upon 'new'"]
+    CM --> NST["2. Non-Static Members (Object-Level)<br/>Belong to each Heap Object created via 'new'"]
     ST --> S1["• Static Variables"]
     ST --> S2["• Static Methods"]
     ST --> S3["• Static Initializers (Blocks)"]
@@ -3002,100 +3252,142 @@ flowchart TD
 ---
 
 ## 2. Static Methods & How to Call Them
-> **Static Method:** A method declared with the `static` non-access modifier. It belongs to the **class** rather than any individual object and is loaded once into the **Static Pool Area (SPA)** in Heap memory before `main()` starts.
+> **Static Method:** A method declared with the `static` modifier. It belongs to the **class** rather than any individual object and can be called **without creating an object**.
 
 ### A. Calling a Static Method in the SAME Class (2 Ways)
-1. **Directly by Method Name:** `print();`
-2. **Using Class Name as Reference:** `Demo.print();` *(Recommended for clarity)*
-
-```java
-public class Demo {
-    public static void print() {
-        System.out.println("Demo Static");
-    }
-
-    public static void main(String[] args) {
-        print();        // Way 1: Direct call (same class)
-        Demo.print();   // Way 2: Using ClassName
-    }
-}
-```
+1. **Directly by method name:** `print();`
+2. **Using class name:** `Demo.print();` *(Recommended for readability)*
 
 ### B. Calling a Static Method in a DIFFERENT Class (Same Package)
-* Must be called using **`ClassName.methodName();`** (direct call without class name causes CTE because the compiler searches the current class first).
-
-```java
-public class Test {
-    public static void main(String[] args) {
-        Demo.print();   // Accessing static method of Demo class inside Test class
-    }
-}
-```
+* Must be called using **`ClassName.methodName();`** (calling `print();` directly fails because the compiler searches only the current class).
 
 ---
 
 ## 3. Non-Static Methods & How to Call Them
-> **Non-Static Method (Instance Method):** A method declared **without** the `static` modifier. It belongs to an **Object (Instance)** of the class.
+> **Non-Static Method (Instance Method):** A method declared **without** the `static` keyword. It belongs to an **Object (Instance)** of the class.
 
-### How to Call a Non-Static Method (From a Static Context like `main()`)
-Whether you are inside the **same class** or a **different class**, calling a non-static method from a `static` method requires **2 mandatory steps**:
-1. **Create an Object (Instance)** using the `new` keyword:
+### Calling a Non-Static Method from a Static Context (like `main()`)
+Whether inside the **same class** or a **different class**, calling a non-static method from `main()` requires **2 mandatory steps**:
+1. **Create an Object** using the `new` keyword:
    ```java
-   ClassName refVar = new ClassName();
+   Demo d = new Demo();
    ```
-2. **Invoke the method using the Object Reference variable and dot (`.`) operator:**
+2. **Call the method using the object reference variable and dot (`.`) operator:**
    ```java
-   refVar.methodName();
+   d.task();
    ```
-
-```java
-public class Demo {
-    public void task() {
-        System.out.println("Demo non-static task");
-    }
-
-    public void task1() {
-        System.out.println("Demo non-static task1");
-    }
-
-    public static void main(String[] args) {
-        Demo d = new Demo(); // Step 1: Object creation in Heap
-        d.task();            // Step 2: Call via object reference 'd'
-        d.task1();
-    }
-}
-```
 
 ### Quick Access Matrix (Static vs. Non-Static Calls)
 
-| Caller Method Type | Calling a **Static** Method | Calling a **Non-Static** Method |
+| Where You Are Calling From | Calling a **Static** Method | Calling a **Non-Static** Method |
 | :--- | :--- | :--- |
-| **From a `static` method** | ✅ Direct (`m1()`) or `ClassName.m1()` | ❌ Direct call gives CTE $
-ightarrow$ **Must create Object** (`obj.m1()`) |
-| **From a `non-static` method** | ✅ Direct (`m1()`) or `ClassName.m1()` | ✅ Direct (`m1()`) *(uses current `this` object)* |
+| **From a `static` method (e.g., `main`)** | ✅ Direct (`print()`) or `ClassName.print()` | ❌ Direct call gives CTE $\rightarrow$ **Must create Object** (`d.task()`) |
+| **From a `non-static` method** | ✅ Direct (`print()`) or `ClassName.print()` | ✅ Direct (`task()`) *(runs on current object)* |
 
 ---
 
-## 🎯 Topic 23 — Mock Interview Q&A Bank
+## 4. Practical Implementation in Eclipse
+
+Your Eclipse project (`JavaBaiscs/src/methods/`) demonstrates both calling within the **same class** (`Demo.java`) and calling from a **different class** (`Test.java`).
+
+### File 1: Same Class Calls (`methods/Demo.java`)
+* **Package:** `methods`
+* **File:** `Demo.java`
+
+```java
+package methods;
+
+public class Demo {
+
+	// Static method (class-level)
+	public static void print() {
+		System.out.println("Demo Static");
+	}
+
+	// Non-static method (object-level)
+	public void task() {
+		System.out.println("Demo nonstatic");
+	}
+
+	public static void main(String[] args) {
+		print();             // Calling static method directly inside same class
+
+		Demo d = new Demo(); // Step 1: Create object
+		d.task();            // Step 2: Call non-static method via object reference
+	}
+}
+```
+* **Output:**
+```text
+Demo Static
+Demo nonstatic
+```
+
+### File 2: Different Class Calls (`methods/Test.java`)
+* **Package:** `methods`
+* **File:** `Test.java`
+
+```java
+package methods;
+
+public class Test {
+
+	public static void main(String[] args) {
+		System.out.println("Test main start");
+
+		Demo.print();     // Calling static method of Demo using ClassName
+		Demo.main(args);  // Even Demo's main() is static, so it can be called via Demo.main()
+
+		Demo d = new Demo();
+		d.task();         // Calling non-static method of Demo via object reference 'd'
+	}
+}
+```
+* **Output:**
+```text
+Test main start
+Demo Static
+Demo Static
+Demo nonstatic
+Demo nonstatic
+```
+
+---
+
+## 5. Common Mistakes & Traps
+
+1. **Calling a non-static method directly inside `main()`:**
+   ```java
+   public static void main(String[] args) {
+       // task(); // ❌ CTE: non-static method task() cannot be referenced from a static context
+   }
+   ```
+2. **Calling another class's static method without `ClassName.`:**
+   * Writing `print();` inside `Test.java` fails with `cannot find symbol`—always write `Demo.print();`.
+3. **Calling a static method via an object reference (`d.print();`):**
+   * It compiles and runs, **but it is bad practice** because it misleads readers into thinking `print()` depends on an object. Always use `ClassName.methodName()`.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Why can't we call a non-static method directly inside `main()` without creating an object?**
-> Because `main()` is `static` and executes before any object exists in Heap memory. Non-static methods only get loaded into memory when an object is instantiated using the `new` keyword, so the JVM needs an object reference to know which object's method to execute.
+> Because `main()` is `static` and executes before any object exists in Heap memory. Non-static methods belong to objects created via `new`, so the JVM needs an object reference to know which object to run the method on.
 
 **Q2. Can we call a `static` method using an object reference (e.g., `Demo d = new Demo(); d.print();`)?**
-> **Yes, it compiles and runs** (because every object maintains a one-way link to its class's Static Pool Area), **but it is strongly discouraged** in real-world coding because it misleads readers into thinking `print()` is an instance method. Always use `ClassName.methodName()`.
+> **Yes, it compiles and runs**, because every object keeps an internal link to its class. However, it is strongly discouraged—always use `ClassName.methodName()` (`Demo.print()`) for clarity.
 
 **Q3. Why can a non-static method call another non-static method directly without `new`, whereas a static method cannot?**
-> Because to enter a non-static method in the first place, an object **must already exist** (`this`), so any direct non-static call inside it automatically runs on that same current object.
+> Because to enter a non-static method in the first place, an object **must already exist**, so calling another non-static method directly inside it automatically runs on that same current object.
 
----
----
-
+**Q4. Can we call `main()` manually from another class?**
+> **Yes!** `main()` is a `public static` method just like any other, so `Demo.main(args);` works normally from another class.
 # 📌 Topic 24: Packages & The `import` Statement
 
 ## 1. Core Concept
-> **Package:** A folder/directory mechanism in Java used to group related classes, interfaces, and sub-packages together, avoiding naming conflicts and controlling access.
+> **Package:** A folder/directory mechanism in Java used to group related classes, interfaces, and sub-packages together—keeping large projects organized and preventing class-name conflicts.
 
-### Visual Package Architecture (From Notebook)
+### Visual Package Architecture
 
 ```mermaid
 flowchart LR
@@ -3110,64 +3402,111 @@ flowchart LR
     EX -- "import package1.Example;<br/>(Cross-Package)" --> DR
 ```
 
-## 2. Rules for Cross-Package Access
-1. **Same Package:** Classes inside the **same package** can access each other directly without an `import` statement (e.g., `Test` calling `Example.print()` inside `package1`).
-2. **Different Package:** To use a class located in a **different package**, you **must** import it first using the `import` keyword.
-3. **Syntax:**
-   ```java
-   import fullyQualifiedPackageName.ClassName;   // Imports a single specific class (Recommended)
-   import fullyQualifiedPackageName.*;           // Wildcard import: imports all public classes in that package
-   ```
-4. **Visibility Requirement:** Both the target **class** (`public class Example`) and its **method/variable** (`public static void print()`) **must be declared `public`** to be accessible from another package!
+---
 
-### Code Example (Across Two Packages)
+## 2. Rules for Same-Package vs. Cross-Package Access
+
+1. **Same Package (No `import` Needed):**
+   * Classes inside the **exact same package** can access each other directly without writing any `import` statement.
+2. **Different Package (`import` Mandatory):**
+   * To use a class from a **different package**, you must import it using the `import` keyword (placed right after `package` and before `class`).
+3. **Import Syntax (2 Forms):**
+   ```java
+   import packageName.ClassName; // Specific import: imports one class (Recommended)
+   import packageName.*;         // Wildcard import: imports all public classes in that package
+   ```
+4. **Public Visibility Requirement:**
+   * Both the target **class** (`public class Example`) and the accessed **method/variable** (`public static void print()`) **must be `public`** to be accessible from another package!
+
+---
+
+## 3. Practical Example Across Two Packages
+
+### File 1: `package1/Example.java`
+* **Package:** `package1`
+* **File:** `Example.java`
+
 ```java
-// File 1: package1/Example.java
 package package1;
 
+// Must be 'public' so classes in other packages can access it
 public class Example {
-    public static void print() {
-        System.out.println("Hello from package1.Example!");
-    }
+	// Must be 'public' so other packages can call it
+	public static void print() {
+		System.out.println("Hello from package1.Example!");
+	}
 }
 ```
+
+### File 2: `package2/Driver.java`
+* **Package:** `package2`
+* **File:** `Driver.java`
+
 ```java
-// File 2: package2/Driver.java
 package package2;
 
-import package1.Example; // Importing class from package1
+import package1.Example; // Brings Example from package1 into scope
 
 public class Driver {
-    public static void main(String[] args) {
-        Example.print(); // Output: Hello from package1.Example!
-    }
+	public static void main(String[] args) {
+		Example.print();
+	}
 }
 ```
+* **Output:**
+```text
+Hello from package1.Example!
+```
+
+### Resolving Name Collisions (Fully Qualified Name)
+What if two different packages both have a class with the same name (like `java.util.Date` and `java.sql.Date`)?
+* Importing both with `*` or class name causes an **ambiguous reference** error.
+* **Solution:** Import one and use the **fully qualified name** (`package.ClassName`) for the other—no `import` needed for the second one:
+  ```java
+  import java.util.Date;
+
+  public class DateDemo {
+  	public static void main(String[] args) {
+  		Date utilDate = new Date();
+  		java.sql.Date sqlDate = new java.sql.Date(0L);
+  	}
+  }
+  ```
 
 ---
 
-## 🎯 Topic 24 — Mock Interview Q&A Bank
+## 4. Common Mistakes & Traps
+
+1. **Expecting `import java.util.*;` to import sub-packages:**
+   * `*` imports **only** the classes directly inside `java.util`, **not** classes inside sub-folders like `java.util.stream` or `java.util.regex`. Sub-packages need their own `import`.
+2. **Importing a non-`public` (`default`) class across packages:**
+   * If `class Example` has no `public` modifier, importing it from `package2` throws a Compile-Time Error (`Example is not public in package1; cannot be accessed from outside package`).
+3. **Writing `import` before `package`:**
+   * Always write `package` first, then `import`, then `class`.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Why do we need to `import java.util.Scanner`, whereas we NEVER need to `import java.lang.System` or `java.lang.String`?**
-> Because the **`java.lang` package is imported automatically by default** into every Java source file by the compiler. All other packages (like `java.util`, `java.io`, `java.sql`) must be explicitly imported.
+> Because the **`java.lang` package is imported automatically by default** into every Java file by the compiler. All other packages (`java.util`, `java.io`, `java.sql`, etc.) must be imported explicitly.
 
 **Q2. Does `import java.util.*;` import classes inside sub-packages like `java.util.regex`?**
-> **No!** The wildcard `*` only imports classes directly inside `java.util`, **not** classes inside sub-packages. Sub-packages must be imported separately (`import java.util.regex.*;`).
+> **No!** The wildcard `*` only imports classes directly inside `java.util`, **not** sub-packages. Sub-packages must be imported separately (`import java.util.regex.*;`).
 
 **Q3. Can we import a class that has `default` (package-private) access into another package?**
-> **No!** Even if you write the `import` statement, the compiler will throw an error (`class is not public in package; cannot be accessed from outside package`). A class must be `public` to be used across packages.
+> **No!** A class must be declared `public` to be imported and used from a different package.
 
----
----
-
+**Q4. Can we use a class from another package without writing an `import` statement?**
+> **Yes**, by using its **fully qualified class name** directly in your code—for example: `java.util.Scanner sc = new java.util.Scanner(System.in);`.
 # 📌 Topic 25: Dynamic Read & The `Scanner` Class
 
 ## 1. What is Dynamic Read?
-> **Dynamic Read:** The process of a Java application accepting input data from the end-user **at runtime (during program execution)** rather than using hardcoded values written by the programmer.
+> **Dynamic Read:** Accepting input values from the end-user **at runtime** (from the keyboard while the program is running) instead of hardcoding fixed values in source code.
 
-### Why Do We Need the `Scanner` Class?
+### Why Do We Need `Scanner`?
 * `Scanner` is a predefined class in the **`java.util`** package.
-* It provides **non-static methods** to connect to an input stream (`System.in` — the keyboard), read user input, and automatically convert it into the required Java data type (`int`, `double`, `String`, etc.).
+* It provides **non-static methods** that read raw keyboard input (`System.in`) and convert it directly into Java types (`int`, `double`, `String`, `boolean`, etc.).
 
 ---
 
@@ -3179,104 +3518,161 @@ flowchart LR
     S2 --> S3["Step 3: Call Non-Static Method<br/>int age = sc.nextInt();"]
 ```
 
-1. **Step 1 — Import the `Scanner` class:**
+1. **Import `Scanner`:**
    ```java
    import java.util.Scanner;
    ```
-   *(Where `import` is a Java keyword used to bring external classes/interfaces from a package into our program.)*
-2. **Step 2 — Create an Object of `Scanner` connected to keyboard input (`System.in`):**
+2. **Create a `Scanner` object connected to keyboard (`System.in`):**
    ```java
    Scanner sc = new Scanner(System.in);
    ```
-3. **Step 3 — Call the appropriate non-static method using the `sc` reference:**
+3. **Call the matching `nextXxx()` method on `sc`:**
    ```java
    int num = sc.nextInt();
    ```
+*(Good Practice: Call `sc.close();` at the end when you are completely done reading input.)*
 
 ---
 
-## 3. Complete `Scanner` Methods Reference Table (From Notebook)
+## 3. Complete `Scanner` Methods Reference Table
 
-| No. | Return Type | Method Signature | Description |
+| No. | Return Type | Method Signature | What It Reads |
 | :---: | :--- | :--- | :--- |
-| **1** | `byte` | `sc.nextByte()` | Reads and returns a `byte` value |
-| **2** | `short` | `sc.nextShort()` | Reads and returns a `short` value |
-| **3** | `int` | `sc.nextInt()` | Reads and returns an `int` value |
-| **4** | `long` | `sc.nextLong()` | Reads and returns a `long` value |
-| **5** | `float` | `sc.nextFloat()` | Reads and returns a `float` value |
-| **6** | `double` | `sc.nextDouble()` | Reads and returns a `double` value |
-| **7** | `boolean` | `sc.nextBoolean()` | Reads and returns a `boolean` (`true`/`false`) |
-| **8** | `String` | `sc.next()` | Reads a single word (**stops at whitespace/space**) |
-| **9** | `String` | `sc.nextLine()` | Reads an entire line/sentence (**includes spaces**, stops at Enter `
-`) |
-| **10** | `char` | `sc.next().charAt(0)` | Reads a word via `next()` and extracts its first character at index `0` |
+| **1** | `byte` | `sc.nextByte()` | Reads a `byte` integer |
+| **2** | `short` | `sc.nextShort()` | Reads a `short` integer |
+| **3** | `int` | `sc.nextInt()` | Reads an `int` integer |
+| **4** | `long` | `sc.nextLong()` | Reads a `long` integer |
+| **5** | `float` | `sc.nextFloat()` | Reads a `float` decimal |
+| **6** | `double` | `sc.nextDouble()` | Reads a `double` decimal |
+| **7** | `boolean` | `sc.nextBoolean()` | Reads `true` or `false` |
+| **8** | `String` | `sc.next()` | Reads a **single word** (stops at space/whitespace) |
+| **9** | `String` | `sc.nextLine()` | Reads an **entire line** including spaces (stops at Enter `\n`) |
+| **10** | `char` | `sc.next().charAt(0)` | Reads a word via `next()` and picks its first character at index `0` |
 
-### Complete Code Example (Reading All Types)
+---
+
+## 4. Practical Implementation in Eclipse
+
+### Example 1: Reading Two Numbers (`methods/Read.java`)
+* **Package:** `methods`
+* **File:** `Read.java`
+
 ```java
+package methods;
+
 import java.util.Scanner;
 
-public class DynamicReadDemo {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+public class Read {
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
 
-        System.out.print("Enter your full name: ");
-        String fullName = sc.nextLine();
+		int num1 = sc.nextInt();
+		int num2 = sc.nextInt();
 
-        System.out.print("Enter your age: ");
-        int age = sc.nextInt();
+		System.out.println(num1 + num2);
 
-        System.out.print("Enter your percentage: ");
-        double percentage = sc.nextDouble();
+		sc.close();
+	}
+}
+```
+* **Sample Input:** `15` *(Enter)* `25` *(Enter)*
+* **Output:**
+```text
+40
+```
 
-        System.out.print("Enter your grade (A/B/C): ");
-        char grade = sc.next().charAt(0);
+---
 
-        System.out.println("
---- Student Summary ---");
-        System.out.println("Name       : " + fullName);
-        System.out.println("Age        : " + age);
-        System.out.println("Percentage : " + percentage);
-        System.out.println("Grade      : " + grade);
+### Example 2: Mixing `nextInt()` / `nextFloat()` with `nextLine()` (`methods/Personal.java`)
+Your Eclipse project shows the **exact solution** to the famous `Scanner` newline buffer bug (`sc.nextLine();` right after `sc.nextFloat();`):
 
-        sc.close(); // Good practice to close resource
-    }
+* **Package:** `methods`
+* **File:** `Personal.java`
+
+```java
+package methods;
+
+import java.util.Scanner;
+
+public class Personal {
+	public static void print() {
+		Scanner sc = new Scanner(System.in);
+
+		System.out.print("Enter your name: ");
+		String str = sc.next();
+
+		System.out.print("Enter your age: ");
+		int age = sc.nextInt();
+
+		System.out.print("Enter your height: ");
+		float hgt = sc.nextFloat();
+
+		// Consumes the leftover Enter (\n) left in the buffer by nextFloat()!
+		sc.nextLine();
+
+		System.out.println("Enter your college Name:");
+		String clg = sc.nextLine();
+
+		System.out.println("Your details are:");
+		System.out.println(str + " , " + age + " , " + hgt + " , " + clg);
+
+		sc.close();
+	}
+
+	public static void main(String[] args) {
+		print();
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 25 — Mock Interview Q&A Bank
+## 5. Common Mistakes & Traps
+
+1. **The `nextLine()` Skip Bug (Very Common!):**
+   * `nextInt()`, `nextDouble()`, `nextFloat()`, and `next()` read only the token—leaving the **Enter key (`\n`)** sitting in the input buffer.
+   * If you immediately call `sc.nextLine()`, it consumes that leftover `\n` and returns `""` without letting the user type!
+   * **Fix:** Add one extra `sc.nextLine();` to clear the buffer before reading the actual line.
+2. **Looking for `sc.nextChar()`:**
+   * `Scanner` has **no `nextChar()` method**. Always use `sc.next().charAt(0)`.
+3. **Entering wrong data type at runtime:**
+   * Typing `"hello"` when `sc.nextInt()` is waiting throws **`java.util.InputMismatchException`**.
+4. **Calling `Scanner` methods statically (`Scanner.nextInt()`):**
+   * `nextInt()` is **non-static**, so it must be called on a `Scanner` object (`sc.nextInt()`).
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Why is there no `nextChar()` method in the `Scanner` class, and how do we read a `char`?**
-> The `Scanner` class reads tokens as `String`s and does not provide a built-in `nextChar()` method. To read a single character, we call `sc.next()` to read the input as a `String` and chain `.charAt(0)` to extract the first character at index `0`.
+> `Scanner` reads input tokens as `String`s and does not define a `nextChar()` method. To read a single character, we read a word using `sc.next()` and extract the character at index `0` using `.charAt(0)`: `char ch = sc.next().charAt(0);`.
 
 **Q2. What is the difference between `sc.next()` and `sc.nextLine()`?**
-> * `sc.next()` reads input only up to the **first space** (single word). For example, if you type `"Rahul Sharma"`, `sc.next()` only captures `"Rahul"`.
-> * `sc.nextLine()` reads the **entire line including spaces** until the user presses the Enter key (`
-`), capturing `"Rahul Sharma"`.
+> * `sc.next()` reads only up to the **first space** (single word). Typing `"Rahul Sharma"` captures only `"Rahul"`.
+> * `sc.nextLine()` reads the **entire line including spaces** until Enter (`\n`) is pressed, capturing `"Rahul Sharma"`.
 
 **Q3. Famous Interview Bug: What happens when you call `sc.nextLine()` immediately after `sc.nextInt()`?**
-> `sc.nextInt()` reads the number (e.g., `25`) but leaves the trailing **newline character (`
-`)** from pressing Enter inside the input buffer. When `sc.nextLine()` runs immediately after, it consumes that leftover `
-` and returns an empty string `""` without waiting for user input! **Fix:** Add an extra dummy `sc.nextLine();` right after `sc.nextInt()` to clear the buffer.
+> `sc.nextInt()` reads the integer but leaves the trailing newline (`\n`) from pressing Enter inside the input buffer. The following `sc.nextLine()` immediately reads that leftover `\n` and returns an empty string `""` without waiting for user input. Adding a dummy `sc.nextLine();` clears the buffer.
 
 **Q4. What exception occurs if the user enters `"abc"` when `sc.nextInt()` is expecting an integer?**
 > The JVM throws **`java.util.InputMismatchException`** at runtime.
 
+**Q5. Which package contains the `Scanner` class, and what does `System.in` represent?**
+> `Scanner` belongs to **`java.util`**, and `System.in` represents the **standard input stream** (keyboard).
 # 📌 Topic 26: Object-Oriented Fundamentals — Objects, Classes & Blueprints
 
 ## 1. What is an Object?
-> **Object:** A physical block of memory allocated inside the **Heap Area** at runtime that stores a heterogeneous collection of variables (state) and methods (behavior). Every object has a unique **Reference (Memory Address)**.
+> **Object:** A physical block of memory allocated inside the **Heap Area** at runtime that stores a heterogeneous collection of variables (**state**) and methods (**behavior**). Every object has its own unique **Reference (Memory Address)**.
 
-* **Why do we need an Object?** To represent a **real-world entity** (such as a Phone, Book, Student, or Pen) inside the software world.
-* **Key Definition:** Any entity that possesses **States (Properties)** and **Behaviors (Actions)** is called an Object.
+* **Why do we need Objects?** To represent **real-world entities** (such as a Phone, Book, Student, or Pen) inside software.
+* **Key Rule:** Any real-world entity that has **States (Properties)** and **Behaviors (Actions)** is modeled as an **Object**.
 
 ---
 
-## 2. Real World vs. Software World Mapping (From Notebook)
+## 2. Real World vs. Software World Mapping
 
 ### Example 1: `Phone` Entity
-In the real world, a phone has hardware properties and actions. In the software world, properties become **Variables** and actions become **Methods** bundled inside a single memory block (`0x1`) in Heap memory:
+In the real world, a phone has hardware properties and actions. In software, properties become **Variables** and actions become **Methods** stored together inside a single Heap object (`0x1`):
 
 ```mermaid
 flowchart LR
@@ -3291,70 +3687,62 @@ flowchart LR
     RW -- "Represented As" --> SW
 ```
 
-### Example 2: `Book` Entity — Multiple Heterogeneous Objects
-An object stores **heterogeneous data** (different data types like `String` and `double` combined together). Each book in the real world gets its own independent memory block in Heap:
+---
 
-| Real-World Entity | Software World (Heap Object) | Console Output Trace |
+### Example 2: `Book` Entity — Multiple Heterogeneous Objects
+An object stores **heterogeneous data** (different data types like `String` and `double` bundled together). Every individual book gets its own separate memory block in the Heap:
+
+| Real-World Entity | Software World (Heap Object) | Reading Object Properties |
 | :--- | :--- | :--- |
-| **Book 1**<br/>Title: *Harry Potter* (`HP`)<br/>Author: `JD`<br/>Price: `2500.00` | **Address: `0x1`**<br/>`title` = `"HP"`<br/>`author` = `"JD"`<br/>`price` = `2500.00` | `sout(0x1.title)` $
-ightarrow$ `HP`<br/>`sout(0x1.author)` $
-ightarrow$ `JD`<br/>`sout(0x1.price)` $
-ightarrow$ `2500.00` |
-| **Book 2**<br/>Title: *Sheela Ki Jawani* (`SKJ`)<br/>Author: *Atharva Deshmukh* (`AD`)<br/>Price: `4000.00` | **Address: `0x2`**<br/>`title` = `"SKJ"`<br/>`author` = `"AD"`<br/>`price` = `4000.00` | `sout(0x2.title)` $
-ightarrow$ `SKJ`<br/>`sout(0x2.author)` $
-ightarrow$ `AD`<br/>`sout(0x2.price)` $
-ightarrow$ `4000.00` |
-| **Book 3**<br/>Title: *Shakila Ki Prem Katha* (`SKP`)<br/>Author: `Sheela`<br/>Price: `1000.00` | **Address: `0x3`**<br/>`title` = `"SKP"`<br/>`author` = `"Sheela"`<br/>`price` = `1000.00` | `sout(0x3.title)` $
-ightarrow$ `SKP`<br/>`sout(0x3.author)` $
-ightarrow$ `Sheela`<br/>`sout(0x3.price)` $
-ightarrow$ `1000.00` |
+| **Book 1**<br/>Title: *Harry Potter* (`HP`)<br/>Author: `JD`<br/>Price: `2500.00` | **Address: `0x1`**<br/>`title` = `"HP"`<br/>`author` = `"JD"`<br/>`price` = `2500.00` | `0x1.title` $\rightarrow$ `HP`<br/>`0x1.author` $\rightarrow$ `JD`<br/>`0x1.price` $\rightarrow$ `2500.00` |
+| **Book 2**<br/>Title: *Sheela Ki Jawani* (`SKJ`)<br/>Author: *Atharva Deshmukh* (`AD`)<br/>Price: `4000.00` | **Address: `0x2`**<br/>`title` = `"SKJ"`<br/>`author` = `"AD"`<br/>`price` = `4000.00` | `0x2.title` $\rightarrow$ `SKJ`<br/>`0x2.author` $\rightarrow$ `AD`<br/>`0x2.price` $\rightarrow$ `4000.00` |
+| **Book 3**<br/>Title: *Shakila Ki Prem Katha* (`SKP`)<br/>Author: `Sheela`<br/>Price: `1000.00` | **Address: `0x3`**<br/>`title` = `"SKP"`<br/>`author` = `"Sheela"`<br/>`price` = `1000.00` | `0x3.title` $\rightarrow$ `SKP`<br/>`0x3.author` $\rightarrow$ `Sheela`<br/>`0x3.price` $\rightarrow$ `1000.00` |
 
 ---
 
 ## 3. Blueprint & The Role of `class`
-> **Blueprint:** A logical design/specification template that defines **what** an object will contain before the object is actually created—including the number of variables, their data types and identifiers, and the methods/behaviors.
+> **Blueprint:** A logical design template that defines **what** an object will contain before any object is actually created—including its variables (names and data types) and its methods (behaviors).
 
-* **Rule for Creating an Object:**
-  * If a blueprint already exists $
-ightarrow$ directly create an object.
-  * If a blueprint does **not** exist $
-ightarrow$ **first design/create the blueprint**, then create the object.
-* **How do we create a blueprint in Java?** Using the **`class`** keyword!
+### Rule for Creating an Object
+1. If a blueprint **already exists** $\rightarrow$ directly create an object from it.
+2. If a blueprint **does NOT exist** $\rightarrow$ **first create the blueprint** using the **`class`** keyword, then create objects from it.
 
 ### Dual Purpose of a `class` in Java
-1. **Execution Container:** To write `main()` and execute a Java application.
-2. **Object Blueprint:** To act as a logical template for creating objects.
+1. **Execution Container:** Provides `main()` to run a Java program.
+2. **Object Blueprint:** Serves as a template for creating real-world objects (such as `class Book`, `class Pen`, `class Student`).
 
-### Class vs. Object Comparison
+---
+
+## 4. `class` vs. Object Comparison
 
 | Feature | `class` (Blueprint) | Object (Instance) |
 | :--- | :--- | :--- |
-| **Nature** | **Logical entity** (design/template) | **Physical entity** (occupies actual RAM) |
-| **Memory Allocation** | **No memory** is allocated when defining a class | **Memory is allocated** in **Heap Area** upon `new` |
-| **Creation** | Created using the `class` keyword | Created using the `new` operator + Constructor |
-| **Multiplicity** | Defined once as a blueprint | **Any number of objects** can be created from one class |
+| **Nature** | **Logical entity** (design / template) | **Physical entity** (occupies actual RAM) |
+| **Memory Allocation** | **Zero memory** allocated for objects when defining a class | **Memory is allocated** in the **Heap Area** on creation |
+| **How Created** | Defined using the `class` keyword | Created using the `new` operator + Constructor |
+| **Multiplicity** | Defined **once** as a template | **Any number of objects** can be created from one class |
+| **Real-World Analogy** | Architectural plan of a house | Actual built houses constructed from that plan |
 
 ---
 
-## 🎯 Topic 26 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between a Class and an Object in simple words?**
-> A **class** is a logical blueprint or template (like a house architectural plan) that occupies **zero memory** on its own. An **object** is a real, physical instance created from that blueprint (like the actual built house) that occupies memory in the **Heap Area** and holds real data.
+> A **class** is a logical blueprint or template (like a house design plan) that takes no object memory on its own. An **object** is a real, physical instance created from that blueprint (like the built house) that occupies memory in the **Heap Area** and holds actual data.
 
 **Q2. Why is an Object called a "heterogeneous collection of data" whereas an Array is "homogeneous"?**
-> An Array can only store elements of the **same data type** (e.g., all `int`s). An Object bundles together variables of **different data types** (e.g., a `Book` object combines `String title`, `String author`, and `double price` inside a single unit).
+> An Array can only store elements of the **same data type** (e.g., all `int`s). An Object bundles together variables of **different data types** (for example, a `Book` object combines `String title`, `String author`, and `double price` in one unit).
 
 **Q3. Can we create an object in Java without a `class`?**
-> **No.** In Java, every object must be instantiated from a `class` blueprint so the JVM knows how much memory to allocate in the Heap and what variables/methods belong to it.
+> **No.** Every object in Java must be instantiated from a `class` blueprint so the JVM knows how much Heap memory to allocate and what variables and methods belong to it.
 
----
----
-
+**Q4. Does creating a `class` allocate memory for its instance variables?**
+> **No.** Defining a `class` only describes the blueprint. Memory for an object's instance variables is allocated in the **Heap Area** only when an object is created using `new`.
 # 📌 Topic 27: Object Creation (`new` Operator), Constructors & Reference Variables
 
 ## 1. Two-Step Process to Create an Object
-1. **Create a `class`** (or use an existing predefined/user-defined class).
-2. **Instantiate an object** for that class using the **`new` operator** and a **Constructor call statement**:
+1. **Define a `class`** (or use an existing predefined/user-defined class).
+2. **Instantiate an object** using the **`new` operator** followed by a **Constructor call**:
    ```java
    new ClassName();
    // ▲      ▲
@@ -3365,13 +3753,15 @@ ightarrow$ **first design/create the blueprint**, then create the object.
 ---
 
 ## 2. Deep Dive: `new` Operator & Constructor
-* **`new` Operator:**
-  * It is a **unary operator** in Java.
-  * Performs **Runtime Memory Allocation** by creating a fresh block of memory (Object) inside the **Heap Area** during program execution.
-  * **Return Value:** Returns the **Reference (Memory Address)** of the newly created Heap object (e.g., `0x1` or `Book@2f92e0f4`).
-* **Constructor:**
-  * A special member of a class whose **name is strictly identical to the `ClassName`**.
-  * Invoked automatically when `new ClassName()` runs to initialize the object.
+
+### A. The `new` Operator
+* It is a **unary operator** in Java.
+* Performs **Runtime Memory Allocation** by creating a fresh memory block (Object) inside the **Heap Area** during program execution.
+* **Return Value:** Returns the **Reference (Memory Address)** of that newly created Heap object (for example, `Book@2f92e0f4`).
+
+### B. The Constructor Call (`ClassName()`)
+* A constructor is a special member whose **name strictly matches the `ClassName`**.
+* It runs automatically when `new ClassName()` executes to initialize the newly created object.
 
 ```java
 // Step 1: Blueprint Class
@@ -3379,29 +3769,30 @@ class Book {
 }
 
 // Step 2: Object Creation
-class Test {
-    public static void main(String[] args) {
-        System.out.println(new Book()); // Creates Book object in Heap & prints its reference (e.g., Book@15db9742)
-    }
+public class Test {
+	public static void main(String[] args) {
+		// Creates a Book object in Heap and prints its reference (e.g., Book@15db9742)
+		System.out.println(new Book());
+	}
 }
 ```
-> **Important Notes:**
-> 1. We can create an object for a class **inside the same class** or **inside a different class**.
-> 2. For a single class, we can create **any number of objects** (`new Book()`, `new Book()`, etc.).
+
+> **Important Rules:**
+> 1. You can create an object of a class **inside the same class** or **inside a different class**.
+> 2. From a single class, you can create **any number of objects** (`new Book()`, `new Book()`, etc.)—each gets a distinct Heap address.
 
 ---
 
 ## 3. Reference Variable (Non-Primitive Variable)
-If we only write `new Book();`, the object is created in Heap, its address is returned, and then lost—we cannot reuse that object later! To store and reuse an object's address, we use a **Reference Variable**.
+If you only write `new Book();`, the object is created in Heap, its address is returned, and then lost—you have no way to refer back to that object! To save and reuse the object's address, store it in a **Reference Variable**.
 
-> **Reference Variable (Non-Primitive Variable):** A variable created using a **non-primitive data type (`ClassName`)** to store the **memory reference (address)** of an object.
+> **Reference Variable:** A non-primitive variable declared with a class type (`Book b1`) that stores the **memory address (reference)** of an object in Heap memory.
 
-### Syntax & Memory Diagram (Stack $
-ightarrow$ Heap)
+### Syntax & Memory Diagram (Stack $\rightarrow$ Heap)
 ```java
 Book b1 = new Book();
 // ▲  ▲       ▲
-// │  │       └── Creates Object at Heap address 0x1 & returns 0x1
+// │  │       └── Allocates Object in Heap (e.g., 0x1) & returns 0x1
 // │  └────────── Reference Variable 'b1' (stored in Stack, holds 0x1)
 // └───────────── Non-Primitive Data Type (ClassName)
 ```
@@ -3419,54 +3810,66 @@ flowchart LR
 
 ---
 
-## 🎯 Topic 27 — Mock Interview Q&A Bank
+## 4. Two Important Reference Scenarios (Interview Traps)
+
+### Scenario A: Two Separate Objects vs. Two References to the Same Object
+```java
+// Case 1: Two SEPARATE objects in Heap (0x1 and 0x2)
+Book b1 = new Book();
+Book b2 = new Book();
+System.out.println(b1 == b2); // false (different Heap addresses)
+
+// Case 2: Two references pointing to the SAME object (both hold 0x1)
+Book b3 = b1;
+System.out.println(b1 == b3); // true (same Heap address!)
+```
+
+### Scenario B: `null` Reference & Anonymous Object
+* **Unassigned / `null` Reference:** `Book b = null;` means `b` currently points to **no object** in Heap. Printing `b` displays `null`, but trying to access a member (`b.title`) throws **`NullPointerException`** at runtime.
+* **Anonymous Object:** `new Book();` without storing it in a variable. Useful only for a one-time single action, after which the object becomes unreachable and is cleaned up by the Garbage Collector.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What exactly happens in memory when `Book b1 = new Book();` executes?**
-> 1. `new Book()` allocates a new memory block in the **Heap Area** for the `Book` object.
+> 1. `new Book()` allocates a fresh memory block in the **Heap Area** for the `Book` object.
 > 2. All **non-static variables** of `Book` are loaded inside that Heap object with their default values.
 > 3. The `Book()` constructor executes to initialize the object.
-> 4. The `new` operator returns the Heap memory address (`0x1`), which gets stored inside the local reference variable `b1` in **Stack Memory**.
+> 4. The `new` operator returns the Heap memory address (`0x1`), which gets stored inside `b1` in **Stack Memory**.
 
 **Q2. What is an Anonymous Object in Java? When would you use it?**
-> Writing `new Book();` without assigning it to a reference variable creates an **Anonymous Object** (an object without a name/reference). It is useful when you only need to call a single method on an object **once** (e.g., `new Book().read();`), after which it immediately becomes eligible for Garbage Collection.
+> Creating an object with `new Book();` without assigning it to a reference variable creates an **Anonymous Object**. It is useful when you only need to use an object **once** (for a single method call), after which it immediately becomes eligible for Garbage Collection.
 
 **Q3. Where are Reference Variables stored in memory—Stack or Heap?**
-> * A **local reference variable** declared inside a method (like `Book b1` inside `main()`) is stored in **Stack Memory**, while the actual object it points to is stored in **Heap Memory**.
-> * A **global reference variable** declared inside a class (HAS-A relationship) is stored inside the Heap object (or Static Pool Area if `static`).
+> * A **local reference variable** declared inside a method (like `Book b1` inside `main()`) is stored in **Stack Memory**, while the actual object it points to lives in **Heap Memory**.
+> * A **global reference variable** declared inside a class lives inside the Heap object (or Static Pool Area if `static`).
 
----
----
-
+**Q4. If `Book b1 = new Book();` and `Book b2 = b1;`, how many objects exist in Heap memory?**
+> **Only ONE object** exists in Heap memory (`0x1`), and **two reference variables** (`b1` and `b2`) in Stack memory point to that exact same object.
 # 📌 Topic 28: Non-Static (Instance) Variables & Practical `Pen` Task
 
 ## 1. Core Concept & Syntax
-> **Non-Static Variable (Instance / Object Variable):** A global variable declared directly inside a class body **without** the `static` modifier.
+> **Non-Static Variable (Instance / Object Variable):** A global variable declared directly inside a class body (outside all methods) **without** the `static` keyword.
 
 ### Syntax
 ```java
 class Demo {
-    datatype identifier; // Declared inside class block, outside all methods, without 'static'
+	datatype identifier; // Declared inside class body, without 'static'
 }
 ```
 
 ---
 
 ## 2. The 5 Characteristics of Non-Static Variables
-1. **Allocated Inside the Object:** Memory is allocated **inside the Heap object** whenever `new` executes—which is why they are also called **Object Variables** or **Instance Variables**.
-2. **Cannot Be Used Without an Object:** Attempting to access a non-static variable directly from a `static` method (like `main()`) without an object reference throws a **Compile-Time Error** (`non-static variable cannot be referenced from a static context`).
-3. **Separate Copy Per Object:** Memory for non-static variables is allocated **freshly in every object created** (multiple copies). Modifying `b1.title` does **not** affect `b2.title`.
-4. **Automatic Default Initialization:** If not initialized by the programmer, the JVM automatically assigns default values (`null` for `String`, `0` for `int`, `0.0` for `double`, `false` for `boolean`, `' '` for `char`).
-5. **Accessed via Object Reference:** Outside the object, non-static variables can be read or updated **only** using `refVar.variableName`.
+1. **Allocated Inside the Object:** Memory is created **inside the Heap object** every time `new` executes—which is why they are called **Object Variables** or **Instance Variables**.
+2. **Cannot Be Accessed Without an Object:** Accessing a non-static variable directly inside a `static` method (like `main()`) without an object reference throws a **Compile-Time Error** (`non-static variable cannot be referenced from a static context`).
+3. **Separate Copy Per Object:** Every object gets its **own independent copy**. Updating `p1.price` does **not** change `p2.price`.
+4. **Automatic Default Initialization:** If not assigned explicitly, the JVM assigns default values (`null` for objects/`String`, `0` for integers, `0.0` for decimals, `false` for `boolean`, `'\u0000'` for `char`).
+5. **Accessed via Object Reference:** From outside (such as `main()`), read or update them using `refVar.variableName`.
 
-### Multi-Object Heap Memory Visualization (From Notebook)
+### Multi-Object Heap Memory Visualization
 ```java
-class Book {
-    String title;
-    String author;
-    double price;
-}
-
-// Creating two separate objects:
 Book b1 = new Book(); // Address 0x1
 Book b2 = new Book(); // Address 0x2
 ```
@@ -3491,84 +3894,131 @@ flowchart LR
 
 ---
 
-## 3. Complete Practice Task Solution: `Pen` & `PenDriver` (From Notebook)
-**Task:** Design a blueprint for a `Pen` object having properties `type`, `colour`, and `price`. Create **3 objects** of type `Pen`, initialize the object variables for each, and print the properties for all 3 objects.
+## 3. Practical Implementation in Eclipse: `Pen` Task
+
+**Task:** Design a blueprint for a `Pen` object having properties `type`, `colour`, and `price`. Create **3 objects** of `Pen`, initialize each object's variables, and print all properties.
+
+### File 1: Blueprint Class (`object/Pen.java`)
+* **Package:** `object`
+* **File:** `Pen.java`
 
 ```java
-// Blueprint Class
-class Pen {
-    String type;
-    String colour;
-    double price;
-}
+package object;
 
-// Execution / Driver Class
+public class Pen {
+
+	// Non-static (Instance) variables -> each Pen object gets its own copy
+	String type;
+	String colour;
+	double price;
+}
+```
+
+### File 2: Driver Class (`object/PenDriver.java`)
+* **Package:** `object`
+* **File:** `PenDriver.java`
+
+```java
+package object;
+
 public class PenDriver {
-    public static void main(String[] args) {
-        // Step 1: Create 3 Pen objects in Heap
-        Pen p1 = new Pen();
-        Pen p2 = new Pen();
-        Pen p3 = new Pen();
 
-        // Step 2: Initialize properties for Pen 1
-        p1.type = "Ball";
-        p1.colour = "Black";
-        p1.price = 20.0;
+	public static void main(String[] args) {
+		// Step 1: Create 3 independent Pen objects in Heap
+		Pen p1 = new Pen();
+		Pen p2 = new Pen();
+		Pen p3 = new Pen();
 
-        // Step 3: Initialize properties for Pen 2
-        p2.type = "Gel";
-        p2.colour = "Red";
-        p2.price = 10.0;
+		// Step 2: Initialize properties for Pen 1
+		p1.type = "ball";
+		p1.colour = "black";
+		p1.price = 10;
 
-        // Step 4: Initialize properties for Pen 3
-        p3.type = "Ball";
-        p3.colour = "Blue";
-        p3.price = 100.0;
+		// Step 3: Initialize properties for Pen 2
+		p2.type = "gel";
+		p2.colour = "red";
+		p2.price = 20;
 
-        // Step 5: Print properties for all 3 objects
-        System.out.println("--- Pen 1 Details ---");
-        System.out.println("Type: " + p1.type + " | Colour: " + p1.colour + " | Price: " + p1.price);
+		// Step 4: Initialize properties for Pen 3
+		p3.type = "ball";
+		p3.colour = "blue";
+		p3.price = 100;
 
-        System.out.println("--- Pen 2 Details ---");
-        System.out.println("Type: " + p2.type + " | Colour: " + p2.colour + " | Price: " + p2.price);
+		// Step 5: Print properties of all 3 objects
+		System.out.println(p1.type);
+		System.out.println(p1.colour);
+		System.out.println(p1.price);
+		System.out.println("========================");
 
-        System.out.println("--- Pen 3 Details ---");
-        System.out.println("Type: " + p3.type + " | Colour: " + p3.colour + " | Price: " + p3.price);
-    }
+		System.out.println(p2.type);
+		System.out.println(p2.colour);
+		System.out.println(p2.price);
+		System.out.println("========================");
+
+		System.out.println(p3.type);
+		System.out.println(p3.colour);
+		System.out.println(p3.price);
+		System.out.println("========================");
+	}
 }
+```
+
+### Output
+```text
+ball
+black
+10.0
+========================
+gel
+red
+20.0
+========================
+ball
+blue
+100.0
+========================
 ```
 
 ---
 
-## 🎯 Topic 28 — Mock Interview Q&A Bank
+## 4. Drawback of Manual Initialization
+Notice in `PenDriver.java` that initializing just 3 objects took 9 separate lines (`p1.type = ...`, `p1.colour = ...`). If a class has 10 properties and you create 100 objects, manual initialization becomes repetitive and easy to forget.
+**Solution:** Use **Constructors** (covered in the next topic) to initialize all properties in a single line at the moment of object creation!
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Why are Non-Static variables called "Instance Variables" whereas Static variables are called "Class Variables"?**
-> * **Non-static variables** get a **separate memory copy inside every instance (object)** created with `new`. Changing `p1.price` only affects `p1`, not `p2`—hence *Instance Variables*.
-> * **Static variables** get **only one shared memory copy** inside the Static Pool Area (SPA) for the entire class. Changing it affects every object—hence *Class Variables*.
+> * **Non-static variables** get a **separate memory copy inside every instance (object)** created with `new`. Modifying `p1.price` does not affect `p2.price`.
+> * **Static variables** have **only one shared copy** for the entire class—changing a static variable affects the whole class.
 
 **Q2. What happens if you create two objects `Pen p1 = new Pen();` and `Pen p2 = new Pen();`, set `p1.price = 20;`, and then print `p2.price`?**
-> It prints **`0.0`**, because `p1` and `p2` point to two completely independent memory blocks in the Heap Area, and `p2.price` retains its JVM-assigned default value (`0.0`).
+> It prints **`0.0`**, because `p1` and `p2` point to two completely separate Heap objects, and `p2.price` still holds its JVM-assigned default value (`0.0`).
 
-**Q3. In real-world Java development, what is the drawback of initializing object variables manually one by one (`p1.type = ...; p1.colour = ...;`) like in `PenDriver`?**
-> If a class has 10 properties and you create 50 objects, manually writing `p1.prop = val;` 500 times is repetitive, error-prone, and easy to forget. To solve this cleanly, Java uses **Parameterized Constructors** to initialize all non-static variables in a single line at the moment of object creation!
+**Q3. Why does accessing a non-static variable directly inside `main()` (without `p1.`) cause a Compile-Time Error?**
+> Because `main()` is `static` and runs without any object context, whereas non-static variables only exist inside Heap objects created via `new`.
 
+**Q4. What is the drawback of initializing object variables manually one by one (`p1.type = ...; p1.price = ...;`)?**
+> It creates repetitive boilerplate code and risks leaving fields uninitialized at their default values (`null` / `0`). Parameterized constructors solve this cleanly at object creation time.
 # 📌 Topic 29: Constructors — Default vs. Programmer-Defined
 
 ## 1. What is a Constructor?
-> **Constructor:** A special **non-static member (initializer)** of a class that executes automatically when an object is created using the `new` operator. Its primary purpose is to **load and initialize the object's non-static (instance) variables**.
+> **Constructor:** A special **non-static member (initializer)** of a class that executes automatically when an object is created using `new`. Its main job is to **load and initialize the object's non-static (instance) variables**.
 
 ### The 3 Core Characteristics of a Constructor
-1. **Non-Static Initializer:** Acts as an automatic initializer for non-static members during object instantiation.
-2. **Name Match:** The constructor's name **must be strictly identical** to the `ClassName` (including case sensitivity).
-3. **No Return Type:** A constructor does **not** return anything after execution—hence it has **no return type, not even `void`**. *(If you add `void` before it, Java treats it as a regular method instead of a constructor!)*
+1. **Non-Static Initializer:** Runs automatically during `new ClassName()` object instantiation.
+2. **Exact Name Match:** The constructor's name **must strictly match** the `ClassName` (case-sensitive).
+3. **No Return Type:** A constructor returns nothing—so it has **no return type, not even `void`**. *(If you add `void`, Java treats it as a regular method instead of a constructor!)*
 
-### Syntax
+### Syntax & Allowed Modifiers
 ```java
 AccessModifier ClassName() {
-    // Constructor body (initialization logic)
+	// Initialization logic
 }
 ```
-*(Valid Access Modifiers: `public`, `protected`, `default`, or `private`. Non-access modifiers like `static`, `final`, and `abstract` are **illegal** on constructors.)*
+* **Allowed Access Modifiers:** `public`, `protected`, `default` (no keyword), `private`.
+* **Illegal Non-Access Modifiers:** `static`, `final`, and `abstract` are **never allowed** on constructors (Compile-Time Error).
 
 ---
 
@@ -3576,7 +4026,7 @@ AccessModifier ClassName() {
 
 ```mermaid
 flowchart TD
-    CON["Java Constructors"] --> DEF["1. Default Constructor<br/>(Added automatically by Java Compiler)"]
+    CON["Java Constructors"] --> DEF["1. Default Constructor<br/>(Added automatically by Compiler javac)"]
     CON --> PROG["2. Programmer-Defined Constructor<br/>(Written explicitly by Developer)"]
     PROG --> NOARG["a) No-Argument Constructor<br/>ClassName() { }"]
     PROG --> PARAM["b) Parameterized Constructor<br/>ClassName(datatype v1, datatype v2) { }"]
@@ -3585,14 +4035,14 @@ flowchart TD
 ---
 
 ## 3. Default Constructor (Compiler-Generated)
-> **Default Constructor:** If a programmer **fails to create any constructor** inside a class, the Java Compiler (`javac`) automatically inserts a **no-argument constructor** during compilation.
+> **Default Constructor:** When a programmer **does NOT write any constructor** inside a class, the Java Compiler (`javac`) automatically inserts a **no-argument constructor** during compilation.
 
 ### Key Rules of the Default Constructor
-1. The compiler can **only** create a **no-argument constructor** (never a parameterized one).
-2. Its access modifier matches the class's access modifier (`public` if the class is `public`, `default` otherwise), and its body contains `super();`.
-3. **Crucial Trap:** The moment a programmer writes **even ONE constructor** (whether no-arg or parameterized), the compiler **stops adding** the default constructor!
+1. The compiler can **only** generate a **no-argument** constructor (never a parameterized one).
+2. Its access modifier matches the class (`public` if the class is `public`; `default` otherwise), and its body contains `super();`.
+3. **Crucial Rule:** The moment a programmer writes **even ONE constructor** (no-arg OR parameterized), the compiler **stops adding** the default constructor!
 
-### Before Compilation vs. After Compilation (From Notebook)
+### Before Compilation vs. After Compilation
 
 | Developer Source Code (`.java`) | Compiler Generated Code (`.class`) |
 | :--- | :--- |
@@ -3604,79 +4054,173 @@ flowchart TD
 ## 4. Programmer-Defined Constructors (No-Arg vs. Parameterized)
 
 ### A. No-Argument Constructor
-* A constructor defined by the programmer **without any formal arguments** (`ClassName() { ... }`).
-* **Drawback:** Every object created using a no-argument constructor receives the **exact same hardcoded values**.
+* Written by the programmer with empty parentheses `ClassName() { ... }`.
+* **Drawback:** Every object created using it gets the **exact same hardcoded values**.
 
 ### B. Parameterized Constructor
-* A constructor defined by the programmer **with one or more formal arguments** (`ClassName(datatype v1, datatype v2, ...) { ... }`).
-* **Advantage:** Allows us to initialize each object's instance variables with **unique, dynamic values at the exact time of object creation** (in a single line!).
+* Written by the programmer with parameters `ClassName(datatype v1, datatype v2) { ... }`.
+* **Advantage:** Allows every object to be initialized with **unique, dynamic values at creation time** in a single line!
+
+### Clean Example: No-Arg vs. Parameterized Constructor
+```java
+package constructor;
+
+public class Book {
+	String title;
+	double price;
+
+	// 1. Programmer-defined No-Argument Constructor
+	public Book() {
+		title = "Unknown";
+		price = 0.0;
+	}
+
+	// 2. Programmer-defined Parameterized Constructor
+	public Book(String t, double p) {
+		title = t;
+		price = p;
+	}
+
+	public static void main(String[] args) {
+		Book b1 = new Book();                // Calls No-Arg Constructor
+		Book b2 = new Book("Java", 500.0);   // Calls Parameterized Constructor
+
+		System.out.println(b1.title + " - " + b1.price); // Unknown - 0.0
+		System.out.println(b2.title + " - " + b2.price); // Java - 500.0
+	}
+}
+```
 
 ---
 
-## 🎯 Topic 29 — Mock Interview Q&A Bank
+## 5. Constructor vs. Method (Interview Classic)
+
+| Feature | Constructor | Method |
+| :--- | :--- | :--- |
+| **Purpose** | Initializes a newly created **object** | Defines **behavior / action** of a class or object |
+| **Name** | Must strictly match **`ClassName`** | Can be any valid identifier name |
+| **Return Type** | **No return type** (not even `void`) | **Must** specify a return type (`void`, `int`, etc.) |
+| **When Invoked** | Automatically invoked via **`new`** | Explicitly invoked by programmer (`obj.m1()`) |
+| **Compiler Default** | Compiler adds a default no-arg constructor if none exist | Compiler never adds default methods |
+| **Modifiers Allowed** | Only `public`, `protected`, `default`, `private` | Can also use `static`, `final`, `abstract`, etc. |
+
+---
+
+## 6. Common Mistakes & Traps
+
+1. **Adding `void` to a constructor (`public void Book() { }`):**
+   * Java treats it as a **normal method**, NOT a constructor!
+2. **Defining ONLY a parameterized constructor and still calling `new Book()`:**
+   ```java
+   class Student {
+       Student(String name) { }
+   }
+   // Student s = new Student(); // ❌ CTE! Compiler did NOT generate default Student()!
+   ```
+3. **Marking a constructor `static`, `final`, or `abstract`:**
+   * Always causes a Compile-Time Error.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What happens if you write `public void Book() { }` inside `class Book`?**
-> It will **compile without any error**, because Java treats `void Book()` as a **regular non-static method** that happens to share the class name—NOT a constructor! Meanwhile, the compiler still inserts the actual default constructor `Book()`.
+> It compiles cleanly, because Java treats `void Book()` as a **regular non-static method** that happens to share the class name—NOT a constructor! Meanwhile, the compiler still inserts the real default constructor `Book()`.
 
 **Q2. If you define ONLY a parameterized constructor `public Book(String title)` in `class Book`, what happens when you write `Book b = new Book();` in `main()`?**
-> You get a **Compile-Time Error** (`constructor Book in class Book cannot be applied to given types`). Because you defined a programmer-defined constructor, the compiler **no longer generates** the default no-arg constructor!
+> You get a **Compile-Time Error** (`constructor Book in class Book cannot be applied to given types`). Because you defined a constructor yourself, the compiler **no longer generates** the default no-arg constructor.
 
 **Q3. Can a constructor be `private`? Where is it used in real-world Java?**
-> **Yes!** A constructor can use any of the 4 access modifiers (`public`, `protected`, `default`, `private`). Making a constructor `private` prevents other classes from creating objects directly with `new`, which is the foundation of the **Singleton Design Pattern** and utility classes like `java.lang.Math`.
+> **Yes!** A constructor can use `public`, `protected`, `default`, or `private`. Making a constructor `private` prevents outside classes from creating objects with `new`, which is used in the **Singleton Design Pattern** and utility classes like `java.lang.Math`.
 
 **Q4. Can constructors be `static`, `final`, or `abstract`?**
-> **No, never.** Constructors are meant to initialize individual objects (non-static), cannot be inherited/overridden (so `final` is meaningless), and must have a body to execute upon `new` (so `abstract` is illegal).
-
----
----
-
+> **No, never.** Constructors initialize object instances (so `static` is invalid), are not inherited/overridden (so `final` is meaningless), and must execute upon `new` (so `abstract` is illegal).
 # 📌 Topic 30: The `this` Keyword & Object Initialization Workflow
 
 ## 1. What is the `this` Keyword?
 > **`this` Keyword:** A predefined non-static reference variable available inside every constructor and non-static method that **always holds the memory address (reference) of the current object** under execution.
 
 ### Why Do We Need `this`? (The Shadowing Problem)
-When the formal parameter names of a constructor match the object's non-static variable names (e.g., `title`, `author`, `price`), the local parameter **shadows** the instance variable:
-* `title = title;` $
-ightarrow$ Assigns the local variable to itself! The Heap object's `title` remains `null`.
-* `this.title = title;` $
-ightarrow$ Stores the local parameter `title` into the **current Heap object's** `title` variable!
+When a constructor's formal parameter names match the class's instance variable names (`title`, `author`, `price`), the local parameter **shadows** the instance variable:
+* `title = title;` $\rightarrow$ Assigns the local parameter back to itself! The Heap object's `title` remains `null`.
+* `this.title = title;` $\rightarrow$ Stores the local parameter `title` into the **current Heap object's** `title` field!
 
-### The 2 Rules for Using `this` (From Notebook)
-1. **Same Name (Shadowing):** If the local variable (parameter) name and object variable name are the **same**, `this.variableName` is **mandatory** to refer to the object variable.
-2. **Different Name:** If the local variable name and object variable name are **different** (e.g., `String t` vs. `String title`), `title = t;` works directly without `this`.
+### The 2 Rules for Using `this`
+1. **Same Name (Shadowing):** If the parameter (local variable) name and instance variable name are the **same**, `this.variableName` is **mandatory** to access the object's variable.
+2. **Different Name:** If the parameter name and instance variable name are **different** (e.g., `String t` vs. `String title`), `title = t;` works directly without `this`.
 
 ---
 
-## 2. Complete Code & Heap Memory Workflow (From Notebook)
+## 2. Practical Implementation in Eclipse (`object/Book.java` & `object/BookDriver.java`)
+
+### File 1: Blueprint Class (`object/Book.java`)
+* **Package:** `object`
+* **File:** `Book.java`
 
 ```java
-// Blueprint Class
+package object;
+
 public class Book {
-    String title;
-    String author;
-    double price;
 
-    // Parameterized Constructor using 'this'
-    public Book(String title, String author, double price) {
-        this.title = title;
-        this.author = author;
-        this.price = price;
-    }
+	String title;
+	String author;
+	double price;
+
+	// Parameterized constructor: 'this' distinguishes object fields from parameters
+	public Book(String title, String author, double price) {
+		this.title = title;
+		this.author = author;
+		this.price = price;
+	}
 }
+```
 
-// Driver Class
+### File 2: Driver Class (`object/BookDriver.java`)
+* **Package:** `object`
+* **File:** `BookDriver.java`
+
+```java
+package object;
+
 public class BookDriver {
-    public static void main(String[] args) {
-        Book b1 = new Book("Harry Potter", "JD", 2500);
-        Book b2 = new Book("Sheela Ki Jawani", "Atharva Deshmukh", 4000);
-        Book b3 = new Book("Shakila Ki Prem Katha", "Sheela", 1000);
 
-        System.out.println(b1.title + " | " + b1.author + " | " + b1.price);
-        System.out.println(b2.title + " | " + b2.author + " | " + b2.price);
-        System.out.println(b3.title + " | " + b3.author + " | " + b3.price);
-    }
+	public static void main(String[] args) {
+		Book b1 = new Book("Harry potter", "JD", 2500);
+		Book b2 = new Book("Sheela ki jiwani", "Atharva Deshmukh", 4000);
+		Book b3 = new Book("Shakila ki Jiwani", "Sheela", 1000);
+
+		System.out.println(b1.title);
+		System.out.println(b1.author);
+		System.out.println(b1.price);
+		System.out.println("================================");
+
+		System.out.println(b2.title);
+		System.out.println(b2.author);
+		System.out.println(b2.price);
+		System.out.println("================================");
+
+		System.out.println(b3.title);
+		System.out.println(b3.author);
+		System.out.println(b3.price);
+		System.out.println("================================");
+	}
 }
+```
+
+### Output
+```text
+Harry potter
+JD
+2500.0
+================================
+Sheela ki jiwani
+Atharva Deshmukh
+4000.0
+================================
+Shakila ki Jiwani
+Sheela
+1000.0
+================================
 ```
 
 ### Visual Heap Execution Trace (`this` Pointer Resolution)
@@ -3689,9 +4233,9 @@ flowchart LR
         B3["b3 = 0x3"]
     end
     subgraph HEAP ["Heap Memory (Initialized via 'this' during Constructor call)"]
-        O1["Object 0x1 (this = 0x1)<br/>title = 'Harry Potter'<br/>author = 'JD'<br/>price = 2500.0"]
-        O2["Object 0x2 (this = 0x2)<br/>title = 'Sheela Ki Jawani'<br/>author = 'Atharva Deshmukh'<br/>price = 4000.0"]
-        O3["Object 0x3 (this = 0x3)<br/>title = 'Shakila Ki Prem Katha'<br/>author = 'Sheela'<br/>price = 1000.0"]
+        O1["Object 0x1 (this = 0x1)<br/>title = 'Harry potter'<br/>author = 'JD'<br/>price = 2500.0"]
+        O2["Object 0x2 (this = 0x2)<br/>title = 'Sheela ki jiwani'<br/>author = 'Atharva Deshmukh'<br/>price = 4000.0"]
+        O3["Object 0x3 (this = 0x3)<br/>title = 'Shakila ki Jiwani'<br/>author = 'Sheela'<br/>price = 1000.0"]
     end
     B1 --> O1
     B2 --> O2
@@ -3700,126 +4244,150 @@ flowchart LR
 
 ---
 
-## 3. Hidden JVM Steps Inside Every Constructor (From Notebook)
-Whenever `new ClassName(...)` runs, before your custom constructor lines execute, the JVM performs **3 hidden steps** inside the newly allocated Heap object:
+## 3. Hidden JVM Steps During Object Initialization
+Whenever `new ClassName(...)` runs, before your constructor body executes, the JVM performs **3 hidden steps** inside the newly allocated Heap object:
+
 1. **Loads all non-static variables** into the Heap object.
 2. **Assigns default values** (`null`, `0`, `0.0`, `false`) to all non-static variables.
-3. **Executes all non-static initializers** (single-line declarations like `String brand = "Cello";` and multi-line `{ ... }` non-static blocks) from top to bottom.
+3. **Executes all non-static initializers** from top to bottom:
+   * Single-line initializers (like `String libraryName = "ABC";` in `grommingobject/Book.java`)
+   * Multi-line non-static `{ ... }` blocks (like `{ System.out.println("rectangle created."); }` in `grommingobject/Rectangle.java`)
+4. **Finally runs the constructor body** (`this.title = title;`, etc.).
 
 ---
 
-## 🎯 Topic 30 — Mock Interview Q&A Bank
+## 4. Common Mistakes & Traps
+
+1. **Forgetting `this.` when parameter names match instance variables (`title = title;`):**
+   * **No compile-time error**, which makes it a sneaky logical bug! The parameter assigns to itself, leaving the object's `title` as `null`.
+2. **Using `this` inside `main()` or any `static` method:**
+   * Causes a Compile-Time Error (`non-static variable this cannot be referenced from a static context`).
+3. **Trying to reassign `this` (`this = new Book(...);`):**
+   * Illegal (`cannot assign a value to final variable this` Compile-Time Error). `this` always remains locked to the current object.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Can we use the `this` keyword inside `main()` or any `static` method?**
 > **No!** Writing `this` inside a `static` method throws a **Compile-Time Error** (`non-static variable this cannot be referenced from a static context`), because `static` methods belong to the class and execute without any current object.
 
 **Q2. What happens if you forget `this.` when parameter names match instance variables (`title = title;`)?**
-> There is **no compile-time error**, which makes it a sneaky logical bug! The parameter simply assigns its value back to itself, leaving the Heap object's `title` uninitialized at its default value (`null`).
+> There is **no compile-time error**! The local parameter assigns its value back to itself, leaving the Heap object's `title` at its default value (`null`).
 
 **Q3. Can we print `this` inside a constructor (`System.out.println(this);`)?**
-> **Yes!** It prints the exact reference string (`ClassName@hexHashCode`) of the object currently being constructed—which will match `System.out.println(b1);` in `main()`.
+> **Yes!** It prints the exact reference string (`ClassName@hexHashCode`) of the object currently being constructed—which matches `System.out.println(b1);` in `main()`.
 
----
----
-
+**Q4. In what order do non-static initializers and constructors execute when `new` is called?**
+> First, non-static variables are loaded with default values; second, all single-line and `{ ... }` multi-line non-static initializers run top-to-bottom; and third, the constructor body executes.
 # 📌 Topic 31: Constructor Overloading & Constructor Chaining (`this()`)
 
 ## 1. Constructor Overloading
-> **Constructor Overloading:** The process of creating **multiple constructors inside the same class** with the **same constructor name (`ClassName`)** but **different formal parameter lists** (differing in number, data type, or sequence of parameters).
+> **Constructor Overloading:** Creating **multiple constructors inside the same class** with the **same name (`ClassName`)** but **different formal parameter lists** (differing in parameter count, data type, or order).
 
-* **Real-World Purpose:** Gives users flexibility to create an object in multiple ways depending on how much data they have available at creation time (e.g., creating a `Pen` with just default brand, or with colour, or with colour + type, or with all 4 properties).
+### Why Do We Need Constructor Overloading?
+It gives users flexibility to create objects depending on how much data they know at creation time—for example, creating a `Pen` with just defaults, with only `colour`, with `colour + type`, or with all details (`colour + type + price`).
 
-### Code Example Without Chaining (Notice Code Repetition of `brand = "Cello";`)
+### The Problem Without Chaining (Duplicate Code)
 ```java
 public class Pen {
-    String brand;
-    String colour;
-    String type;
-    double price;
+	String brand;
+	String colour;
+	String type;
+	double price;
 
-    public Pen() {
-        brand = "Cello";
-    }
+	public Pen() {
+		brand = "cello"; // Repeated in every constructor!
+	}
 
-    public Pen(String colour) {
-        brand = "Cello";
-        this.colour = colour;
-    }
+	public Pen(String colour) {
+		brand = "cello"; // Repeated!
+		this.colour = colour;
+	}
 
-    public Pen(String colour, String type) {
-        brand = "Cello";
-        this.colour = colour;
-        this.type = type;
-    }
-
-    public Pen(String colour, String type, double price) {
-        brand = "Cello";
-        this.colour = colour;
-        this.type = type;
-        this.price = price;
-    }
+	public Pen(String colour, String type) {
+		brand = "cello"; // Repeated!
+		this.colour = colour;
+		this.type = type;
+	}
 }
 ```
 
 ---
 
 ## 2. Constructor Chaining & Call to `this()`
-> **Constructor Chaining:** The process of **one constructor calling another constructor** to reuse initialization logic and eliminate duplicate code.
+> **Constructor Chaining:** The process where **one constructor calls another constructor** to reuse common initialization logic and eliminate duplicate code.
 
-Java provides **two statements** to achieve constructor chaining:
-1. **`this(actual_args, ...);`** — Calls another constructor of the **same class**.
-2. **`super(actual_args, ...);`** — Calls a constructor of the **immediate super (parent) class**.
+Java provides **two constructor-chaining statements**:
+1. **`this(args...);`** — Calls another overloaded constructor of the **same class**.
+2. **`super(args...);`** — Calls a constructor of the **immediate parent (super) class**.
 
-### The 4 Strict Rules of `this()` (From Notebook)
-1. **Constructor-Only:** `this()` can **only** be written inside a **constructor body** (never inside a normal method).
-2. **Must Be the First Statement:** `this(...)` **must be the very first executable line** inside the constructor body. Writing any statement before `this()` causes a **Compile-Time Error**. *(Consequently, a constructor can contain **at most ONE** `this()` call.)*
-3. **No Recursive Calls:** A constructor cannot call itself directly (`Pen() { this(); }`) or form a cycle (`A -> B -> A`), which throws a **`recursive constructor invocation`** Compile-Time Error.
-4. **The `$n - 1$` Rule:** If a class has **$n$ constructors**, at most **$n - 1$ constructors** can contain a `this()` statement—at least **one constructor** must terminate the chain without calling `this()` (otherwise it forms an infinite cycle!).
+### The 4 Strict Rules of `this()`
+1. **Constructor-Only:** `this(...)` can **only** be written inside a **constructor body** (never inside a normal method).
+2. **Must Be the First Statement:** `this(...)` **must be the very first line** inside the constructor body. Writing any statement before `this()` causes a **Compile-Time Error** (therefore, at most **one** `this()` can exist per constructor).
+3. **No Recursive Calls:** A constructor cannot call itself directly (`Pen() { this(); }`) or form a loop (`A -> B -> A`), which causes a **`recursive constructor invocation`** Compile-Time Error.
+4. **The $n - 1$ Rule:** If a class has **$n$ constructors**, at most **$n - 1$ constructors** can use `this()`—at least **one** constructor must end the chain without `this()`.
 
 ---
 
-## 3. Refactored `Pen` Class with Constructor Chaining (From Notebook)
-* **Key Advantage:** **Code Reusability** — `brand = "Cello";` is written **only once** in the no-arg constructor and reused across all overloaded constructors!
+## 3. Practical Implementation in Eclipse (`constructor/Pen.java`)
+
+Your Eclipse project cleanly solves the duplicate-code problem using `this()` chaining in `constructor/Pen.java`:
+
+* **Package:** `constructor`
+* **File:** `Pen.java`
 
 ```java
+package constructor;
+
 public class Pen {
-    String brand;
-    String colour;
-    String type;
-    double price;
+	String brand;
+	String colour;
+	String type;
+	double price;
 
-    // 1. Base Constructor (Terminates chain -> n - 1 rule)
-    public Pen() {
-        this.brand = "Cello";
-    }
+	// 1. Base Constructor (Terminates chain -> n - 1 rule)
+	public Pen() {
+		brand = "cello";
+	}
 
-    // 2. Chains to Pen()
-    public Pen(String colour) {
-        this(); // Calls Pen() -> sets brand = "Cello"
-        this.colour = colour;
-    }
+	// 2. Chains to Pen()
+	public Pen(String colour) {
+		this(); // Must be 1st statement -> sets brand = "cello"
+		this.colour = colour;
+	}
 
-    // 3. Chains to Pen(String colour)
-    public Pen(String colour, String type) {
-        this(colour); // Calls Pen(colour) -> which calls Pen()
-        this.type = type;
-    }
+	// 3. Chains to Pen(String colour)
+	public Pen(String colour, String type) {
+		this(colour); // Chains -> Pen(colour) -> Pen()
+		this.type = type;
+	}
 
-    // 4. Chains to Pen(String colour, String type)
-    public Pen(String colour, String type, double price) {
-        this(colour, type); // Calls Pen(colour, type) -> chains all the way up!
-        this.price = price;
-    }
-
-    public static void main(String[] args) {
-        Pen p = new Pen("Blue", "Gel", 25.0);
-        System.out.println(p.brand + " | " + p.colour + " | " + p.type + " | " + p.price);
-        // Output: Cello | Blue | Gel | 25.0
-    }
+	// 4. Chains to Pen(String colour, String type)
+	public Pen(String colour, String type, double price) {
+		this(colour, type); // Chains all the way up to Pen()
+		this.price = price;
+	}
 }
 ```
 
-### Visual Constructor Chaining Execution Flow (`new Pen("Blue", "Gel", 25.0)`)
+### Testing `Pen` (`constructor/PenDriver.java`)
+```java
+package constructor;
+
+public class PenDriver {
+	public static void main(String[] args) {
+		Pen p = new Pen("Blue", "Gel", 25.0);
+		System.out.println(p.brand + " | " + p.colour + " | " + p.type + " | " + p.price);
+	}
+}
+```
+* **Output:**
+```text
+cello | Blue | Gel | 25.0
+```
+
+### Visual Constructor Chaining Sequence (`new Pen("Blue", "Gel", 25.0)`)
 
 ```mermaid
 sequenceDiagram
@@ -3833,60 +4401,72 @@ sequenceDiagram
     C4->>C3: 1st line: this("Blue", "Gel")
     C3->>C2: 1st line: this("Blue")
     C2->>C1: 1st line: this()
-    Note over C1: Executes: brand = "Cello"
+    Note over C1: Executes: brand = "cello"
     C1-->>C2: Returns control
     Note over C2: Executes: this.colour = "Blue"
     C2-->>C3: Returns control
     Note over C3: Executes: this.type = "Gel"
     C3-->>C4: Returns control
     Note over C4: Executes: this.price = 25.0
-    C4-->>Main: Returns fully initialized object reference!
+    C4-->>Main: Returns fully initialized Pen object!
 ```
 
 ---
 
-## 🎯 Topic 31 — Mock Interview Q&A Bank
+## 4. Common Mistakes & Traps
+
+1. **Writing a statement before `this()`:**
+   ```java
+   public Pen(String colour) {
+       System.out.println("Creating pen"); // ❌ CTE: call to this must be first statement in constructor
+       this();
+       this.colour = colour;
+   }
+   ```
+2. **Creating a circular chain (`A()` calls `this(10)` and `A(int x)` calls `this()`):**
+   * Causes a **`recursive constructor invocation`** Compile-Time Error.
+3. **Confusing `this` with `this()`:**
+   * `this` is a reference variable (`this.colour`); `this()` is a constructor call.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between `this` keyword and `this()` statement?**
-> * **`this`** is a **reference variable** that holds the memory address of the current object (used to resolve shadowing like `this.name = name`).
-> * **`this()`** is a **constructor-calling statement** used to invoke another overloaded constructor within the same class (Constructor Chaining).
+> * **`this`** is a **reference variable** holding the memory address of the current object (used to resolve variable shadowing like `this.colour = colour`).
+> * **`this()`** is a **constructor-calling statement** used inside a constructor to call another overloaded constructor of the same class (Constructor Chaining).
 
 **Q2. Can we use both `this()` and `super()` inside the same constructor?**
-> **No!** Both `this()` and `super()` have the strict rule that they **must be the first statement** inside a constructor. Since two statements cannot both occupy line 1, using both in the same constructor causes a **Compile-Time Error**.
+> **No!** Both `this()` and `super()` must be the **very first statement** inside a constructor. Since two statements cannot both occupy line 1, using both together causes a Compile-Time Error.
 
 **Q3. If a class has 4 constructors, what is the maximum number of constructors that can have `this()`?**
-> **$4 - 1 = 3$ constructors.** If all 4 constructors had `this()`, they would form a closed loop, causing a **`recursive constructor invocation`** Compile-Time Error.
+> **$4 - 1 = 3$ constructors.** If all 4 constructors used `this()`, they would form an infinite loop and throw a **`recursive constructor invocation`** Compile-Time Error.
 
 **Q4. Why must `this()` be the first statement in a constructor?**
-> To guarantee that the object's foundational state is initialized cleanly in a predictable top-down order before the current constructor adds its own specific initialization logic on top of it.
-
-
+> To guarantee that the base/common initialization completes cleanly before the current constructor builds its own specific initialization on top of it.
 # 📌 Topic 32: Non-Static Methods & Non-Static Context
 
 ## 1. Core Concept
-> **Non-Static Method (Instance Method):** A method declared inside a class **without** using the `static` modifier. It belongs to an **object (instance)** of that class rather than the class itself.
+> **Non-Static Method (Instance Method):** A method declared inside a class **without** the `static` keyword. It belongs to an **object (instance)** of that class rather than the class itself.
 
 ### Why Do We Need Non-Static Methods?
-The primary purpose of a non-static method is to **access and operate on the object's non-static properties (instance variables)**—such as:
-1. **Reading** object data *(e.g., getters / display methods)*
-2. **Writing / Initializing** object data *(e.g., setters)*
-3. **Validating** object data *(e.g., a `Login` object's `validate()` method checking its `username` and `password`)*
-4. **Manipulating / Calculating** with object data *(e.g., a `Box` object's `getVolume()` calculating `length * breadth * height`)*
-
-### Real-World Object Visualization (From Notebook)
-Every object created in the **Heap Area** (`0x1`, `0x2`, `0x3`) receives its own instance variables along with access to the class's non-static methods:
+Non-static methods represent the **behaviors (actions)** of an object. Their main job is to access and work on that object's **non-static variables (properties)**:
+1. **Reading** object data *(e.g., display / getter methods)*
+2. **Writing / Updating** object data *(e.g., setter methods)*
+3. **Validating** object data *(e.g., `login.validate()` checking its `username` and `password`)*
+4. **Calculating** with object data *(e.g., `rectangle.area()` computing `length * breadth`)*
 
 ```mermaid
 flowchart LR
     subgraph HEAP ["Heap Area (Multiple Object Copies)"]
-        subgraph O1 ["Box Object 1 (0x1)"]
-            B1["l = 2, b = 3, h = 4<br/>getVolume() -> 24"]
+        subgraph O1 ["Rectangle 1 (0x1)"]
+            R1["length = 20.0, breadth = 21.3<br/>area() -> 426.0"]
         end
-        subgraph O2 ["Box Object 2 (0x2)"]
-            B2["l = 5, b = 5, h = 2<br/>getVolume() -> 50"]
+        subgraph O2 ["Rectangle 2 (0x2)"]
+            R2["length = 87.0, breadth = 67.0<br/>area() -> 5829.0"]
         end
         subgraph O3 ["Login Object (0x3)"]
-            L1["username = 'Alex'<br/>password = '123'<br/>validate() -> true"]
+            L1["username = 'admin'<br/>password = '123'<br/>validate() -> true"]
         end
     end
 ```
@@ -3894,68 +4474,143 @@ flowchart LR
 ---
 
 ## 2. The 6 Characteristics of Non-Static Methods
-1. **Object-Level Allocation:** Non-static methods are associated with the **object** (loaded when an object is instantiated via `new`).
-2. **Object Required from Static Context:** We **cannot** call a non-static method directly from a `static` method without first creating an object (causes Compile-Time Error).
+1. **Object-Level Association:** Tied to an instance of the class (invoked on an object created via `new`).
+2. **Object Required from Static Context:** Cannot be called directly from `main()` or any `static` method without an object reference (causes a Compile-Time Error).
 3. **Invoked via Object Reference:** Called using `objectRef.methodName(args);`.
-4. **Available for Every Object:** Every object created from the class can invoke the non-static method on its own specific data.
-5. **Non-Static Context:** Any block belonging to a non-static member—such as a **non-static method body**, **constructor body**, or **non-static initializer block**—is called a **Non-Static Context**.
-6. **Direct Access Inside Non-Static Context:** Inside a non-static context, we can access **BOTH `static` and `non-static` members of the same class directly** without needing `ClassName` or `new` (because `this` object is already active!).
+4. **Works on Every Object's Own State:** Calling `r1.area()` uses `r1`'s `length` and `breadth`; calling `r2.area()` uses `r2`'s `length` and `breadth`.
+5. **Non-Static Context:** Any block belonging to a non-static member—specifically a **non-static method body**, **constructor body**, or **non-static initializer block `{ ... }`**—is called a **Non-Static Context**.
+6. **Direct Access Inside a Non-Static Context:** Inside a non-static context, you can access **BOTH `static` and `non-static` members of the same class directly** by name (no object creation needed, because `this` object is already active!).
 
-### Code Example: `Login` Validation & `Box` Volume
+---
+
+## 3. Practical Implementation in Eclipse
+
+### Example 1: `Rectangle` Area Calculation (`grommingobject/Rectangle.java` & `RectangleDriver.java`)
+Your Eclipse project demonstrates non-static initializer blocks, constructors, and non-static behavior (`area()`) on multiple `Rectangle` objects:
+
+* **Package:** `grommingobject`
+* **File:** `Rectangle.java`
+
 ```java
-class Login {
-    String username;
-    String password;
+package grommingobject;
 
-    public Login(String username, String password) {
-        this.username = username;
-        this.password = password;
-    }
+public class Rectangle {
 
-    // Non-Static Method operating on the current object's properties
-    public boolean validate() {
-        return username.equals("admin") && password.equals("pass123");
-    }
+	// Non-static initializer block (runs every time an object is created, before constructor)
+	{
+		System.out.println("rectangle created.");
+	}
 
-    public static void main(String[] args) {
-        Login user1 = new Login("admin", "pass123");
-        Login user2 = new Login("guest", "0000");
+	double length;
+	double breath;
 
-        System.out.println("User 1 Valid? " + user1.validate()); // true
-        System.out.println("User 2 Valid? " + user2.validate()); // false
-    }
+	public Rectangle(double length, double breath) {
+		super();
+		this.length = length;
+		this.breath = breath;
+		System.out.println("constructor started");
+	}
+
+	// Non-static method: operates directly on THIS object's length & breath
+	public double area() {
+		return length * breath;
+	}
+}
+```
+
+* **Package:** `grommingobject`
+* **File:** `RectangleDriver.java`
+
+```java
+package grommingobject;
+
+public class RectangleDriver {
+
+	public static void main(String[] args) {
+		Rectangle r1 = new Rectangle(20.0, 21.3);
+		System.out.println(r1.area()); // Computes area for r1
+
+		Rectangle r2 = new Rectangle(87, 67);
+		System.out.println(r2.area()); // Computes area for r2
+	}
+}
+```
+
+* **Output:**
+```text
+rectangle created.
+constructor started
+426.0
+rectangle created.
+constructor started
+5829.0
+```
+
+---
+
+### Example 2: Object Validation (`Login`)
+```java
+package methods;
+
+public class Login {
+	String username;
+	String password;
+
+	public Login(String username, String password) {
+		this.username = username;
+		this.password = password;
+	}
+
+	// Non-static method validating THIS object's own credentials
+	public boolean validate() {
+		return username.equals("admin") && password.equals("pass123");
+	}
+
+	public static void main(String[] args) {
+		Login user1 = new Login("admin", "pass123");
+		Login user2 = new Login("guest", "0000");
+
+		System.out.println("User 1 Valid? " + user1.validate()); // true
+		System.out.println("User 2 Valid? " + user2.validate()); // false
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 32 — Mock Interview Q&A Bank
+## 4. Static Context vs. Non-Static Context (Summary)
+
+| Feature | Static Context (`static` method / `static` block) | Non-Static Context (Instance method / Constructor / `{ }` block) |
+| :--- | :--- | :--- |
+| **Has `this` reference?** | ❌ No | ✅ Yes (`this` points to active object) |
+| **Direct access to `static` members?** | ✅ Yes | ✅ Yes |
+| **Direct access to `non-static` members?** | ❌ No (requires `new` + object ref) | ✅ Yes (accesses current `this` object's members) |
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is a "Non-Static Context" in Java, and what makes it special?**
-> A **Non-Static Context** is any execution block tied to an instance—specifically a **non-static method**, a **constructor**, or a **non-static initializer block**. Because an object (`this`) is guaranteed to exist whenever execution enters a non-static context, you can directly access both **static** and **non-static** variables/methods of that class without creating a new object.
+> A **Non-Static Context** is any execution block tied to an object instance—specifically a **non-static method**, a **constructor**, or a **non-static initializer block**. Because an object (`this`) is guaranteed to exist whenever execution enters a non-static context, you can directly access both **static** and **non-static** members of that class without creating a new object.
 
-**Q2. When should you make a method `static` vs. `non-static` in a real-world project?**
-> * Make a method **`non-static`** if it needs to read, validate, or modify an object's **instance variables** (e.g., `account.withdraw(500)`).
-> * Make a method **`static`** if it is a general utility operation that depends **only on its input parameters** and does not touch any object state (e.g., `Math.max(10, 20)`).
+**Q2. When should you make a method `static` vs. `non-static` in real-world Java development?**
+> * Make a method **`non-static`** if it reads, validates, or modifies an object's **instance variables** (e.g., `r1.area()`, `account.withdraw(500)`).
+> * Make a method **`static`** if it is a general utility operation that only depends on its input arguments and touches no object fields (e.g., `Math.max(10, 20)`).
 
-**Q3. Where are the bytecode instructions of a non-static method actually stored in JVM memory?**
-> Even though we conceptually say every object has its non-static methods, the JVM does **not** duplicate method bytecode inside every Heap object (that would waste RAM). The method's bytecode is stored **once** in the **Method Area / Metaspace**, and when `obj.method()` is called, the JVM implicitly passes `obj`'s address as the hidden **`this`** reference!
-
----
----
-
+**Q3. Where is the bytecode of a non-static method stored in JVM memory?**
+> Even though every object can invoke its non-static methods, the JVM does **not** copy method bytecode inside every Heap object (that would waste RAM). Method bytecode is stored **once** in the **Method Area (Metaspace)**, and when `r1.area()` runs, the JVM silently passes `r1`'s address as the hidden **`this`** reference.
 # 📌 Topic 33: The `static` Modifier — Static Variables & Static Methods
 
 ## 1. What is `static`?
-> **`static`:** A reserved keyword and **non-access modifier** used to create **class-level members** that belong to the class itself rather than any individual object.
+> **`static`:** A reserved keyword and **non-access modifier** used to create **class-level members** that belong to the **class as a whole** rather than any individual object.
 
-### The 4 Types of `static` Members in Java
+### The 4 `static` Members in Java
 1. **Static Variables** *(Class Variables)*
 2. **Static Methods** *(Class Methods)*
-3. **Static Initializers** *(Static Blocks — single-line & multi-line)*
-4. **Static Nested Classes** *(A static class declared inside another class)*
+3. **Static Initializers** *(Single-line & `static { ... }` blocks)*
+4. **Static Nested Classes** *(A `static` class declared inside another class)*
 
-*(Note: A top-level outer class, a constructor, or a local variable **cannot** be declared `static`.)*
+*(What CANNOT be `static`? Top-level outer classes, Constructors, and Local variables inside methods.)*
 
 ---
 
@@ -3963,101 +4618,165 @@ class Login {
 > **Static Method:** A method declared using the `static` keyword.
 
 ### Characteristics & Calling Rules
-1. Memory/registration for static methods is allocated in the **Class Block / Static Pool Area (SPA)** during class loading.
-2. Can be invoked **without creating an object**.
-3. **Within the Same Class:** Can be called **directly** by method signature (`print();`) or via class name (`Demo.print();`).
-4. **In a Different Class:** Can be called using **`ClassName.methodName();`** (preferred) or via an object reference (`refVar.methodName();` — works, but not recommended).
+1. Registered in the class's **Static Pool Area (SPA)** when the class loads.
+2. Can be called **without creating any object**.
+3. **Inside the Same Class:** Call directly (`print();`) or via class name (`Demo.print();`).
+4. **From a Different Class:** Call using **`ClassName.methodName();`** (preferred). Calling via an object reference (`d.print();`) compiles, but is discouraged.
 
 ---
 
 ## 3. Static Variables (Class Variables)
-> **Static Variable:** A global variable declared directly inside a class body using the `static` keyword.
+> **Static Variable:** A global variable declared directly inside a class body (outside all methods) using the `static` keyword.
 
 ### The 6 Characteristics of Static Variables
-1. **Default Initialization:** Automatically assigned default values (`0`, `0.0`, `null`, `false`, `' '`) by the JVM if not explicitly initialized.
-2. **Access Anywhere:** Accessible directly by name within the same class, and via `ClassName.varName` in a different class.
-   * *Shadowing Rule:* If a local variable has the same name as a static variable, use `ClassName.varName` to access the static variable.
-3. **Single Memory Copy:** Memory is allocated **only ONCE** in the **Static Pool Area (SPA)** irrespective of how many objects are created (`0`, `1`, or `1,000`). If one object modifies a static variable, the change is visible to **all** objects!
-4. **No Object Needed:** Can be accessed and modified without creating an object.
-5. **Also Called Class Variables:** Because they belong to the entire class rather than a single instance.
-6. **Not Stored Inside Objects:** Memory for static variables is **never** allocated inside individual Heap objects—it resides in the **Static Pool Area (SPA)**.
+1. **Automatic Default Values:** Assigned default values (`0`, `0.0`, `null`, `false`, `'\u0000'`) by the JVM if not explicitly initialized.
+2. **Accessible Anywhere in Class:** Accessed directly by name inside the same class, or via `ClassName.varName` from another class (or when shadowed by a local variable).
+3. **Single Shared Memory Copy:** Allocated **only ONCE** in the **Static Pool Area (SPA)** no matter how many objects are created (`0`, `1`, or `1,000`). If any object modifies a static variable, **every object sees the updated value**!
+4. **No Object Needed:** Can be read and updated without `new` (`Bank.totalAccounts`).
+5. **Also Called Class Variables:** Because they belong to the class itself.
+6. **Not Stored Inside Objects:** Static variables are **never** stored inside individual Heap objects—they live in the Static Pool Area (SPA).
+
+### Static vs. Non-Static Variables Comparison
+
+| Feature | Static Variable (Class Variable) | Non-Static Variable (Instance Variable) |
+| :--- | :--- | :--- |
+| **Declaration** | Inside class body **with `static`** | Inside class body **without `static`** |
+| **Memory Location** | **Static Pool Area (SPA)** | Inside each **Heap Object** |
+| **Memory Copies** | **Only 1 copy** shared by the entire class | **Separate copy** inside every object created |
+| **Object Needed?** | ❌ No (`ClassName.var`) | ✅ Yes (`obj.var`) |
+| **Best Use Case** | Common/shared properties (`collegeName`, `totalAccounts`) | Unique per-object properties (`studentName`, `rollNo`) |
 
 ---
 
-## 🎯 Topic 33 — Mock Interview Q&A Bank
+## 4. Practical Example: Shared Static Counter vs. Unique Instance Data
+```java
+package statics;
+
+public class Student {
+	// Shared across ALL Student objects (only 1 copy in SPA)
+	static String collegeName = "NHITM";
+	static int totalStudents = 0;
+
+	// Unique to EACH Student object
+	String name;
+
+	public Student(String name) {
+		this.name = name;
+		totalStudents++; // Increments the single shared counter
+	}
+
+	public static void main(String[] args) {
+		Student s1 = new Student("Sahil");
+		Student s2 = new Student("Swasti");
+
+		System.out.println(s1.name + " -> " + Student.collegeName);
+		System.out.println(s2.name + " -> " + Student.collegeName);
+		System.out.println("Total Students Created: " + Student.totalStudents); // 2
+
+		// Changing static variable through s1 affects s2 as well!
+		Student.collegeName = "IIT Bombay";
+		System.out.println(s2.name + " now sees: " + s2.collegeName);
+	}
+}
+```
+* **Output:**
+```text
+Sahil -> NHITM
+Swasti -> NHITM
+Total Students Created: 2
+Swasti now sees: IIT Bombay
+```
+
+---
+
+## 5. Common Mistakes & Traps
+
+1. **Declaring a `static` variable inside a method (`main()`):**
+   ```java
+   public static void main(String[] args) {
+       // static int x = 10; // ❌ CTE: illegal start of expression (local variables cannot be static!)
+   }
+   ```
+2. **Expecting each object to have its own separate `static` variable:**
+   * If `s1` changes a `static` variable, `s2` immediately sees the change because there is only **one** copy.
+3. **Thinking `null` object reference crashes when accessing a `static` member:**
+   * `Demo d = null; System.out.println(d.staticVar);` does **NOT** throw `NullPointerException`—the compiler replaces `d.staticVar` with `Demo.staticVar` at compile time!
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between a Static Variable and a Non-Static Variable?**
-> * **Static Variable:** Declared with `static`; stored **once** in the Static Pool Area (SPA); shared across all objects (modifying it affects every object); used for common/fixed class properties (e.g., `static String collegeName = "IIT"`).
-> * **Non-Static Variable:** Declared without `static`; allocated a **separate copy inside every Heap object**; modifying it only affects that specific object; used for unique object properties (e.g., `String studentName`).
+> * **Static Variable:** Declared with `static`; stored **once** in the Static Pool Area (SPA); shared across all objects (modifying it affects every object); used for common/shared class data.
+> * **Non-Static Variable:** Declared without `static`; allocated a **separate copy inside every Heap object**; modifying it affects only that specific object; used for unique object properties.
 
 **Q2. Can we declare a `static` variable inside `main()` or any method?**
-> **No!** Local variables inside methods cannot be `static`. Declaring `static int x = 10;` inside a method causes a **Compile-Time Error** (`illegal start of expression`).
+> **No!** Local variables inside methods cannot be `static`. Writing `static int x = 10;` inside a method causes a **Compile-Time Error**.
 
 **Q3. If `Demo d = null;`, what happens when you execute `System.out.println(d.staticVar);` or `d.staticMethod();`?**
-> **Tricky Interview Classic!** It **does NOT throw a `NullPointerException`**! Because `staticVar` and `staticMethod()` are `static`, the compiler resolves them using the **reference type (`Demo`)** at compile time (`Demo.staticVar` / `Demo.staticMethod()`), completely ignoring that `d` is `null` at runtime!
+> **It does NOT throw a `NullPointerException`!** Because `staticVar` and `staticMethod()` are `static`, the compiler binds them to the class type (`Demo.staticVar` / `Demo.staticMethod()`) at compile time and ignores that `d` is `null` at runtime.
 
----
----
-
+**Q4. Can a `static` method access a non-static variable directly?**
+> **No.** A `static` method has no `this` object reference, so it must first create an object using `new` (or receive an object reference as a parameter) to access non-static members.
 # 📌 Topic 34: Static Initializers & Complete JVM Memory Architecture
 
 ## 1. Types of Static Initializers
-> **Static Initializer:** A static construct used to initialize `static` variables or execute setup logic automatically when a class is loaded into JVM memory.
+> **Static Initializer:** A static construct used to initialize `static` variables or run one-time class setup logic automatically when a class loads into JVM memory.
 
-There are **two types** of static initializers:
+There are **two types**:
 
 ### A. Single-Line Static Initializer
-Declaring and initializing a static variable on the same line:
+Declaring and initializing a `static` variable on the same line:
 ```java
 class Demo {
-    static int a = 50; // Single-line static initializer
+	static int a = 50; // Single-line static initializer
 }
 ```
 
 ### B. Multi-Line Static Initializer (Static Block)
-A `static { ... }` block declared directly inside a class body:
+A `static { ... }` block written directly inside the class body:
 ```java
 class Demo {
-    static int a;
+	static int a;
 
-    static {
-        // Multi-line static initializer block
-        a = 50;
-        System.out.println("Static block executed during class loading!");
-    }
+	static {
+		// Multi-line static initializer block
+		a = 50;
+		System.out.println("Static block executed during class loading!");
+	}
 }
 ```
 
-### The 3 Characteristics of Static Blocks (From Notebook)
-1. **Executes During Class Loading:** Static initializers execute automatically when the **Class Loader** loads the `.class` file into memory—**even before `main()` starts**!
-2. **Executes Only ONCE:** A static block runs **strictly once** per class load in the entire lifetime of the program.
-3. **Top-to-Bottom Execution Order:** If a class contains multiple static variables and multiple static blocks, they execute sequentially from **top to bottom** in the exact order they appear in the source file.
+### The 3 Characteristics of Static Blocks
+1. **Runs During Class Loading:** Executes automatically when the **Class Loader** loads the `.class` file into RAM—**even before `main()` starts**!
+2. **Runs Only ONCE:** Executes **strictly once** per class load in the entire lifetime of the program.
+3. **Top-to-Bottom Execution Order:** If a class has multiple static variables and static blocks, they execute sequentially from **top to bottom** in the order they appear in the `.java` file.
 
 ---
 
-## 2. Complete JVM Memory Trace: Method Area, Static Area & Heap Area (From Notebook)
+## 2. Complete JVM Memory Trace (Method Area, Static Area, Heap & Stack)
 
-Let's trace the exact program and memory diagram from your notebook pages:
+Let's trace this program through every area of JVM memory:
 
 ```java
 class Demo {
-    static int a;   // Static variable (default = 0 in Static Area)
-    int age;        // Non-static variable (default = 0 inside Heap Object)
+	static int a;   // Static variable (default = 0 in Static Pool Area)
+	int age;        // Non-static variable (default = 0 inside Heap Object)
 }
 
 public class DemoDriver {
-    public static void main(String[] args) {
-        Demo d = new Demo();
-        d.age = 10;
+	public static void main(String[] args) {
+		Demo d = new Demo();
+		d.age = 10;
 
-        System.out.println(d.age);    // Output: 10 (Fetched from Heap Object 0x1)
-        System.out.println(Demo.a);   // Output: 0  (Fetched from Demo's Static Area)
-        System.out.println(d.a);      // Output: 0  (Fetched via one-way link from Object 0x1 to Demo's Static Area)
-    }
+		System.out.println(d.age);   // 10 (Fetched from Heap Object 0x1)
+		System.out.println(Demo.a);  // 0  (Fetched from Demo's Static Area)
+		System.out.println(d.a);     // 0  (Fetched via one-way link from Object 0x1 -> Demo's Static Area)
+	}
 }
 ```
 
-### Visual JVM Memory Architecture (Exact Notebook Diagram)
+### Visual JVM Memory Architecture
 
 ```mermaid
 flowchart TB
@@ -4085,50 +4804,86 @@ flowchart TB
 ```
 
 ### Step-by-Step Execution Flow
-1. **Class Loading (`DemoDriver`):** JVM invokes the Class Loader to load `DemoDriver` bytecode into the **Method Area** and registers `main()` in `DemoDriver`'s **Static Area**.
-2. **`main()` Pushed to Stack:** JVM invokes `main()`, creating a stack frame in the **Stack Area**.
-3. **Class Loading (`Demo`):** Upon encountering `Demo d = new Demo();`, the Class Loader loads `Demo` into the **Method Area** and allocates `static int a = 0` inside `Demo`'s **Static Area** (only once).
-4. **Object Instantiation (`new Demo()`):** The `new` operator allocates a `Demo` object at address `0x1` in the **Heap Area**, loading `int age = 0`. Reference variable `d` in `main()`'s stack frame stores `0x1`.
-5. **Execution & Output:**
+1. **Class Loading (`DemoDriver`):** JVM loads `DemoDriver` bytecode into the **Method Area** and registers `main()` in `DemoDriver`'s **Static Area**.
+2. **`main()` Pushed to Stack:** JVM calls `main()`, creating a stack frame in the **Stack Area**.
+3. **Class Loading (`Demo`):** Upon reaching `Demo d = new Demo();`, the Class Loader loads `Demo` into the **Method Area** and allocates `static int a = 0` inside `Demo`'s **Static Area** (once only).
+4. **Object Creation (`new Demo()`):** Allocates a `Demo` object at `0x1` in the **Heap Area** with `int age = 0`. Local variable `d` in `main()`'s stack frame stores `0x1`.
+5. **Accessing Members:**
    * `d.age = 10;` updates `age` inside Heap object `0x1` to `10`.
-   * `System.out.println(d.age);` $
-ightarrow$ **`10`**
-   * `System.out.println(Demo.a);` $
-ightarrow$ **`0`**
-   * `System.out.println(d.a);` $
-ightarrow$ **`0`** (Object `0x1` follows its internal class metadata pointer to `Demo`'s Static Area).
+   * `d.age` $\rightarrow$ **`10`**
+   * `Demo.a` $\rightarrow$ **`0`**
+   * `d.a` $\rightarrow$ **`0`** (Object `0x1` follows its internal class link to `Demo`'s Static Area).
 
 ---
 
-## 🎯 Topic 34 — Mock Interview Q&A Bank
+## 3. Complete Initialization Execution Order Trace
+
+When a class has static blocks, non-static blocks, a constructor, and `main()`, they run in this exact order:
+
+```java
+package jvmtrace;
+
+public class OrderDemo {
+	static {
+		System.out.println("1. Static block (runs ONCE during class load)");
+	}
+
+	{
+		System.out.println("3. Non-static block (runs BEFORE constructor on every 'new')");
+	}
+
+	public OrderDemo() {
+		System.out.println("4. Constructor body");
+	}
+
+	public static void main(String[] args) {
+		System.out.println("2. main() starts");
+		new OrderDemo();
+		System.out.println("--- Creating 2nd object ---");
+		new OrderDemo();
+	}
+}
+```
+* **Output:**
+```text
+1. Static block (runs ONCE during class load)
+2. main() starts
+3. Non-static block (runs BEFORE constructor on every 'new')
+4. Constructor body
+--- Creating 2nd object ---
+3. Non-static block (runs BEFORE constructor on every 'new')
+4. Constructor body
+```
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. Which executes first in Java: a `static` block or the `main()` method?**
-> The **`static` block** always executes first! Because static initializers run during the **class-loading phase**, whereas `main()` is invoked by the JVM *after* the class has finished loading.
+> The **`static` block** always executes first! Static initializers execute during the **class-loading phase**, whereas `main()` is called by the JVM *after* the class has finished loading.
 
 **Q2. Can we print something on the console in Java without writing a `main()` method?**
-> **Historical Interview Question!**
-> * In **JDK 1.6 and earlier**, yes—you could put `System.out.println("Hello"); System.exit(0);` inside a `static` block and run the class without `main()`.
-> * From **JDK 1.7 onward**, **no**—the JVM checks for `public static void main(String[] args)` *before* executing static blocks and immediately throws `Main method not found` if it is missing.
+> * In **JDK 1.6 and earlier:** Yes—putting `System.out.println("Hello"); System.exit(0);` inside a `static` block worked without `main()`.
+> * From **JDK 1.7 onward:** **No**—the JVM checks for `public static void main(String[] args)` *before* running static blocks and immediately throws `Main method not found` if it is missing.
 
-**Q3. In what order do Static Blocks, Non-Static Blocks, and Constructors execute when you create an object?**
+**Q3. In what order do Static Blocks, Non-Static Blocks, and Constructors execute when creating objects?**
 > 1. **Static Initializers / Static Blocks** (top-to-bottom, **once** when class loads)
 > 2. **Non-Static Initializers / Instance Blocks** (top-to-bottom, **every time** `new` is called)
-> 3. **Constructor Body** (**every time** `new` is called, immediately after non-static blocks finish)
+> 3. **Constructor Body** (**every time** `new` is called, right after non-static blocks finish)
 
+**Q4. Can a `static` block access a non-static variable directly?**
+> **No**, because a `static` block executes during class loading before any object exists in Heap memory.
 # 📌 Topic 35: Object-Oriented Programming (OOP) & Encapsulation
 
 ## 1. Core Concept & Bottom-Up Design
-> **Object-Oriented Programming (OOP):** A programming paradigm that helps developers build real-world applications (such as Uber, Ola, Flipkart) by modeling software around **real-world entities**, storing both their **properties (data)** and **behaviors (actions)** together.
+> **Object-Oriented Programming (OOP):** A programming paradigm used to build real-world software (such as Uber, Ola, Flipkart) by modeling applications around **real-world entities**, storing their **properties (data)** and **behaviors (actions)** together.
 
-### Bottom-Up Design Approach
-To build an OOP application, Java follows a **3-step Bottom-Up Design**:
-1. **Step 1 — Analyse the Real-World Object:**
-   * Identify its **Properties / Attributes** (data members).
-   * Identify its **Actions / Behaviors** (member functions).
-2. **Step 2 — Design the Blueprint:** Create a `class` containing those variables and methods.
-3. **Step 3 — Instantiate the Class:** Create physical objects in Heap memory using `new`.
+### Bottom-Up Design (3 Steps)
+1. **Analyse the Real-World Object:** Identify its **Properties / Attributes** (variables) and **Actions / Behaviors** (methods).
+2. **Design the Blueprint:** Write a `class` containing those variables and methods.
+3. **Instantiate the Class:** Create physical objects in Heap memory using `new`.
 
-### The 4 Pillars (Design Principles) of OOP
+### The 4 Pillars of OOP
 1. **Encapsulation**
 2. **Inheritance**
 3. **Polymorphism**
@@ -4137,9 +4892,9 @@ To build an OOP application, Java follows a **3-step Bottom-Up Design**:
 ---
 
 ## 2. Encapsulation & Data Hiding
-> **Encapsulation:** The process of wrapping/binding **data members (properties/variables)** and **function members (actions/methods)** together inside a single unit (`class`) and protecting them using **access modifiers** (`private`).
+> **Encapsulation:** Wrapping/binding **data members (variables)** and **function members (methods)** together inside a single unit (`class`) and protecting the data using access modifiers (`private`).
 
-### Real-World Example: `ATM` Class (From Notebook)
+### Real-World Example: `ATM` Class
 ```mermaid
 flowchart TB
     subgraph ATM ["Class: ATM (Encapsulated Unit)"]
@@ -4149,126 +4904,162 @@ flowchart TB
 ```
 
 ### Advantage: Data Hiding
-> **Data Hiding:** Restricting direct external access to an object's sensitive attributes (`private`) and providing **controlled, validated access** exclusively through `public` methods (**Getters** and **Setters**).
+> **Data Hiding:** Marking an object's sensitive fields **`private`** so external classes cannot read or corrupt them directly, and providing **controlled, validated access** exclusively through `public` **Getters** and **Setters**.
 
 ```mermaid
 flowchart LR
     EXT["External Code / User"] -- "❌ Direct Access Blocked<br/>(private variables)" --> PRIV["private rollNo, name, age, collegeName"]
     EXT -- "✅ Controlled Read / Modify" --> GS["Public Getters & Setters<br/>getAge() / setAge()"]
-    GS -- "Validates & Accesses" --> PRIV
+    GS -- "Validates & Updates" --> PRIV
 ```
 
-* **2 Key Advantages of Data Hiding:**
-  1. **Security:** Prevents unauthorized or accidental corruption of internal object state.
-  2. **Validation:** Allows the developer to verify incoming data inside setter methods before storing it (e.g., rejecting `age < 18`).
+### 2 Key Advantages of Data Hiding
+1. **Security:** Blocks direct unauthorized modification of object state (e.g., someone cannot write `s1.age = -5;`).
+2. **Validation:** Setter methods can check rules before updating a field (e.g., rejecting `age < 18`).
 
 ---
 
-## 3. Complete Encapsulated `Student` & `StudentDriver` Implementation (From Notebook)
+## 3. Practical Implementation in Eclipse (`encapsulation/Student.java` & `StudentDriver.java`)
+
+### File 1: Encapsulated Student Class (`encapsulation/Student.java`)
+* **Package:** `encapsulation`
+* **File:** `Student.java`
 
 ```java
-// Fully Encapsulated Java Bean Class
+package encapsulation;
+
 public class Student {
-    // 1. Private Data Members (Data Hiding)
-    private int rollNo;
-    private String name;
-    private int age;
-    private String collegeName;
 
-    // 2. Public No-Arg Constructor
-    public Student() {
-    }
+	// 1. Private Data Members (Data Hiding)
+	private int rollNo;
+	private String name;
+	private int age;
+	private String collegeName;
 
-    // 3. Public Getters & Setters (with Validation in setAge)
-    public int getRollNo() {
-        return rollNo;
-    }
+	// 2. Public Getters & Setters (Controlled Access)
+	public int getRollno() {
+		return rollNo;
+	}
 
-    public void setRollNo(int rollNo) {
-        this.rollNo = rollNo;
-    }
+	public void setRollNo(int rollNo) {
+		this.rollNo = rollNo;
+	}
 
-    public String getName() {
-        return name;
-    }
+	public String getName() {
+		return name;
+	}
 
-    public void setName(String name) {
-        this.name = name;
-    }
+	public void setName(String name) {
+		this.name = name;
+	}
 
-    public int getAge() {
-        return age;
-    }
+	public int getAge() {
+		return age;
+	}
 
-    public void setAge(int age) {
-        if (age < 18) {
-            System.out.println("Invalid Age");
-            return; // Rejects invalid data before modifying this.age
-        }
-        this.age = age;
-    }
+	// Setter with validation logic
+	public void setAge(int age) {
+		if (age < 18) {
+			System.out.println("Invalid");
+			return; // Rejects invalid age without changing this.age
+		}
+		this.age = age;
+	}
 
-    public String getCollegeName() {
-        return collegeName;
-    }
+	public String getCollegeName() {
+		return collegeName;
+	}
 
-    public void setCollegeName(String collegeName) {
-        this.collegeName = collegeName;
-    }
+	public void setCollegeName(String collegeName) {
+		this.collegeName = collegeName;
+	}
 }
+```
+*(Convention Tip: For `boolean` fields—like `private boolean warranty;` in your `encapsulation/Laptop.java`—Java uses **`isWarranty()`** instead of `getWarranty()` as the standard getter name!)*
 
-// Driver Class
+### File 2: Driver Class (`encapsulation/StudentDriver.java`)
+* **Package:** `encapsulation`
+* **File:** `StudentDriver.java`
+
+```java
+package encapsulation;
+
 public class StudentDriver {
-    public static void main(String[] args) {
-        Student s1 = new Student();
-        Student s2 = new Student();
-        Student s3 = new Student();
 
-        s1.setRollNo(1);
-        s1.setName("Sahil");
-        s1.setAge(22);
-        s1.setCollegeName("NHITM");
+	public static void displayStudentsDetails(Student s) {
+		System.out.println(s.getRollno());
+		System.out.println(s.getName());
+		System.out.println(s.getAge());
+		System.out.println(s.getCollegeName());
+		System.out.println("==========================");
+	}
 
-        s2.setRollNo(2);
-        s2.setName("Swasti");
-        s2.setAge(22);
-        s2.setCollegeName("CSMU");
+	public static void updateAge(Student s, int age) {
+		s.setAge(age);
+	}
 
-        s3.setRollNo(3);
-        s3.setName("Akshay");
-        s3.setAge(22);
-        s3.setCollegeName("NHITM");
+	public static void main(String[] args) {
+		Student s = new Student();
 
-        System.out.println(s1.getRollNo());
-        System.out.println(s1.getName());
-        System.out.println(s1.getAge());
-        System.out.println(s1.getCollegeName());
-    }
+		s.setRollNo(42);
+		s.setName("Sahil");
+		s.setAge(22);
+		s.setCollegeName("NHITM");
+
+		displayStudentsDetails(s);
+
+		// Testing validation: age < 18 is rejected!
+		updateAge(s, 15);
+		System.out.println("Age after invalid update attempt: " + s.getAge());
+	}
 }
+```
+
+### Output
+```text
+42
+Sahil
+22
+NHITM
+==========================
+Invalid
+Age after invalid update attempt: 22
 ```
 
 ---
 
-## 🎯 Topic 35 — Mock Interview Q&A Bank
+## 4. Common Mistakes & Traps
+
+1. **Forgetting `private` on fields:**
+   * If you write `int age;` without `private` and add getters/setters, external code in the same package can still bypass your validation via `s.age = -10;`!
+2. **Returning a mutable object reference directly without care (advanced awareness):**
+   * Always think carefully before exposing sensitive fields publicly.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between Encapsulation and Data Hiding?**
-> * **Encapsulation** is the bundling of data (variables) and methods that operate on that data into a single unit (`class`).
-> * **Data Hiding** is a security mechanism achieved *through* encapsulation by marking variables `private` so external classes cannot access them directly without going through controlled `public` methods.
+> * **Encapsulation** is the bundling of data (variables) and methods that operate on that data together inside a single unit (`class`).
+> * **Data Hiding** is a security benefit achieved *through* encapsulation by marking fields `private` so external code cannot touch them directly and must go through controlled `public` getters/setters.
 
 **Q2. How can you make a class Read-Only or Write-Only in Java?**
-> * **Read-Only Class:** Declare all fields `private` and provide **only `public` getter methods** (no setters).
-> * **Write-Only Class:** Declare all fields `private` and provide **only `public` setter methods** (no getters).
+> * **Read-Only Class:** Make all fields `private` and provide **only `public` getter methods** (no setters).
+> * **Write-Only Class:** Make all fields `private` and provide **only `public` setter methods** (no getters).
 
 **Q3. What is a Java Bean class?**
-> A standard Java class that follows 3 conventions: (1) has a `public` no-argument constructor, (2) declares all properties as `private`, and (3) provides `public` `getXxx()` and `setXxx()` methods for accessing those properties.
+> A standard Java class following 3 conventions:
+> 1. Has a `public` no-argument constructor
+> 2. Declares all fields as `private`
+> 3. Provides `public` `getXxx()` / `isXxx()` and `setXxx()` methods for accessing fields
 
----
----
+**Q4. Why do we use getter and setter methods instead of making fields `public`?**
+> Because `public` fields let any code assign invalid values (like `age = -5` or `balance = -1000`). Setters enforce **validation rules**, and getters/setters let you change internal field storage later without breaking code that calls your methods.
 
 # 📌 Topic 36: Object Relationships & `HAS-A` Relationship (Early vs. Lazy Instantiation)
 
 ## 1. What is a Relationship?
-> **Relationship:** A connection established between two or more objects/classes so they can collaborate and reuse functionality.
+> **Relationship:** A connection established between two or more classes/objects so they can share data, collaborate, and reuse functionality.
 
 ```mermaid
 flowchart TD
@@ -4281,12 +5072,12 @@ flowchart TD
 ---
 
 ## 2. `HAS-A` Relationship & How to Achieve It
-> **`HAS-A` Relationship:** When one object (**Depending / Container Object**) is dependent on another object (**Dependent / Content Object**).
-> * *Examples:* A **Car HAS-A Engine**, a **Phone HAS-A SIM**, **Flipkart HAS-A Products, Seller, User, and Address**.
+> **`HAS-A` Relationship:** When one object (**Depending / Container Object**) holds a reference to and depends on another object (**Dependent / Content Object**).
+> * *Real-World Examples:* A **Car HAS-A Engine**, a **Person HAS-A Passport**, a **Phone HAS-A SIM**.
 
 ### How to Implement `HAS-A` in Java (2 Steps)
-1. **Step 1:** Declare a **reference variable** of the dependent class inside the depending class (`Engine e;`).
-2. **Step 2 (Instantiation):** Create an instance of the dependent object (`new Engine()`) and store its memory reference (`0x2`) inside the depending object (`0x1`).
+1. **Declare a reference variable** of the dependent class inside the container class (`private Engine e;`).
+2. **Instantiate the dependent object** (`new Engine(...)`) and store its reference inside the container object.
 
 ```mermaid
 flowchart LR
@@ -4305,119 +5096,164 @@ flowchart LR
 
 ## 3. Design Techniques for Dependent Object Creation
 
-### Technique 1: Early Instantiation (Using Initializer)
-* The dependent object is created **immediately at the exact moment** the depending object is instantiated (via a single-line or multi-line initializer).
+### Technique 1: Early Instantiation (Created Automatically Together)
+The dependent object (`Engine`) is created **immediately at the exact moment** the container object (`Car`) is created, using an initializer.
+
+* **Package:** `encapsulation` *(From your Eclipse project)*
+* **Files:** `Engine.java`, `Car.java`, `CarDriver.java`
 
 ```java
+package encapsulation;
+
 public class Engine {
-    private double hp;
+	private double hp;
 
-    public Engine(double hp) {
-        super();
-        this.hp = hp;
-    }
+	public Engine(double hp) {
+		this.hp = hp;
+	}
 
-    public double getHp() {
-        return hp;
-    }
+	public double getHp() {
+		return hp;
+	}
 
-    public void setHp(double hp) {
-        this.hp = hp;
-    }
-}
-
-public class Car {
-    private String brand;
-    private String colour;
-    private String type;
-
-    // Early Instantiation: Engine object is created automatically when Car is created
-    private Engine e = new Engine(148.0);
-
-    public Car(String brand, String colour, String type) {
-        this.brand = brand;
-        this.colour = colour;
-        this.type = type;
-    }
-
-    public String getBrand() { return brand; }
-    public void setBrand(String brand) { this.brand = brand; }
-
-    public String getColour() { return colour; }
-    public void setColour(String colour) { this.colour = colour; }
-
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
-
-    public Engine getE() { return e; }
-    public void setE(Engine e) { this.e = e; }
-}
-
-public class CarDriver {
-    public static void main(String[] args) {
-        Car c = new Car("Volvo", "Black", "SUV");
-        // Method Chaining across HAS-A objects:
-        System.out.println(c.getE().getHp()); // Output: 148.0
-    }
+	public void setHp(double hp) {
+		this.hp = hp;
+	}
 }
 ```
 
-### Technique 2: Lazy Instantiation (Using a Helper Method)
-* The dependent object is **NOT** created when the container object is created (its reference stays `null`). Instead, it is created **later on demand** only when a dedicated **Helper Method** is called.
+```java
+package encapsulation;
+
+public class Car {
+	private String brand;
+	private String colour;
+	private String type;
+
+	// Early Instantiation: Engine object is created automatically whenever Car is created
+	private Engine e = new Engine(148.0);
+
+	public Car(String brand, String colour, String type) {
+		super();
+		this.brand = brand;
+		this.colour = colour;
+		this.type = type;
+	}
+
+	public String getBrand() { return brand; }
+	public void setBrand(String brand) { this.brand = brand; }
+
+	public String getColour() { return colour; }
+	public void setColour(String colour) { this.colour = colour; }
+
+	public String getType() { return type; }
+	public void setType(String type) { this.type = type; }
+
+	public Engine getE() { return e; }
+	public void setE(Engine e) { this.e = e; }
+}
+```
 
 ```java
-public class Passport {
-    private String pId;
+package encapsulation;
 
-    public Passport(String pId) {
-        this.pId = pId;
-    }
+public class CarDriver {
+	public static void main(String[] args) {
+		Car c = new Car("BMW", "Matt Grey", "15 Litre");
 
-    public String getpId() { return pId; }
-    public void setpId(String pId) { this.pId = pId; }
+		// Method chaining across HAS-A objects: c.getE() returns Engine -> .getHp() returns 148.0
+		System.out.println(c.getE().getHp());
+	}
 }
+```
+* **Output:**
+```text
+148.0
+```
+
+---
+
+### Technique 2: Lazy Instantiation (Created On-Demand via Helper Method)
+The dependent object (`Passport`) is **NOT** created when the container object (`Person`) is instantiated (`p` starts as `null`). Instead, it is created **later on demand** only when a dedicated **Helper Method** is called.
+
+* **Package:** `encapsulation` *(From your Eclipse project)*
+* **Files:** `Passport.java`, `Person.java`, `PersonDriver.java`
+
+```java
+package encapsulation;
+
+public class Passport {
+	private String pId;
+
+	public Passport(String pId) {
+		this.pId = pId;
+	}
+
+	public String getpId() {
+		return pId;
+	}
+
+	public void setpId(String pId) {
+		this.pId = pId;
+	}
+}
+```
+
+```java
+package encapsulation;
 
 public class Person {
-    private String name;
-    private int age;
-    private String address;
-    private Passport p; // Starts as null (Lazy)
+	private String name;
+	private int age;
+	private String address;
 
-    public Person(String name, int age, String address) {
-        this.name = name;
-        this.age = age;
-        this.address = address;
-    }
+	// Starts as null (Lazy Instantiation)
+	private Passport p;
 
-    // Helper Method for Lazy Instantiation
-    public void createPassport(String pId) {
-        p = new Passport(pId);
-    }
+	public Person(String name, int age, String address) {
+		super();
+		this.name = name;
+		this.age = age;
+		this.address = address;
+	}
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+	// Helper Method: creates Passport only when explicitly requested
+	public void createPassport(String pId) {
+		p = new Passport(pId);
+	}
 
-    public int getAge() { return age; }
-    public void setAge(int age) { this.age = age; }
+	public String getName() { return name; }
+	public void setName(String name) { this.name = name; }
 
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+	public int getAge() { return age; }
+	public void setAge(int age) { this.age = age; }
 
-    public Passport getP() { return p; }
-    public void setP(Passport p) { this.p = p; }
+	public String getAddress() { return address; }
+	public void setAddress(String address) { this.address = address; }
+
+	public Passport getP() { return p; }
+	public void setP(Passport p) { this.p = p; }
 }
+```
+
+```java
+package encapsulation;
 
 public class PersonDriver {
-    public static void main(String[] args) {
-        Person p1 = new Person("Atharva", 23, "Pune");
-        System.out.println(p1.getP()); // Output: null (Passport not created yet)
+	public static void main(String[] args) {
+		Person p1 = new Person("Sahil", 22, "xyz");
+		System.out.println(p1.getP()); // null (Passport not created yet)
 
-        // Trigger Lazy Instantiation via Helper Method
-        p1.createPassport("137xyz");
-        System.out.println(p1.getP());           // Output: Passport@1234 (Reference address)
-        System.out.println(p1.getP().getpId());  // Output: 137xyz
-    }
+		// Trigger Lazy Instantiation
+		p1.createPassport("wejfowkojb545464");
+		System.out.println(p1.getP().getpId());
+	}
 }
+```
+* **Output:**
+```text
+null
+wejfowkojb545464
 ```
 
 ---
@@ -4427,38 +5263,41 @@ public class PersonDriver {
 | Feature | Composition (Strong `HAS-A`) | Aggregation (Weak `HAS-A`) |
 | :--- | :--- | :--- |
 | **Association Strength** | **Strong association** (Part-Of relationship) | **Weak association** (Has-A relationship) |
-| **Lifecycle Dependency** | Content object **cannot exist** without the owning object. Destroying the owner destroys the content. | Content object **can exist independently**. Destroying the container does NOT destroy the content. |
-| **Typical Instantiation** | Usually **Early Instantiation** (created inside owner class) | Usually **Lazy Instantiation** or passed via constructor/setter |
-| **Real-World Example** | **House & Room** (`class House { Room r = new Room(); }`) | **Department & Teacher**, **Phone & SIM** |
+| **Lifecycle Dependency** | Dependent object **cannot exist** without its owner. Destroying the owner destroys the content. | Dependent object **can exist independently**. Destroying the container does NOT destroy the content. |
+| **Typical Instantiation** | Usually **Early Instantiation** (created inside owner) | Usually **Lazy Instantiation** or passed from outside |
+| **Real-World Example** | **House & Room**, **Car & Engine** | **Department & Teacher**, **Phone & SIM** |
 
 ---
 
-## 🎯 Topic 36 — Mock Interview Q&A Bank
+## 5. Common Mistakes & Traps
+
+1. **Calling `p1.getP().getpId()` before Lazy Instantiation runs:**
+   * If `p1.getP()` is `null` and you try to chain `.getpId()` on it before calling `p1.createPassport(...)`, Java throws **`NullPointerException`**! Always check `if (p1.getP() != null)` in real apps.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between Early Instantiation and Lazy Instantiation?**
-> * **Early Instantiation:** The dependent object is created at the exact same time as the depending object (e.g., `Engine e = new Engine();` inside `Car`), ensuring it is always ready to use.
-> * **Lazy Instantiation:** The dependent object is only created when explicitly requested via a helper method (e.g., `p1.createPassport("137xyz")`), saving Heap memory when the dependent object isn't always needed.
+> * **Early Instantiation:** The dependent object is created immediately when the container object is created (`private Engine e = new Engine(148.0);`), so it is always ready to use.
+> * **Lazy Instantiation:** The dependent object stays `null` initially and is created only when explicitly needed via a helper method or setter (`p1.createPassport(...)`), saving memory when the object isn't always required.
 
 **Q2. How do Composition and Aggregation differ in terms of object lifecycle?**
-> In **Composition** (like a `House` and a `Room`), the container owns the content object—if the `House` is destroyed, the `Room` ceases to exist. In **Aggregation** (like a `Department` and a `Teacher`, or a `Phone` and a `SIM`), both objects have independent lifecycles—if the `Department` closes, the `Teacher` still exists.
+> In **Composition** (like a `House` and a `Room`), the container owns the dependent object—destroying the `House` destroys the `Room`. In **Aggregation** (like a `Department` and a `Teacher`, or a `Phone` and a `SIM`), both objects have independent lifecycles—if the `Department` closes, the `Teacher` still exists.
 
-**Q3. Why should you prefer `HAS-A` (Composition/Aggregation) over `IS-A` (Inheritance) when two classes don't share a true parent-child type relationship?**
-> Because `IS-A` tightly couples a subclass to a superclass (and Java only allows single class inheritance), whereas `HAS-A` gives flexible code reuse without exposing internal superclass implementation details.
-
----
----
-
+**Q3. Why should you prefer `HAS-A` (Composition) over `IS-A` (Inheritance) when two classes don't have a true parent–child relationship?**
+> Because `IS-A` tightly couples a child class to its parent (and Java allows extending only one class), whereas `HAS-A` gives flexible code reuse without breaking encapsulation or limiting inheritance.
 # 📌 Topic 37: `IS-A` Relationship & Inheritance
 
 ## 1. Core Concept
-> **`IS-A` Relationship:** A parent–child relationship between two classes where the **parent class** represents a **generalized entity** and the **child class** represents a **specialized entity** (e.g., a **Neurologist IS-A Doctor**).
+> **`IS-A` Relationship:** A parent–child relationship between two types where the **parent class** represents a **generalized entity** and the **child class** represents a **specialized entity** (e.g., a **Neurologist IS-A Doctor**, a **Dog IS-A Animal**).
 
 ```mermaid
 flowchart BT
     CHILD["Child / Subclass / Derived Class:<br/>Neurologist (Specialized Object)<br/>• String surgeon<br/>• neurologySurgery()"] -- "IS-A (extends)" --> PARENT["Parent / Superclass / Base Class:<br/>Doctor (Generalized Object)<br/>• int dlNo<br/>• checkup(), ecg()"]
 ```
 
-> **Inheritance:** The OOP mechanism by which one class (**Subclass / Child / Derived Class**) acquires all accessible properties (variables) and behaviors (methods) of another class (**Superclass / Parent / Base Class**).
+> **Inheritance:** The OOP mechanism by which one class (**Subclass / Child / Derived Class**) acquires all accessible properties (variables) and behaviors (methods) of another class (**Superclass / Parent / Base Class**), enabling **code reusability** and **polymorphism**.
 
 ### How to Achieve Inheritance in Java (2 Keywords)
 1. **`extends`:** Used between **two classes** (`class B extends A`) or **two interfaces** (`interface B extends A`).
@@ -4466,180 +5305,289 @@ flowchart BT
 
 ---
 
-## 2. Member Access Rules & Heap Memory Model (From Notebook)
+## 2. Member Access Rules & Heap Memory Model
 
 ```java
+package isA;
+
 public class A {
-    int a = 10;
+	int a = 10;
 }
 
 public class B extends A {
-    int b = 20;
+	int b = 20;
 }
 
 public class Driver {
-    public static void main(String[] args) {
-        // 1. Subclass Object
-        B b = new B();
-        System.out.println(b.a);          // 10 (Inherited from A)
-        System.out.println(b.b);          // 20 (Own member of B)
-        System.out.println(b.toString()); // Inherited from java.lang.Object!
+	public static void main(String[] args) {
+		// 1. Subclass Object
+		B b = new B();
+		System.out.println(b.a);          // 10 (Inherited from A)
+		System.out.println(b.b);          // 20 (Own member of B)
+		System.out.println(b.toString()); // Inherited from java.lang.Object!
 
-        // 2. Superclass Object
-        A a = new A();
-        System.out.println(a.a);          // 10 (Own member of A)
-        System.out.println(a.toString()); // Inherited from java.lang.Object
-        // System.out.println(a.b);       // ❌ CTE: Superclass reference CANNOT access subclass members!
-    }
+		// 2. Superclass Object
+		A a = new A();
+		System.out.println(a.a);          // 10 (Own member of A)
+		System.out.println(a.toString()); // Inherited from java.lang.Object
+		// System.out.println(a.b);       // ❌ CTE: Superclass CANNOT access subclass members!
+	}
 }
 ```
 
-### Heap Object Structure for `B b = new B();` (`0x1`)
-When you instantiate the subclass `B`, the JVM allocates a **single combined object (`0x1`)** in Heap memory that contains:
-1. `java.lang.Object` members (default root superclass of every Java class)
-2. `class A` non-static members (`a = 10`)
-3. `class B` non-static members (`b = 20`)
+### Visual Heap Structure for `B b = new B();` (`0x1`)
+When you create a subclass object `new B()`, the JVM allocates **one single combined object** in Heap memory layered from root superclass to subclass:
+
+```mermaid
+flowchart TB
+    subgraph HEAP ["Single Combined Heap Object (0x1) for 'new B()'"]
+        L1["java.lang.Object members (toString(), equals(), etc.)"]
+        L2["Class A members (int a = 10)"]
+        L3["Class B members (int b = 20)"]
+    end
+```
 
 ### Access Summary Rules
-* With a **Subclass object reference (`b`)**, you can access **both** parent class (`static` & `non-static`) and child class members.
-* With a **Subclass name (`B.staticVar`)**, you can access `static` members of the parent class.
-* With a **Superclass reference (`a`)**, you **cannot** access members declared in the subclass (`a.b` $
-ightarrow$ **CTE**).
-* **What CANNOT be inherited?** `private` members (not visible outside their class) and **Constructors** (not class members—they are invoked via `super()`).
+* **Subclass object (`b`):** Can access **both** parent members (`static` & `non-static`) and child members.
+* **Subclass name (`B.staticVar`):** Can access `static` members inherited from the parent class.
+* **Superclass object/reference (`a`):** Can access **only** its own (and parent `Object`) members—**never** child members (`a.b` $\rightarrow$ Compile-Time Error).
+
+### What CANNOT Be Inherited?
+1. **`private` members** of the parent class *(invisible outside the parent class—accessible only if the parent provides `public`/`protected` getters/setters)*.
+2. **Constructors** *(not class members; instead, parent constructors are invoked by the child constructor using `super()`)*.
 
 ---
 
-## 🎯 Topic 37 — Mock Interview Q&A Bank
+## 3. Common Mistakes & Traps
+
+1. **Assuming `new B()` creates two separate objects in Heap (one for `A` and one for `B`):**
+   * **False!** It creates **one combined object** in Heap containing both `A` and `B` non-static members.
+2. **Trying to access a child field using a parent object/reference:**
+   * `A a = new A(); System.out.println(a.b);` $\rightarrow$ Compile-Time Error (`A` knows nothing about `B`).
+3. **Using `IS-A` when `HAS-A` makes more sense:**
+   * `Car extends Engine` is bad design because a Car is **not** an Engine—a Car **HAS-A** Engine!
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the default superclass of every class in Java?**
-> **`java.lang.Object`** is the implicit root superclass of every predefined and user-defined class in Java, which is why every object automatically has methods like `toString()`, `equals()`, and `hashCode()`.
+> **`java.lang.Object`** is the implicit root superclass of every predefined and user-defined class in Java, which is why every object automatically inherits methods like `toString()`, `equals()`, and `hashCode()`.
 
 **Q2. Are Constructors inherited in Java?**
-> **No!** Constructors are **not** inherited because they are special initializers belonging to their specific class name, not regular class members. However, a subclass constructor automatically calls its parent class constructor using **`super()`**.
+> **No!** Constructors are **not** inherited because they are special initializers named after their own specific class. However, a subclass constructor automatically invokes its parent class constructor via **`super()`**.
 
 **Q3. Can a Subclass access `private` variables or methods of its Superclass?**
-> **No.** `private` members are strictly visible only inside the class where they are declared. A subclass can only interact with `private` superclass fields if the superclass provides `public` or `protected` getters/setters.
+> **No.** `private` members are strictly visible only inside the class where they are declared. A subclass can only interact with `private` superclass data if the superclass exposes `public` or `protected` methods (getters/setters).
 
----
----
-
+**Q4. When you create an object of a subclass (`new B()`), how many objects are created in Heap memory?**
+> **Only ONE object** is created in Heap memory, containing the combined instance layers of `Object`, `A`, and `B`.
 # 📌 Topic 38: `super()` Statement vs. `super` Keyword
 
 ## 1. Call to `super()` Statement
-> **`super()` Statement:** A constructor-calling statement used inside a subclass constructor to invoke the **immediate parent class constructor**, loading and initializing parent class non-static members inside the subclass object.
+> **`super()` Statement:** A constructor-calling statement written inside a subclass constructor to invoke the **immediate parent class constructor**, ensuring parent class non-static fields are initialized inside the child object.
 
-### The 4 Characteristics of `super()` (From Notebook)
-1. **Constructor-Only:** `super()` can **only** be written inside a **constructor body**.
-2. **Must Be First Instruction:** `super(...)` **must be the very first line** inside a constructor.
-3. **Mutually Exclusive with `this()`:** You **cannot** use both `super()` and `this()` inside the same constructor because both demand to be the first statement.
+### The 4 Characteristics of `super()`
+1. **Constructor-Only:** `super(...)` can **only** be used inside a **constructor body** (never in a normal method).
+2. **Must Be First Instruction:** `super(...)` **must be the very first statement** inside the constructor.
+3. **Mutually Exclusive with `this()`:** You **cannot** use both `super()` and `this()` in the same constructor because both demand to be line 1.
 4. **Implicit vs. Explicit:**
-   * If you do not write `super()` or `this()`, the **compiler automatically inserts `super();`** (no-arg) as the first line.
-   * If the parent class has **only parameterized constructors** (no no-arg constructor), the programmer **must explicitly write `super(args...);`** in the child constructor, otherwise compilation fails!
+   * If you write neither `super(...)` nor `this(...)`, the **compiler automatically inserts `super();`** (no-arg) as the first line.
+   * **Trap:** If the parent class defines **only parameterized constructors** (no no-arg constructor), the child constructor **must explicitly write `super(args...);`**, otherwise compilation fails!
 
-### Complete Code Example: `Person` & `Student` Constructor Chaining (From Notebook)
+---
+
+## 2. Practical Implementation in Eclipse: `super()` Chaining (`isA/Person.java`, `Student.java`, `StudentDriver.java`)
+
+### File 1: Parent Class (`isA/Person.java`)
+* **Package:** `isA`
+* **File:** `Person.java`
+
 ```java
+package isA;
+
 public class Person {
-    String name;
-    int age;
+	String name;
+	int age;
 
-    public Person() {
-        super(); // Calls Object()
-    }
+	public Person() {
+		super(); // Calls Object()
+	}
 
-    public Person(String name, int age) {
-        super();
-        this.name = name;
-        this.age = age;
-    }
+	public Person(String name, int age) {
+		super();
+		this.name = name;
+		this.age = age;
+	}
 }
+```
+
+### File 2: Child Class (`isA/Student.java`)
+* **Package:** `isA`
+* **File:** `Student.java`
+
+```java
+package isA;
 
 public class Student extends Person {
-    int rollNo;
-    String schoolName;
-    char sec;
+	int rollNo;
+	String schoolName;
+	char sec;
 
-    public Student() {
-        super(); // Calls Person()
-    }
+	public Student() {
+		super(); // Calls Person()
+	}
 
-    public Student(String name, int age, int rollNo, String schoolName, char sec) {
-        super(name, age); // Explicitly calls Person(String, int) to initialize parent fields!
-        this.rollNo = rollNo;
-        this.schoolName = schoolName;
-        this.sec = sec;
-    }
+	public Student(String name, int age, int rollNo, String schoolName, char sec) {
+		super(name, age); // Calls Person(String, int) to initialize parent fields!
+		this.rollNo = rollNo;
+		this.schoolName = schoolName;
+		this.sec = sec;
+	}
 }
+```
+
+### File 3: Driver Class (`isA/StudentDriver.java`)
+* **Package:** `isA`
+* **File:** `StudentDriver.java`
+
+```java
+package isA;
 
 public class StudentDriver {
-    public static void main(String[] args) {
-        Student s1 = new Student("Sheela", 23, 123, "ABC", 'a');
-        System.out.println(s1.name + " | " + s1.age + " | " + s1.rollNo + " | " + s1.schoolName + " | " + s1.sec);
-    }
+	public static void main(String[] args) {
+		Student s1 = new Student("Sahil", 22, 49, "NHITM", 'a');
+		System.out.println(s1.name + " | " + s1.age + " | " + s1.rollNo + " | " + s1.schoolName + " | " + s1.sec);
+	}
 }
+```
+* **Output:**
+```text
+Sahil | 22 | 49 | NHITM | a
+```
+
+### Constructor Chaining Flow (`new Student(...)`)
+
+```mermaid
+sequenceDiagram
+    participant Main as main(): new Student(...)
+    participant Stu as Student(name, age, rollNo, ...)
+    participant Per as Person(name, age)
+    participant Obj as Object()
+
+    Main->>Stu: Invokes Student constructor
+    Stu->>Per: 1st line: super(name, age)
+    Per->>Obj: 1st line: super()
+    Obj-->>Per: Returns
+    Note over Per: Sets this.name & this.age
+    Per-->>Stu: Returns
+    Note over Stu: Sets rollNo, schoolName, sec
+    Stu-->>Main: Returns initialized Student object!
 ```
 
 ---
 
-## 2. The `super` Keyword
-> **`super` Keyword:** A predefined non-static reference variable used inside a **subclass non-static context** (non-static method or constructor) to directly access **parent class members** (`super.variable` or `super.method()`), especially when the child class defines a variable or overridden method with the **exact same name** (shadowing).
+## 3. The `super` Keyword
+> **`super` Keyword:** A predefined non-static reference variable used inside a **subclass non-static context** (non-static method or constructor) to directly access **immediate parent class members** (`super.variable` or `super.method()`), especially when a child class defines a variable or method with the **exact same name** (shadowing/overriding).
 
-### Code Example: Resolving Variable Shadowing Across Inheritance (From Notebook)
+### Practical Implementation in Eclipse (`isA/A.java`, `B.java`, `Driver.java`)
+* **Package:** `isA`
+* **Files:** `A.java`, `B.java`, `Driver.java`
+
 ```java
-class A {
-    int age = 20;
+package isA;
+
+public class A {
+	static int p = 500;
+	int age = 40;
+	int a = 10;
+
+	public A() {
+		super();
+	}
 }
+```
 
-class B extends A {
-    int age = 40; // Shadows parent class 'age'
+```java
+package isA;
 
-    public void printAge() {
-        System.out.println(age);       // Output: 40 (Subclass 'age')
-        System.out.println(super.age); // Output: 20 (Superclass 'age' accessed via super)
-    }
+public class B extends A {
+	static int p = 1500;
+	int age = 78; // Shadows parent's 'age'
+	int b = 20;
 
-    public static void main(String[] args) {
-        B obj = new B();
-        obj.printAge();
-    }
+	public B() {
+		super();
+	}
+
+	public void printAge() {
+		System.out.println(age);       // 78  (Subclass 'age')
+		System.out.println(super.age); // 40  (Parent class 'age' accessed via super)
+		System.out.println(a);         // 10  (Inherited directly from A)
+		System.out.println(B.p);       // 1500 (Static variable of B)
+	}
 }
+```
+
+```java
+package isA;
+
+public class Driver {
+	public static void main(String[] args) {
+		B b1 = new B();
+		System.out.println(b1.b);
+		System.out.println(b1.a);
+		b1.printAge();
+	}
+}
+```
+* **Output:**
+```text
+20
+10
+78
+40
+10
+1500
 ```
 
 ---
 
-## 3. Master Comparison Tables (From Notebook)
+## 4. Master Comparison Tables
 
 ### Table A: `super` Keyword vs. `super()` Statement
 
 | Feature | `super` Keyword | `super()` Statement |
 | :--- | :--- | :--- |
-| **Definition** | Reference variable pointing to the immediate parent class instance context. | Constructor-calling statement used to invoke the immediate parent class constructor. |
-| **What It Accesses** | Calls parent class **variables** (`super.x`) and **methods** (`super.m1()`). | Calls parent class **constructors only** (`super()` / `super(args)`). |
-| **Position in Body** | Can be used **at any line** inside a subclass non-static method or constructor. | **Must be the first statement** inside a subclass constructor. |
-| **If Omitted** | Nothing happens automatically (child members shadow parent members). | Compiler **automatically inserts `super();`** (no-arg call) as the first line. |
+| **Definition** | Reference variable pointing to the immediate parent class instance context | Constructor-calling statement invoking the immediate parent class constructor |
+| **What It Accesses** | Parent **variables** (`super.age`) & **methods** (`super.m1()`) | Parent **constructors only** (`super()` / `super(args)`) |
+| **Position in Body** | Can be placed **on any line** inside a subclass non-static method or constructor | **Must be the first statement** inside a subclass constructor |
+| **If Omitted** | Child members shadow parent members | Compiler **automatically inserts `super();`** on line 1 |
 
 ### Table B: `super()` Statement vs. `this()` Statement
 
 | Feature | `super()` | `this()` |
 | :--- | :--- | :--- |
-| **Purpose** | Calls the **parent class** constructor. | Calls another constructor in the **same class**. |
-| **Scope** | Refers to the **superclass**. | Refers to the **current class**. |
-| **Usage** | Used inside a **subclass constructor** (requires Inheritance). | Used inside **any constructor of the same class** (no inheritance needed). |
-| **Position** | **Must be the first statement** in the constructor. | **Must be the first statement** in the constructor. |
-| **Parameters** | Can pass arguments to match a parent parameterized constructor. | Can pass arguments to match an overloaded constructor in the same class. |
-| **Constructor Chaining** | Chains **upward** to the parent class constructor. | Chains **horizontally** to another constructor in the same class. |
+| **Purpose** | Calls the **immediate parent class** constructor | Calls another constructor of the **same class** |
+| **Requires Inheritance?** | Yes (subclass calling superclass) | No (works within the same class) |
+| **Position** | **Must be the first statement** in constructor | **Must be the first statement** in constructor |
+| **Chaining Direction** | Chains **upward** to superclass | Chains **horizontally** within same class |
 
 ---
 
-## 🎯 Topic 38 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. Can we use the `super` keyword inside `main()` or any `static` method?**
-> **No!** Just like `this`, `super` is a non-static reference tied to an object instance. Using `super` inside a `static` method throws a **Compile-Time Error** (`non-static variable super cannot be referenced from a static context`).
+> **No!** Just like `this`, `super` is a non-static reference tied to an active object instance. Using `super` inside a `static` method throws a **Compile-Time Error** (`non-static variable super cannot be referenced from a static context`).
 
-**Q2. What happens if `class A` defines `public A(int x)` (and no no-arg constructor), and `class B extends A` does not define any constructor?**
-> Compilation fails with a **Compile-Time Error**! Because `B` has no constructor, the compiler inserts a default constructor `B() { super(); }`, which tries to call a no-arg `A()` constructor that does not exist in `class A`.
+**Q2. What happens if `class A` defines `public A(int x)` (with NO no-arg constructor), and `class B extends A` defines no constructors?**
+> Compilation fails with a **Compile-Time Error**! Because `B` has no constructor, `javac` inserts a default constructor `B() { super(); }`, which attempts to call a no-arg `A()` constructor that does not exist in `class A`.
 
-**Q3. Can we use `super.super.age` in Multilevel Inheritance (`C extends B extends A`) to reach grandparent `A`?**
-> **No!** Java strictly forbids `super.super` (`<identifier> expected` Compile-Time Error) because bypassing an immediate parent class breaks encapsulation.
+**Q3. Can we write `super.super.age` in Multilevel Inheritance (`C extends B extends A`) to reach grandparent `A`?**
+> **No!** Java strictly forbids `super.super` (`<identifier> expected` Compile-Time Error) to prevent bypassing immediate parent encapsulation.
+
+**Q4. Can a subclass constructor call `super()` and `this()` together?**
+> **No.** Both statements must occupy the very first line of the constructor, so they can never appear together inside the same constructor.
 
 # 📌 Topic 39: Types of Inheritance & The Diamond Problem
 
@@ -4663,10 +5611,7 @@ class B extends A { }
 ```
 
 ### 2. Multilevel Inheritance
-* A chain of inheritance where a subclass acts as a superclass for another subclass (`A` $
-ightarrow$ `B` $
-ightarrow$ `C` $
-ightarrow$ `D`).
+* A chain of inheritance where a subclass acts as a parent for another subclass (`A` $\rightarrow$ `B` $\rightarrow$ `C` $\rightarrow$ `D`).
 ```java
 class A { }
 class B extends A { }
@@ -4685,16 +5630,16 @@ class C extends A { }
 ---
 
 ## 2. Multiple & Hybrid Inheritance — Why Classes Fail (The Diamond Problem)
-* **Multiple Inheritance:** One subclass inheriting from **two or more immediate superclasses** at the same time.
-* **Hybrid Inheritance:** Any combination of two or more types of inheritance (such as Hierarchical + Multiple).
+* **Multiple Inheritance:** One child class inheriting from **two or more immediate parent classes** at the same time (`class C extends A, B` ❌).
+* **Hybrid Inheritance:** Any combination of two or more inheritance types (e.g., Hierarchical + Multiple).
 
 ```mermaid
 flowchart TD
     subgraph DIAMOND ["The Diamond Problem (Multiple Inheritance via Classes)"]
         OBJ["Object / Root Class<br/>m1()"]
-        P1["Parent Class A<br/>overrides m1()"]
-        P2["Parent Class B<br/>overrides m1()"]
-        CH["Child Class C extends A, B ❌<br/>Which m1() & which super() to call?"]
+        P1["Parent Class A<br/>defines m1()"]
+        P2["Parent Class B<br/>defines m1()"]
+        CH["Child Class C extends A, B ❌<br/>Ambiguity: Which m1() & which super() runs?"]
         OBJ --> P1
         OBJ --> P2
         P1 --> CH
@@ -4703,30 +5648,45 @@ flowchart TD
 ```
 
 ### Why Java Does NOT Support Multiple / Hybrid Inheritance Using Classes
-1. **The Diamond Problem (Method Ambiguity):** If both parent classes (`A` and `B`) define a method with the same signature (e.g., `m1()`), and child class `C` calls `m1()`, the compiler/JVM faces **ambiguity** over which parent's implementation to execute.
-2. **Constructor Chaining Ambiguity:** When `super();` executes inside `C()`'s constructor, the JVM wouldn't know which immediate parent constructor (`A()` or `B()`) to invoke first.
-3. **Java's Solution:** Java achieves **Multiple Inheritance** and **Hybrid Inheritance** cleanly using **Interfaces** (`class C implements InterfaceA, InterfaceB`) because interfaces do not have constructors and methods only provide specifications (or explicit `InterfaceName.super.method()` resolution for default methods).
+1. **Method Ambiguity (The Diamond Problem):** If both parent classes (`A` and `B`) define a method `m1()` with different bodies, and child `C` inherits both, calling `c.m1()` creates **ambiguity**—the JVM wouldn't know which parent's version to execute!
+2. **Constructor Chaining Ambiguity:** When `super();` runs inside `C()`'s constructor, the JVM wouldn't know whether to call `A()` or `B()` first.
+3. **Java's Solution:** Java achieves **Multiple Inheritance** and **Hybrid Inheritance** cleanly using **Interfaces** (`class C implements InterfaceA, InterfaceB`) because interfaces have **no constructors**, and methods only provide contracts (covered in Interfaces).
 
 ---
 
-## 🎯 Topic 39 — Mock Interview Q&A Bank
+## 3. Summary Table & Cyclic Inheritance Trap
+
+| Inheritance Type | Supported with `class`? | Supported with `interface`? |
+| :--- | :---: | :---: |
+| **1. Single-Level** | ✅ Yes | ✅ Yes |
+| **2. Multilevel** | ✅ Yes | ✅ Yes |
+| **3. Hierarchical** | ✅ Yes | ✅ Yes |
+| **4. Multiple** | ❌ No *(Diamond Problem)* | ✅ Yes (`implements A, B`) |
+| **5. Hybrid** | ❌ No *(via classes)* | ✅ Yes *(via interfaces)* |
+
+### Cyclic Inheritance Trap (Illegal)
+A class **cannot extend itself** (`class A extends A`) or form a cycle (`class A extends B` and `class B extends A`). Java immediately throws a **`cyclic inheritance`** Compile-Time Error.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. If `class B extends A`, does `B` inherit directly from `Object` as well? Isn't that Multiple Inheritance?**
-> **No!** When `class B extends A`, `class A` implicitly extends `Object`, making it **Multilevel Inheritance** (`Object` $
-ightarrow$ `A` $
-ightarrow$ `B`), NOT Multiple Inheritance. A class only inherits directly from `Object` when it does not explicitly `extend` any other class.
+> **No!** When `class B extends A`, `class A` implicitly extends `Object`, making it **Multilevel Inheritance** (`Object` $\rightarrow$ `A` $\rightarrow$ `B`), NOT Multiple Inheritance. A class inherits directly from `Object` only when it does not explicitly `extend` any other class.
 
-**Q2. Since Java 8 introduced `default` methods with bodies inside Interfaces, can the Diamond Problem happen with Interfaces now?**
-> **Yes**, if a class implements two interfaces that both define the exact same `default` method signature. However, Java forces the implementing class to **explicitly override that method** and resolve the conflict using `InterfaceA.super.methodName();`, preventing any silent ambiguity.
+**Q2. Why doesn't Java support Multiple Inheritance using classes?**
+> To avoid **The Diamond Problem** (ambiguity when two parent classes define the same method signature) and **constructor chaining ambiguity** (which parent `super()` constructor to run first).
 
----
----
+**Q3. How does Java achieve Multiple Inheritance?**
+> Through **Interfaces**, using the `implements` keyword (`class SmartPhone implements Camera, MusicPlayer`).
 
+**Q4. Since Java 8 introduced `default` methods with bodies inside Interfaces, can the Diamond Problem happen with Interfaces now?**
+> **Yes**, if a class implements two interfaces that both define the exact same `default` method signature. Java forces the implementing class to **explicitly override that method** and choose which one to call using `InterfaceA.super.methodName();`, eliminating silent ambiguity.
 # 📌 Topic 40: Non-Primitive Type Casting (Upcasting & Downcasting)
 
-## 1. Core Concept & Requirement
-> **Non-Primitive Type Casting (Derived / Object Casting):** The process of converting a reference variable from one non-primitive type into another non-primitive type.
-> * **Mandatory Prerequisite:** Non-primitive type casting is possible **ONLY when there is an `IS-A` (Inheritance) relationship** between the two types! (Casting between unrelated classes causes a Compile-Time Error.)
+## 1. Core Concept & Mandatory Prerequisite
+> **Non-Primitive Type Casting (Derived / Object Casting):** Converting a reference variable from one class/interface type into another class/interface type.
+> * **Mandatory Prerequisite:** Non-primitive type casting is possible **ONLY when an `IS-A` (Inheritance) relationship exists** between the two types! Casting between unrelated classes throws a Compile-Time Error.
 
 ```mermaid
 flowchart TD
@@ -4737,158 +5697,167 @@ flowchart TD
 ---
 
 ## 2. Upcasting (Generalization)
-> **Upcasting:** Storing the memory reference of a **Subclass (Child) object** inside a **Superclass (Parent) reference variable**.
-> * **Ways to Achieve:** Can be done **Implicitly** (`Person p = s;` or `Person p = new Student();`) or **Explicitly** (`Person p = (Person) s;`).
+> **Upcasting:** Storing the reference of a **Subclass (Child) object** inside a **Superclass (Parent) reference variable**.
+> * **How to Do It:** **Implicitly** (`Person p = new Student();` or `Person p = s;`) or **Explicitly** (`Person p = (Person) s;`).
 
 ### Crucial Rule of Upcasting (Member Visibility)
-* **Once upcasted, you CANNOT access child-specific members** using the parent reference variable—only members declared in the **parent class** (and its superclasses like `Object`) are accessible!
+* **Once upcasted, you CANNOT access child-specific members** through the parent reference variable—only members declared in the **parent class** (and its superclasses like `Object`) are visible!
 
-### Code & Memory Trace (From Notebook)
+### Why Do We Need Upcasting? (Generalized Container)
+Upcasting lets a **single parent-type variable or method parameter** hold **any subclass object** dynamically!
 
-#### Example 1: `Person` & `Student` Upcasting
-```java
-class Person {
-    String name;
-}
-
-class Student extends Person {
-    int id;
-}
-
-public class UpcastDemo {
-    public static void main(String[] args) {
-        Student s = new Student();          // s holds 0x1
-        Person p = s;                       // Upcasting (Implicit): p also holds 0x1
-
-        System.out.println(p.name);         // ✅ Accessible (member of Person)
-        // System.out.println(p.id);        // ❌ CTE: cannot find symbol 'id' in Person!
-    }
-}
-```
-
-#### Example 2: Multilevel Upcasting (`Object` $
-ightarrow$ `Animal` $
-ightarrow$ `Dog` $
-ightarrow$ `GermanShepherd`)
-```java
-public class Animal {
-    int a = 100;
-}
-
-public class Dog extends Animal {
-    int d = 200;
-}
-
-public class GermanShepherd extends Dog {
-    int g = 300;
-}
-
-public class Test {
-    public static void main(String[] args) {
-        // 1. Subclass Reference (Full visibility)
-        GermanShepherd g1 = new GermanShepherd();
-        System.out.println(g1.toString());  // ✅ Object
-        System.out.println(g1.a);           // ✅ Animal (100)
-        System.out.println(g1.d);           // ✅ Dog (200)
-        System.out.println(g1.g);           // ✅ GermanShepherd (300)
-
-        // 2. Upcasted to Animal (Only Object & Animal members visible)
-        Animal a1 = g1;
-        System.out.println(a1.toString());  // ✅ Object
-        System.out.println(a1.a);           // ✅ Animal (100)
-        // System.out.println(a1.d);        // ❌ CTE
-        // System.out.println(a1.g);        // ❌ CTE
-
-        // 3. Upcasted to Object (Only Object members visible)
-        Object o1 = new Dog();
-        System.out.println(o1.toString());  // ✅ Object
-        // System.out.println(o1.a);        // ❌ CTE
-        // System.out.println(o1.d);        // ❌ CTE
-        // System.out.println(o1.g);        // ❌ CTE
-    }
-}
-```
-
-### Purpose of Upcasting: Creating a Generalized Container (From Notebook)
-Upcasting allows a **single parent-type reference variable** (or method parameter/array) to hold **any subclass object** dynamically!
 ```mermaid
 flowchart LR
     M["Mini@123"] --> C["Cab c;<br/>(Generalized Container)"]
-    S["Sedan@123"] --> C
-    U["SUV@123"] --> C
+    S["Sedan@456"] --> C
+    U["SUV@789"] --> C
 ```
-*(For example, `Cab c;` in an Ola/Uber app can hold `new Mini()`, `new Sedan()`, or `new SUV()` depending on what the rider books!)*
+*(For example, a single `Cab c;` container can hold `new Mini()`, `new Sedan()`, or `new SUV()` depending on which cab the user selects!)*
+
+### Practical Implementation in Eclipse (`nonprimitiveTypeCasting/Test.java`)
+*(Note: In your Eclipse package `nonprimitiveTypeCasting`, the subclass file is named `GermalShepherd.java`.)*
+
+```java
+package nonprimitiveTypeCasting;
+
+public class Animal {
+	int a = 10;
+}
+
+public class Dog extends Animal {
+	int d = 20;
+}
+
+public class GermalShepherd extends Dog {
+	int g = 30;
+}
+```
+
+* **Package:** `nonprimitiveTypeCasting`
+* **File:** `Test.java`
+
+```java
+package nonprimitiveTypeCasting;
+
+public class Test {
+
+	public static void main(String[] args) {
+		// 1. Subclass Reference (Full visibility: Object + Animal + Dog + GermalShepherd)
+		GermalShepherd g1 = new GermalShepherd();
+		System.out.println(g1.toString()); // Object class
+		System.out.println(g1.a);          // Animal class (10)
+		System.out.println(g1.d);          // Dog class (20)
+		System.out.println(g1.g);          // GermalShepherd class (30)
+
+		// 2. Upcasted to Animal (Only Object & Animal members visible!)
+		Animal a1 = g1;
+		System.out.println(a1.toString()); // Object class
+		System.out.println(a1.a);          // Animal class (10)
+		// System.out.println(a1.d);       // ❌ CTE: d is hidden behind Animal reference
+		// System.out.println(a1.g);       // ❌ CTE: g is hidden behind Animal reference
+
+		// 3. Upcasted to Object (Only Object members visible!)
+		Object o1 = new Dog();
+		System.out.println(o1.toString()); // Object class
+		// System.out.println(o1.a);       // ❌ CTE
+		// System.out.println(o1.d);       // ❌ CTE
+	}
+}
+```
 
 ---
 
 ## 3. Downcasting, `ClassCastException` & `instanceof` Operator
 
 ### A. What is Downcasting?
-> **Downcasting:** Converting an upcasted **Parent reference variable** back into a **Child reference type** so we can regain access to child-specific members.
-* **Mandatory Syntax:** Downcasting **cannot** be done implicitly by the compiler; it **must be performed explicitly** using the type cast operator:
+> **Downcasting:** Converting an upcasted **Parent reference variable** back into a **Child reference type** to regain access to child-specific members.
+* **Mandatory Syntax:** Downcasting is **never implicit**—it **must be performed explicitly** using `(ChildClass)`:
   ```java
-  A a1 = new B();       // Upcasting
-  // System.out.println(a1.b); // ❌ CTE (child member hidden)
+  Animal a = new Dog(); // Upcasting
+  // System.out.println(a.d); // ❌ CTE
 
-  B b1 = (B) a1;        // Explicit Downcasting
-  System.out.println(b1.b);    // ✅ CTS & Executes!
+  Dog d = (Dog) a;            // Explicit Downcasting
+  System.out.println(d.d);    // ✅ Prints 20!
   ```
 
 ### B. `ClassCastException` (Runtime Trap)
-> **`ClassCastException`:** An unchecked runtime exception (`java.lang.ClassCastException`) thrown by the JVM when we try to downcast a reference to a subclass type, **but the actual Heap object does NOT contain an instance of that target subclass**.
+> **`ClassCastException`:** A runtime exception (`java.lang.ClassCastException`) thrown by the JVM when you try to downcast a parent reference to a subclass type, **but the actual Heap object does NOT contain an instance of that subclass**.
 
 ```java
-class A { }
-class B extends A { }
-class C extends B { }
+Animal a = new Animal(); // Heap object contains ONLY [Object, Animal] — NO Dog!
+Dog d = (Dog) a;         // ✅ Compiles (Dog IS-A Animal),
+                         // ❌ THROWS ClassCastException at Runtime!
+```
 
-public class CastTrap {
-    public static void main(String[] args) {
-        A a = new B();          // Heap object 0x1 contains ONLY [Object, A, B] — NO C!
-        C c = (C) a;            // ✅ Compiles (CTS) because C IS-A A,
-                                // ❌ THROWS ClassCastException at Runtime!
-    }
+### C. Safe Downcasting Using `instanceof` Operator
+> **`instanceof` Operator:** A binary relational operator that checks at runtime whether an object reference actually points to an instance of the specified class (or its subclasses), returning `true` or `false`.
+
+* **Syntax:** `objectRef instanceof ClassName`
+
+### Practical Implementation in Eclipse (`nonprimitiveTypeCasting/Driver.java`)
+* **Package:** `nonprimitiveTypeCasting`
+* **File:** `Driver.java`
+
+```java
+package nonprimitiveTypeCasting;
+
+public class Driver {
+
+	// Generalized method accepting ANY object via Upcasting to Object
+	public static void print(Object o) {
+		System.out.println(o.toString());
+
+		// Safe Downcasting using instanceof prevents ClassCastException!
+		if (o instanceof Animal) {
+			Animal a = (Animal) o;
+			System.out.println(a.a);
+		}
+		if (o instanceof Dog) {
+			Dog d = (Dog) o;
+			System.out.println(d.d);
+		}
+		if (o instanceof GermalShepherd) {
+			GermalShepherd g = (GermalShepherd) o;
+			System.out.println(g.g);
+		}
+	}
+
+	public static void main(String[] args) {
+		print(new Dog()); // Prints toString(), 10, 20 (safely skips GermalShepherd!)
+	}
 }
 ```
 
-### C. Avoiding `ClassCastException` with `instanceof` Operator
-> **`instanceof` Operator:** A binary relational operator that checks at runtime whether an object reference points to an instance of a specified class/interface (or its subclasses), returning a `boolean` (`true` or `false`).
+---
 
-* **Syntax:** `object_reference instanceof ClassName`
+## 4. Upcasting vs. Downcasting Summary
 
-```java
-A a = new B();
-System.out.println(a instanceof Object); // true
-System.out.println(a instanceof A);      // true
-System.out.println(a instanceof B);      // true
-System.out.println(a instanceof C);      // false (Heap object does not have C!)
-
-// Safe Downcasting Pattern:
-if (a instanceof C) {
-    C c = (C) a; // Safely skipped because condition is false!
-}
-```
+| Feature | Upcasting | Downcasting |
+| :--- | :--- | :--- |
+| **Direction** | Child reference $\rightarrow$ Parent reference | Parent reference $\rightarrow$ Child reference |
+| **Implicit or Explicit?** | **Implicit** (or optional explicit) | **Explicit ONLY** via `(ChildType)` |
+| **Member Access** | Loses access to child-specific members | Regains access to child-specific members |
+| **Risk of `ClassCastException`?** | ❌ **Never** (always safe) | ✅ **Yes** (if Heap object isn't an instance of target child) |
 
 ---
 
-## 🎯 Topic 40 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
-**Q1. If `A a = new B();`, does upcasting create a new object or modify the existing Heap object?**
-> **Neither!** Upcasting only changes the **type of the reference variable** (`A`) in Stack memory. The physical object in Heap memory remains untouched as a `B` instance (`0x1`).
+**Q1. If `Animal a = new Dog();`, does upcasting create a new object or modify the existing Heap object?**
+> **Neither!** Upcasting only changes the **reference variable type** (`Animal`) in Stack memory. The physical object in Heap memory remains untouched as a `Dog` instance.
 
-**Q2. Why does `C c = (C) a;` compile without errors when `A a = new B();`, yet crash at runtime?**
-> At **compile time**, the compiler only checks the declared reference types (`A` and `C`)—since `C` is a subclass of `A`, downcasting `A` to `C` is legally possible. At **runtime**, the JVM inspects the actual Heap object (`new B()`) and throws `ClassCastException` when it sees `B` is not a `C`.
+**Q2. Why does `GermalShepherd g = (GermalShepherd) a;` compile without errors when `Animal a = new Dog();`, yet crash at runtime?**
+> At **compile time**, the compiler only verifies whether `GermalShepherd` has an `IS-A` relationship with `Animal`—which is true. At **runtime**, the JVM inspects the actual Heap object (`new Dog()`), sees it does not contain `GermalShepherd`, and throws **`ClassCastException`**.
 
-**Q3. What does `null instanceof Object` return?**
-> It always returns **`false`** (never throws `NullPointerException`).
+**Q3. How do you prevent `ClassCastException` during downcasting?**
+> Always guard the downcast with an **`instanceof`** check (`if (a instanceof Dog) { Dog d = (Dog) a; }`).
 
----
----
-
+**Q4. What does `null instanceof Object` return?**
+> It always returns **`false`** (it never throws a `NullPointerException`).
 # 📌 Topic 41: Polymorphism, Method Overriding & Runtime Binding
 
 ## 1. Polymorphism Overview
-> **Polymorphism:** Derived from two Greek words—**Poly** (*Many*) and **Morphs** (*Forms*). It is the ability of an entity (method or object) to exhibit **multiple behaviors** under the same name.
+> **Polymorphism:** Derived from two Greek words—**Poly** (*Many*) and **Morphs** (*Forms*). It is the ability of a single method or object reference to take **multiple forms / behaviors**.
 
 ```mermaid
 flowchart TD
@@ -4900,110 +5869,187 @@ flowchart TD
 
 ---
 
-## 2. Method Overriding & Rules
-> **Method Overriding:** The process of inheriting a non-static method from a superclass and **providing a new implementation (body)** for it inside the subclass while keeping the method declaration the same.
+## 2. Method Overriding & Its Rules
+> **Method Overriding:** Inheriting a non-static method from a parent class (superclass) and **providing a new implementation body** for it in the child class (subclass) while keeping the method declaration the same.
+
+* **Annotation Tip:** Adding `@Override` above the child method is strongly recommended—it tells the compiler to verify you are genuinely overriding a parent method (catching spelling mistakes at compile time!).
 
 ### Rules to Achieve Method Overriding
 1. **Inheritance (`IS-A`) is mandatory.**
-2. **Same Declaration / Signature:** Method name, formal parameter list, and return type *(or covariant return type)* must match the parent method.
-3. **Visibility Rule:** The access modifier of the overriding method (in the subclass) must have **equal or higher visibility** than the overridden method in the superclass:
-   $$	ext{private (cannot override)} \quad | \quad 	ext{default} \le 	ext{protected} \le 	ext{public}$$
-4. **Methods That CANNOT Be Overridden:**
-   * `private` methods *(not inherited/visible to subclass)*
-   * `static` methods *(bound to class at compile time; redefining them is Method Hiding, not Overriding)*
-   * `final` methods *(explicitly locked against modification)*
-   * Constructors *(not inherited)*
+2. **Same Method Signature:** Method name and formal parameter list must be **identical** to the parent method.
+3. **Return Type Rule:** Must be the **same return type** (for primitives) or a **covariant return type** (a child class of the parent's return type—e.g., parent returns `Animal`, child returns `Dog`).
+4. **Visibility Rule:** The overriding method in the child class must have **equal or higher visibility** than the parent method (never weaker!):
+   $$\text{private (cannot override)} \quad | \quad \text{default} \le \text{protected} \le \text{public}$$
+5. **Methods That CANNOT Be Overridden:**
+   * **`private` methods** *(invisible to child classes)*
+   * **`static` methods** *(bound at compile time to the class; rewriting one in a child is **Method Hiding**, not Overriding)*
+   * **`final` methods** *(explicitly locked against modification)*
+   * **Constructors** *(not inherited)*
 
 ---
 
-## 3. Compile-Time Binding (CTB) vs. Run-Time Binding (RTB) Trace (From Notebook)
-When you invoke an overridden method on an **upcasted reference** (`Animal a1 = new Dog(); a1.sound();`):
-1. **At Compile Time (`CTB`):** The compiler checks the reference type (`Animal`) to verify that `sound()` exists in `Animal` and provisionally binds the call to `Animal.sound()`.
-2. **At Run Time (`RTB` / Dynamic Method Dispatch):** The JVM inspects the **actual object** created in Heap memory (`new Dog()`), overrides the compile-time link, and executes **`Dog`'s `sound()` method**!
+## 3. Compile-Time Binding (CTB) vs. Run-Time Binding (RTB)
+
+When you call an overridden method using an **upcasted parent reference** (`Animal a = new Dog(); a.sound();`):
+1. **At Compile Time (`CTB`):** The compiler (`javac`) checks the **reference type (`Animal`)** to verify `sound()` exists in `Animal` and provisionally binds the call to `Animal.sound()`.
+2. **At Run Time (`RTB` / Dynamic Method Dispatch):** The JVM inspects the **actual Heap object (`new Dog()`)**, overrides the compile-time link, and executes **`Dog`'s `sound()` method**!
+
+### Practical Implementation in Eclipse (`ploymorphism/` Package)
+*(Note: Package name in your Eclipse project is `ploymorphism`.)*
 
 ```java
-class Animal {
-    public void sound() {
-        System.out.println("Animal Sound");
-    }
+package ploymorphism;
+
+public class Animal {
+	public void sound() {
+		System.out.println("Animal sound.");
+	}
 }
 
-class Dog extends Animal {
-    @Override
-    public void sound() {
-        System.out.println("Dog Sound");
-    }
+public class Dog extends Animal {
+	@Override
+	public void sound() {
+		System.out.println("Dog Sound.");
+	}
 }
 
-class Cat extends Animal {
-    @Override
-    public void sound() {
-        System.out.println("Cat Sound");
-    }
+public class Cat extends Animal {
+	@Override
+	public void sound() {
+		System.out.println("Meow Meow");
+	}
 }
 
-class PersianCat extends Cat {
-    @Override
-    public void sound() {
-        System.out.println("Persian Cat Sound");
-    }
+public class PersianCat extends Cat {
+	@Override
+	public void sound() {
+		System.out.println("Meow ghop ghop");
+	}
 }
+```
+
+* **Package:** `ploymorphism`
+* **File:** `Driver.java`
+
+```java
+package ploymorphism;
 
 public class Driver {
-    public static void main(String[] args) {
-        Animal a1 = new Dog();
-        a1.sound(); // CTB -> Animal, RTB -> Dog  => Output: Dog Sound
+	public static void main(String[] args) {
+		Animal a = new Dog();
+		a.sound();  // CTB -> Animal, RTB -> Dog        => Output: Dog Sound.
 
-        Animal a2 = new Cat();
-        a2.sound(); // CTB -> Animal, RTB -> Cat  => Output: Cat Sound
+		Animal a1 = new Cat();
+		a1.sound(); // CTB -> Animal, RTB -> Cat        => Output: Meow Meow
 
-        Animal a3 = new PersianCat();
-        a3.sound(); // CTB -> Animal, RTB -> PersianCat => Output: Persian Cat Sound
-    }
+		Animal a2 = new PersianCat();
+		a2.sound(); // CTB -> Animal, RTB -> PersianCat => Output: Meow ghop ghop
+	}
 }
+```
+
+### Output
+```text
+Dog Sound.
+Meow Meow
+Meow ghop ghop
 ```
 
 ---
 
-## 🎯 Topic 41 — Mock Interview Q&A Bank
+## 4. Method Overloading vs. Method Overriding (Interview Classic)
 
-**Q1. What are the 3 pillars/ingredients required to achieve Run-Time Polymorphism in Java?**
+| Feature | Method Overloading | Method Overriding |
+| :--- | :--- | :--- |
+| **Polymorphism Type** | **Compile-Time** (Static / Early Binding) | **Run-Time** (Dynamic / Late Binding) |
+| **Where It Happens** | Within the **same class** | Between **Parent and Child classes** (`IS-A` required) |
+| **Method Name** | Same | Same |
+| **Parameter List** | **Must be DIFFERENT** | **Must be IDENTICAL** |
+| **Return Type** | Can be same or different | Must be same (or covariant subtype) |
+| **Visibility (`public`/`protected`)** | No restriction | Must be **equal or higher** than parent |
+| **`static` / `private` / `final`?** | ✅ Can be overloaded | ❌ Cannot be overridden |
+| **Resolved By** | **Compiler (`javac`)** based on reference/args | **JVM** at runtime based on actual Heap object |
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What are the 3 ingredients required to achieve Run-Time Polymorphism in Java?**
 > **Inheritance (`IS-A`)** + **Upcasting** (`Parent ref = new Child();`) + **Method Overriding**.
 
-**Q2. What happens if you try to override a `static` method in a subclass?**
-> It is **Method Hiding**, NOT Method Overriding! Because `static` methods undergo **Compile-Time Binding** based on the **reference type** rather than the Heap object type, calling `a1.staticMethod()` on `Animal a1 = new Dog();` will still execute `Animal`'s static method!
+**Q2. What happens if you redefine a `static` method with the same signature in a subclass?**
+> That is **Method Hiding**, NOT Method Overriding! Because `static` methods undergo **Compile-Time Binding** based on the **reference type** rather than the Heap object type, calling `a.staticMethod()` on `Animal a = new Dog();` still runs `Animal`'s static method.
 
 **Q3. Why can't you reduce the visibility of an overridden method (e.g., changing `public void sound()` in `Animal` to `protected void sound()` in `Dog`)?**
-> Because of Upcasting (`Animal a = new Dog();`). External code calling `a.sound()` expects `public` access as promised by `Animal`. Restricting it in `Dog` would violate the Liskov Substitution Principle and causes a Compile-Time Error.
+> Because of Upcasting (`Animal a = new Dog();`). Callers using `Animal` expect `public` access to `sound()`. Allowing `Dog` to restrict it would break callers at runtime, so Java blocks it with a Compile-Time Error.
 
----
----
-
+**Q4. Can we override variables (fields) in Java?**
+> **No!** Only non-static **methods** are polymorphic (resolved at runtime). Instance variables undergo **variable hiding/shadowing** and are always resolved at **compile time** based on the **reference type** (`Animal a = new Dog();` accesses `Animal`'s variable, not `Dog`'s!).
 # 📌 Topic 42: Access Modifiers Master Visibility Matrix
 
-## 1. Visibility Scope Across All 4 Access Modifiers (From Notebook)
+## 1. The 4 Access Modifiers in Java
+Access modifiers control **where** a class or class member (variable, method, constructor) can be accessed across classes and packages—from most restrictive (`private`) to least restrictive (`public`):
+
+$$\text{private} \;<\; \text{default (package-private)} \;<\; \text{protected} \;<\; \text{public}$$
+
+---
+
+## 2. Master Visibility Matrix
 
 | Access Modifier | Inside Same Class | Outside Class (Same Package) | Outside Package (Subclass via Inheritance) | Outside Package (Non-Subclass) |
 | :--- | :---: | :---: | :---: | :---: |
 | **`private`** | ✅ | ❌ | ❌ | ❌ |
-| **`default`** *(package-private)* | ✅ | ✅ | ❌ | ❌ |
-| **`protected`** | ✅ | ✅ | ✅ *(via child object)* | ❌ |
+| **`default`** *(no keyword)* | ✅ | ✅ | ❌ | ❌ |
+| **`protected`** | ✅ | ✅ | ✅ *(via child ref / inheritance)* | ❌ |
 | **`public`** | ✅ | ✅ | ✅ | ✅ |
 
-### Summary Notes
-* **`private`:** Highest restriction; used to achieve **Encapsulation / Data Hiding**. Accessible only within the same class (exposed outside via `public` getters/setters).
-* **`default`:** Applied automatically when no modifier keyword is written; accessible anywhere within the **same package only**.
-* **`protected`:** Accessible within the same package **and** inside subclasses in **other packages** (note: outside the package, a subclass can access a `protected` parent member *only through inheritance / subclass reference*, not through a plain parent reference).
-* **`public`:** Lowest restriction; accessible globally across all classes and packages.
-
----
 ---
 
+## 3. Detailed Behavior of Each Modifier
+
+1. **`private`:**
+   * Highest restriction—visible **only inside the exact class** where it is declared.
+   * Foundation of **Encapsulation / Data Hiding** (exposed safely via `public` getters/setters).
+   * *Note:* Cannot be used on top-level classes.
+2. **`default` (Package-Private):**
+   * Applied automatically when **no access keyword** is written (you never write the word `default` before a class/method for access control).
+   * Visible anywhere inside the **same package**, but completely invisible outside that package (even to subclasses!).
+3. **`protected`:**
+   * Visible everywhere in the **same package**, **plus** inside subclasses located in **other packages**.
+   * **Crucial Cross-Package Trap:** Inside a subclass (`package2.Child extends package1.Parent`), you can access a `protected` parent member directly or through a **child reference** (`Child c = new Child(); c.protField;`), **NOT** through a direct parent object (`Parent p = new Parent(); p.protField;` $\rightarrow$ Compile-Time Error!).
+4. **`public`:**
+   * Lowest restriction—accessible globally from **any class in any package**.
+
+---
+
+## 4. Where Each Modifier Can Be Applied
+
+| Target | `public` | `protected` | `default` | `private` |
+| :--- | :---: | :---: | :---: | :---: |
+| **Top-level `class` / `interface` / `enum`** | ✅ | ❌ | ✅ | ❌ |
+| **Variables, Methods, Constructors, Inner Classes** | ✅ | ✅ | ✅ | ✅ |
+| **Local Variables (inside a method)** | ❌ | ❌ | *(block-scoped only)* | ❌ |
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between `default` and `protected` access modifiers?**
+> Both allow access everywhere within the **same package**. However, outside the package, **`default`** members cannot be accessed at all (not even by subclasses), whereas **`protected`** members **can** be accessed by subclasses in other packages via inheritance.
+
+**Q2. Can a top-level class be `private` or `protected`?**
+> **No.** Top-level classes can only be **`public`** or **`default`** (package-private). Marking a top-level class `private` or `protected` causes a Compile-Time Error (only nested/inner classes can use `private` and `protected`).
+
+**Q3. In a different package (`pkg2`), `class Child extends pkg1.Parent`. Can `Child` access a `protected` variable of `Parent` using `Parent p = new Parent(); p.x;`?**
+> **No!** Outside `Parent`'s package, a subclass can access `Parent`'s `protected` member **only via inheritance** (directly as `x` / `this.x` or using a `Child` reference `c.x`)—never through a plain `Parent` reference.
+
+**Q4. Can we apply `private` or `public` to a local variable inside `main()`?**
+> **No.** Local variables exist only inside their `{ ... }` method/block scope, so access modifiers (`public`, `private`, `protected`) cannot be applied to them (causes a Compile-Time Error).
 # 📌 Topic 43: The `java.lang.Object` Class & Its Core Methods
 
-## 1. Overview of `Object` Class
-* Defined in the **`java.lang`** package (automatically imported).
-* It is the **supermost root parent class** of every predefined and user-defined class in Java.
+## 1. Overview of `java.lang.Object`
+* Defined in the **`java.lang`** package (automatically imported into every Java file).
+* It is the **implicit root superclass** of every predefined and user-defined class in Java.
 * Contains **11 non-static methods** inherited by every Java object:
   1. `public String toString()`
   2. `public boolean equals(Object obj)`
@@ -5019,150 +6065,237 @@ public class Driver {
 
 ---
 
-## 2. Deep Dive: `toString()`, `equals()` & `hashCode()` (From Notebook)
+## 2. Deep Dive: `toString()`, `equals()` & `hashCode()`
 
 ### A. `toString()`
-* **Default `Object` Implementation:** Returns a string in the format `ClassName@HexadecimalHashCode` (e.g., `Student@2f92e0f4`). *(Note: Java never exposes the raw physical RAM address—this hexadecimal value is derived from the object's hashCode.)*
-* **Implicit Call:** Whenever you print a reference variable (`System.out.println(s1);`), Java implicitly calls `s1.toString()`.
-* **Why Override `toString()`?** To return the **meaningful state (field values)** of the object instead of `ClassName@Hex`.
+* **Default `Object` Behavior:** Returns `ClassName@HexadecimalHashCode` (e.g., `Student@2f92e0f4`).
+  *(Java never exposes the raw physical RAM address—the hex number comes from the object's `hashCode()`.)*
+* **Implicit Call:** Whenever you print an object reference (`System.out.println(s1);`), Java automatically calls `s1.toString()`.
+* **Why Override?** To display **meaningful object data** (like `rollNo`, `name`, `age`) instead of `Student@2f92e0f4`.
 
 ### B. `equals(Object obj)`
-* **Default `Object` Implementation:** Uses `==` internally (`return (this == obj);`), comparing **object references (addresses)** rather than object contents!
-* **Why Override `equals()`?** To compare **object state/properties** (e.g., checking whether two `Student` objects have the same `rollNo`, `name`, and `age`).
+* **Default `Object` Behavior:** Uses `==` internally (`return (this == obj);`), comparing **memory references** rather than object content!
+* **Why Override?** To compare **actual object state/values** (e.g., checking whether two `Student` objects have identical `rollNo`, `name`, and `age`).
 
 ### C. `hashCode()`
-* **Default `Object` Implementation:** Generates a unique 32-bit integer hash code for the object.
-* **Why Override `hashCode()`?** According to the **Java `equals()`–`hashCode()` Contract**, if two objects are equal according to `equals()`, they **must** return the exact same `hashCode()` integer (essential for hash-based collections like `HashMap` and `HashSet`).
+* **Default `Object` Behavior:** Generates an integer hash code derived from the object's memory identity.
+* **Why Override? (`equals()`–`hashCode()` Contract):**
+  * If `s1.equals(s2)` is **`true`**, then `s1.hashCode() == s2.hashCode()` **MUST also be `true`**!
+  * Essential for hash-based collections (`HashSet`, `HashMap`) to store and find objects correctly.
 
-### Complete Overridden `Student` Implementation (From Notebook)
+### `==` Operator vs. `.equals()` Method (Interview Classic)
+
+| Feature | `==` Operator | `.equals()` Method |
+| :--- | :--- | :--- |
+| **Type** | Relational **operator** | **Method** defined in `java.lang.Object` |
+| **For Primitives** | Compares **actual values** (`10 == 10` $\rightarrow$ `true`) | Cannot be called on primitives |
+| **For Objects (Default)** | Compares **memory references (addresses)** | Same as `==` unless overridden |
+| **For Objects (Overridden)** | Still compares **memory addresses** | Compares **object content / fields** (e.g., `String`, `Student`) |
+
+---
+
+## 3. Practical Implementation (`Student` Overriding All Three Methods)
+
 ```java
+package objects;
+
 import java.util.Objects;
 
 public class Student {
-    int rollNo;
-    String name;
-    int age;
+	int rollNo;
+	String name;
+	int age;
 
-    public Student(int rollNo, String name, int age) {
-        super();
-        this.rollNo = rollNo;
-        this.name = name;
-        this.age = age;
-    }
+	public Student(int rollNo, String name, int age) {
+		super();
+		this.rollNo = rollNo;
+		this.name = name;
+		this.age = age;
+	}
 
-    @Override
-    public String toString() {
-        return "Student [rollNo=" + rollNo + ", name=" + name + ", age=" + age + "]";
-    }
+	@Override
+	public String toString() {
+		return "Student [rollNo=" + rollNo + ", name=" + name + ", age=" + age + "]";
+	}
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(age, name, rollNo);
-    }
+	@Override
+	public int hashCode() {
+		return Objects.hash(age, name, rollNo);
+	}
 
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (getClass() != obj.getClass())
-            return false;
-        Student other = (Student) obj;
-        return age == other.age && Objects.equals(name, other.name) && rollNo == other.rollNo;
-    }
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true; // Same memory reference -> definitely equal
+		if (obj == null || getClass() != obj.getClass())
+			return false; // Null or different class -> not equal
+		Student other = (Student) obj; // Downcast to compare fields
+		return age == other.age && Objects.equals(name, other.name) && rollNo == other.rollNo;
+	}
+
+	public static void main(String[] args) {
+		Student s1 = new Student(1, "Sahil", 23);
+		Student s2 = new Student(1, "Sahil", 23);
+
+		System.out.println(s1);             // Implicitly calls s1.toString()
+		System.out.println(s1 == s2);       // false (two different Heap objects)
+		System.out.println(s1.equals(s2));  // true  (same content!)
+		System.out.println(s1.hashCode() == s2.hashCode()); // true (contract satisfied!)
+	}
 }
+```
+* **Output:**
+```text
+Student [rollNo=1, name=Sahil, age=23]
+false
+true
+true
 ```
 
 ---
 
-## 🎯 Topic 43 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. Why are `wait()`, `notify()`, `notifyAll()`, and `getClass()` declared `final` inside the `Object` class?**
-> Because they are core JVM thread-synchronization and runtime-reflection primitives. Making them `final` prevents subclasses from overriding them and breaking JVM thread scheduling or type safety.
+> Because they are core JVM thread-coordination and runtime-type-identification primitives. Making them `final` prevents subclasses from overriding them and breaking thread synchronization or type safety.
 
 **Q2. What happens if you override `equals()` in a class without overriding `hashCode()`?**
-> Two objects with identical data will return `true` for `s1.equals(s2)`, yet produce **different `hashCode()` integers**. If you store them in a `HashSet` or use them as keys in a `HashMap`, duplicate objects will be inserted and lookups will fail!
+> Two objects with identical data will return `true` for `s1.equals(s2)`, yet produce **different `hashCode()` integers**. When used in a `HashSet` or as keys in a `HashMap`, duplicate objects get inserted and lookups fail.
 
----
----
+**Q3. If `s1.hashCode() == s2.hashCode()` is `true`, must `s1.equals(s2)` also be `true`?**
+> **Not necessarily!** Due to hash collisions, two unequal objects can occasionally share the same `hashCode()`. However, the reverse is strictly required: if `s1.equals(s2)` is `true`, their `hashCode()` values **must** be equal.
 
+**Q4. Why do we check `if (obj == null || getClass() != obj.getClass())` before downcasting inside `equals(Object obj)`?**
+> Checking `obj == null` avoids a `NullPointerException`, and checking `getClass()` (or `instanceof`) prevents a `ClassCastException` if someone passes an unrelated object like `s1.equals("Sahil")`.
 # 📌 Topic 44: `String`, `StringBuffer` & `StringBuilder`
 
 ## 1. Core Characteristics of Each Class
 
 ### 1. `String` (Immutable)
-* **Immutable Nature:** Once a `String` object is created in memory, its character content **cannot be modified**. Any operation like `.concat()` or `+` creates a **brand-new `String` object** in memory.
-* **Memory Storage:** String literals (`String s = "Java";`) are stored in a special area inside Heap called the **String Constant Pool (SCP)** to avoid duplicate objects and save memory. Objects created with `new String("Java")` are allocated in the normal Heap area (plus SCP if the literal isn't already pooled).
-* **Thread Safety:** Because it cannot be modified after creation, `String` is **inherently thread-safe**.
-* **Best Use Case:** Storing fixed text, keys, or constants that rarely change.
+* **Immutable:** Once a `String` object is created, its character content **cannot be modified**. Any modification (`concat()`, `toUpperCase()`, `+`) creates a **brand-new `String` object** in memory.
+* **Memory Storage (SCP vs. Heap):**
+  * **String Literals (`String s1 = "Java";`):** Stored in a special memory region inside Heap called the **String Constant Pool (SCP)** so identical literals reuse the exact same object (saving RAM).
+  * **`new String("Java")`:** Always allocates a **new separate object in regular Heap memory** (and places `"Java"` in SCP if it isn't already there).
+* **Thread-Safe:** Inherently thread-safe because its content can never change.
 
-### 2. `StringBuffer` (Mutable & Thread-Safe)
-* **Mutable Nature:** Allows modifying the character sequence **in-place** (`append()`, `insert()`, `delete()`, `reverse()`) without creating extra objects.
-* **Thread Safety:** All its methods are **`synchronized`**, meaning multiple threads cannot modify the same `StringBuffer` simultaneously (thread-safe).
-* **Performance & Storage:** Stored in standard **Heap memory** with a default initial capacity of **16 characters**. Due to synchronization locking overhead, it is **slower than `StringBuilder`**.
-* **Best Use Case:** Heavy string manipulation in **multi-threaded** environments.
-
-### 3. `StringBuilder` (Mutable & High-Performance)
-* **Mutable Nature:** Like `StringBuffer`, modifies characters directly in Heap memory without creating new objects.
-* **No Thread Safety:** Methods are **not synchronized**, making it unsafe for concurrent multi-threaded access.
-* **Performance & Storage:** Stored in standard **Heap memory** (initial capacity: **16 characters**). Without synchronization overhead, it is the **fastest option** for string manipulation.
-* **Best Use Case:** Heavy string manipulation (loops, dynamic SQL/JSON building) in **single-threaded** environments.
+```mermaid
+flowchart LR
+    subgraph STACK ["Stack"]
+        S1["s1"]
+        S2["s2"]
+        S3["s3"]
+    end
+    subgraph HEAP ["Heap Memory"]
+        subgraph SCP ["String Constant Pool (SCP)"]
+            LIT["&quot;Java&quot; (0x10)"]
+        end
+        OBJ["new String(&quot;Java&quot;) (0x20)"]
+    end
+    S1 --> LIT
+    S2 --> LIT
+    S3 --> OBJ
+```
+* `s1 == s2` $\rightarrow$ **`true`** (same SCP address `0x10`)
+* `s1 == s3` $\rightarrow$ **`false`** (`0x10` vs `0x20`)
+* `s1.equals(s3)` $\rightarrow$ **`true`** (`String` overrides `equals()` to compare text content!)
 
 ---
 
-## 2. Master Comparison Table (From Notebook)
+### 2. `StringBuffer` (Mutable & Thread-Safe)
+* **Mutable:** Modifies characters **in-place** (`append()`, `insert()`, `delete()`, `reverse()`) without creating extra objects on every change.
+* **Thread-Safe (Synchronized):** Its methods are **`synchronized`**, allowing only one thread at a time to modify it. Because of lock overhead, it is **slower than `StringBuilder`**.
+* **Storage:** Standard **Heap memory** (default initial capacity: **16 characters**).
+* **Best Use Case:** Frequent string modifications in **multi-threaded** code.
+
+---
+
+### 3. `StringBuilder` (Mutable & High-Performance)
+* **Mutable:** Modifies characters directly in Heap memory without creating new objects.
+* **Not Thread-Safe (Not Synchronized):** Has zero synchronization overhead, making it the **fastest** choice for string modifications.
+* **Storage:** Standard **Heap memory** (default initial capacity: **16 characters**).
+* **Best Use Case:** Frequent string modifications (such as building strings inside loops) in **single-threaded** code.
+
+---
+
+## 2. Master Comparison Table
 
 | Feature | `String` | `StringBuffer` | `StringBuilder` |
 | :--- | :--- | :--- | :--- |
 | **Mutability** | **Immutable** | **Mutable** | **Mutable** |
 | **Thread Safety** | **Thread-safe** *(inherently)* | **Thread-safe** | **Not thread-safe** |
 | **Synchronization** | Not applicable | **Synchronized** | **Not synchronized** |
-| **Performance** | **Slowest** for frequent modifications | **Moderate** *(slower than `StringBuilder`)* | **Fastest** for modifications |
+| **Performance** | **Slowest** for repeated edits | **Moderate** *(lock overhead)* | **Fastest** for repeated edits |
 | **Memory Storage** | **String Constant Pool (SCP)** / Heap | **Heap** *(default capacity: 16)* | **Heap** *(default capacity: 16)* |
 | **Introduced In** | **Java 1.0** | **Java 1.0** | **Java 1.5 (Java 5)** |
 
 ---
 
-## 🎯 Topic 44 — Mock Interview Q&A Bank
+## 3. Immutability Proof & Essential Methods
 
-**Q1. Why did Java designers make `String` immutable?**
-> 1. **String Constant Pool (SCP) Caching:** Multiple variables can safely share the exact same `"Java"` literal in SCP without one variable unexpectedly corrupting the text for others.
-> 2. **Security:** Strings hold sensitive data like database URLs, usernames, passwords, and file paths—immutability prevents malicious tampering after validation.
-> 3. **HashCode Caching:** Because a `String`'s content never changes, its `hashCode()` is cached once, making `String` the fastest and safest key for `HashMap` and `HashSet`.
-> 4. **Thread Safety:** Immutable objects can be shared across multiple threads with zero synchronization overhead.
+```java
+package stringdemo;
 
-**Q2. How many objects are created when you execute `String s = new String("Hello");` (assuming `"Hello"` is not yet in SCP)?**
-> **Two objects** are created:
-> 1. One `"Hello"` literal object in the **String Constant Pool (SCP)** (for future reuse).
-> 2. One separate `"Hello"` object in the **regular Heap area** (pointed to by `s`).
+public class StringVsBuilderDemo {
+	public static void main(String[] args) {
+		// 1. String Immutability
+		String s = "Hello";
+		s.concat(" World");           // Creates new "Hello World" object, NOT assigned to s!
+		System.out.println(s);        // Output: Hello
 
-**Q3. Why are `StringBuffer` and `StringBuilder` not available in the String Constant Pool?**
-> Because the SCP relies on object sharing—if two variables pointed to the same mutable `StringBuffer` in SCP and one appended text, the other variable's value would silently corrupt! Hence, `StringBuffer` and `StringBuilder` always reside in standard **Heap memory**.
+		s = s.concat(" World");       // Reassigned to the new object
+		System.out.println(s);        // Output: Hello World
 
-# 📌 Topic 45: Exception Handling — Hierarchy, Keywords & Custom Exceptions
+		// 2. StringBuilder Mutability (modifies in-place)
+		StringBuilder sb = new StringBuilder("Hello");
+		sb.append(" World");          // Modifies same object!
+		System.out.println(sb);       // Output: Hello World
+	}
+}
+```
 
-## 1. Core Concept & Exception vs. Error
-> **Exception:** An unwanted or unexpected condition that occurs during program execution (at runtime) and disturbs the normal flow of execution.
-> * Once an exception occurs, the **remaining statements in the program do not execute**, resulting in abnormal termination unless handled.
-> * **Exception Handling:** Does *not* eliminate the root cause of an exception—it provides an **alternate execution path** so the application terminates gracefully and continues running normally.
-
-### Exception vs. Error Comparison
-
-| Feature | `Exception` (`java.lang.Exception`) | `Error` (`java.lang.Error`) |
-| :--- | :--- | :--- |
-| **Root Cause** | Caused by **application code / logic issues** (e.g., `/ by zero`, `null` access) | Caused by **lack of JVM / system resources** (e.g., RAM exhausted, infinite recursion) |
-| **Recoverability** | **Recoverable** using `try-catch` blocks | **Irrecoverable** — cannot be handled by programmer code |
-| **Classification** | Divided into **Checked** and **Unchecked** exceptions | Always **Unchecked** (no sub-classification) |
-| **Examples** | `ArithmeticException`, `NullPointerException`, `IOException`, `SQLException` | `StackOverflowError`, `OutOfMemoryError`, `VirtualMachineError` |
+### Frequently Used `String` Methods
+* `length()`, `charAt(index)`, `substring(start, end)`, `trim()` *(removes leading/trailing spaces)*
+* `equals(str)`, `equalsIgnoreCase(str)`, `contains(str)`
+* `toUpperCase()`, `toLowerCase()`, `replace(old, new)`, `split(regex)`
 
 ---
 
-## 2. Exception Hierarchy & Checked vs. Unchecked Exceptions
+## 🎯 Interview Questions & Answers
 
-> * `java.lang.Object` is the root superclass of `java.lang.Throwable`.
-> * `Throwable` has two direct subclasses: **`Exception`** and **`Error`**.
-> * All exception classes belong to the **`java.lang`** package (unless defined in specific packages like `java.io.IOException` or `java.sql.SQLException`).
+**Q1. Why did Java designers make `String` immutable?**
+> 1. **String Constant Pool (SCP) Savings:** Multiple variables can safely share the exact same `"Java"` literal in SCP without one variable corrupting the text for others.
+> 2. **Security:** Strings hold database URLs, usernames, passwords, and file paths—immutability prevents tampering after validation.
+> 3. **HashCode Caching:** Because content never changes, `hashCode()` is cached once, making `String` ideal as a `HashMap` key.
+> 4. **Thread Safety:** Immutable objects can be shared across threads with zero synchronization overhead.
+
+**Q2. How many objects are created when you execute `String s = new String("Hello");` (assuming `"Hello"` is not yet in SCP)?**
+> **Two objects** are created:
+> 1. One `"Hello"` literal in the **String Constant Pool (SCP)** (for future literal reuse).
+> 2. One separate `"Hello"` object in **regular Heap memory** (referenced by `s`).
+
+**Q3. Why are `StringBuffer` and `StringBuilder` not stored in the String Constant Pool?**
+> Because the SCP shares objects across variables—if two variables pointed to the same mutable `StringBuffer` in SCP and one appended text, the other variable's value would silently change! Hence, mutable classes reside only in standard Heap memory.
+
+**Q4. When should you use `String` vs. `StringBuilder` vs. `StringBuffer`?**
+> Use **`String`** for fixed text that rarely changes; **`StringBuilder`** for heavy string building in single-threaded code (fastest); and **`StringBuffer`** only when multiple threads modify the same buffer concurrently.
+# 📌 Topic 45: Exception Handling — Hierarchy, Keywords & Custom Exceptions
+
+## 1. Core Concept & `Exception` vs. `Error`
+> **Exception:** An unexpected event that occurs during program execution (at runtime) and disrupts the normal flow of execution—causing abnormal termination unless handled.
+> * **Exception Handling** does *not* remove the bug itself; it provides an **alternate recovery path** so the program handles the failure gracefully and continues running.
+
+| Feature | `Exception` (`java.lang.Exception`) | `Error` (`java.lang.Error`) |
+| :--- | :--- | :--- |
+| **Root Cause** | Application code / input mistakes (e.g., `/ by zero`, `null` access) | Severe JVM / system resource failure (e.g., RAM full, infinite recursion) |
+| **Recoverable?** | **Yes** — handled with `try-catch` | **No (Irrecoverable)** — cannot be reliably recovered by code |
+| **Classification** | **Checked** and **Unchecked** | Always **Unchecked** |
+| **Examples** | `ArithmeticException`, `NullPointerException`, `IOException`, `SQLException` | `StackOverflowError`, `OutOfMemoryError` |
+
+---
+
+## 2. Exception Hierarchy & Checked vs. Unchecked
+
+* `java.lang.Object` $\rightarrow$ `java.lang.Throwable` $\rightarrow$ **`Exception`** & **`Error`**.
 
 ```mermaid
 flowchart TD
@@ -5186,73 +6319,72 @@ flowchart TD
 
     ER --> SOE["StackOverflowError"]
     ER --> OOME["OutOfMemoryError"]
-    ER --> VME["VirtualMachineError"]
 ```
 
 ### Checked vs. Unchecked Exceptions
 
-| Feature | 1. Checked Exceptions (Compile-Time) | 2. Unchecked Exceptions (Run-Time) |
+| Feature | 1. Checked Exceptions | 2. Unchecked Exceptions |
 | :--- | :--- | :--- |
-| **Hierarchy Rule** | Direct subclasses of `Exception` **(excluding `RuntimeException` and its children)** | `RuntimeException` and **all its subclasses** |
-| **Compiler Check** | **Checked by `javac` at compile time** — code will **not compile** unless caught (`try-catch`) or declared (`throws`) | **Not checked at compile time** — code compiles cleanly; occurs only at runtime |
-| **Runtime Reality** | *Note:* All exceptions actually occur at **runtime only**; "compile-time" means the compiler forces you to prepare for them | Occurs during program execution due to logical/input mistakes |
-| **Examples** | `IOException`, `SQLException`, `ClassNotFoundException`, `InterruptedException`, `FileNotFoundException` | `ArithmeticException`, `NullPointerException`, `ArrayIndexOutOfBoundsException`, `ClassCastException`, `NumberFormatException` |
+| **Hierarchy Rule** | Direct subclasses of `Exception` **(excluding `RuntimeException` & its children)** | `RuntimeException` and **all its subclasses** |
+| **Compiler Check** | **Checked by `javac` at compile time** — code won't compile unless handled (`try-catch`) or declared (`throws`) | **Not checked at compile time** — compiles cleanly; occurs at runtime |
+| **Examples** | `IOException`, `SQLException`, `ClassNotFoundException`, `FileNotFoundException` | `ArithmeticException`, `NullPointerException`, `ArrayIndexOutOfBoundsException`, `ClassCastException`, `NumberFormatException` |
+
+*(Note: Every exception actually occurs only at **runtime**—"Checked/Compile-Time" means the compiler forces you to prepare a handler in advance.)*
 
 ---
 
-## 3. What Happens Internationally When an Exception Occurs? (JVM Propagation)
-When a risky statement (like `c = 10 / 0;`) executes inside `div()`:
-1. The executing method creates an **Exception Object** containing **3 details**:
-   * **Name:** `java.lang.ArithmeticException`
-   * **Description:** `/ by zero`
-   * **Location (Stack Trace):** `at Sample.div(Sample.java:6)`
-2. It hands this object to the **JVM**, which searches for a matching `try-catch` handler inside `div()`.
-3. If none exists, the JVM terminates `div()` abnormally and propagates the exception up the call stack to the caller (`main()`).
-4. If `main()` also lacks a handler, the JVM passes the object to the **Default Exception Handler**, which calls `printStackTrace()` and crashes the thread.
+## 3. How JVM Handles an Exception Internally
+When `int c = 10 / 0;` runs inside a method:
+1. The method creates an **Exception Object** holding 3 pieces of info: **Name** (`ArithmeticException`), **Description** (`/ by zero`), and **Location / Stack Trace** (line number).
+2. The JVM searches for a matching `try-catch` block inside that method.
+3. If none exists, the method terminates abnormally and the JVM **propagates** the exception up the call stack to the caller (`main()`).
+4. If even `main()` has no handler, the **Default Exception Handler** calls `printStackTrace()` and crashes the thread.
 
 ---
 
-## 4. The 5 Exception Handling Keywords (`try`, `catch`, `finally`, `throw`, `throws`)
+## 4. The 5 Keywords (`try`, `catch`, `finally`, `throw`, `throws`)
 
-### A. `try`, `catch` & `finally` Blocks
-* **`try { ... }`:** Encloses only the **risky statements** that may throw an exception. Once an exception occurs at a line inside `try`, **the remaining lines inside `try` are skipped** immediately.
-* **`catch (ExceptionType e) { ... }`:** Catches the thrown exception object and provides an **alternate recovery solution**.
-  * *Multi-Catch Order Rule:* When chaining multiple `catch` blocks for a single `try`, order them from **Most Specific (Child) $
-ightarrow$ Most General (Parent)** (e.g., `ArithmeticException` before `Exception`), otherwise compilation fails (`exception has already been caught`).
-* **`finally { ... }`:** Contains critical cleanup code (closing database connections, file streams, `Scanner`) that **always executes**—whether an exception occurs or not, and whether it is caught or not *(except if `System.exit(0)` is called or the JVM crashes)*.
+### A. `try`, `catch` & `finally`
+* **`try { ... }`:** Wraps risky code. The moment an exception occurs at one line, **all remaining lines inside `try` are skipped** immediately.
+* **`catch (ExceptionType e) { ... }`:** Catches the exception and executes recovery logic.
+  * **Multi-Catch Order Rule:** Order multiple `catch` blocks from **Child (Most Specific) $\rightarrow$ Parent (Most General)** (e.g., `ArithmeticException` before `Exception`), otherwise compilation fails!
+  * **Java 7 Pipe Syntax:** Catch unrelated exceptions together using `|`: `catch (ArithmeticException | ArrayIndexOutOfBoundsException e)` (see `exception/Example.java` in your Eclipse project).
+* **`finally { ... }`:** Cleanup block (closing `Scanner`, files, DB connections) that **always runs**—whether an exception occurs or not, and whether it is caught or not *(only skipped if `System.exit(0)` runs or JVM crashes)*.
+* **Modern Java 7+ Tip (`try-with-resources`):** Writing `try (Scanner sc = new Scanner(System.in)) { ... }` automatically closes `sc` without needing a manual `finally` block!
 
 ```java
-public class TryCatchFinallyDemo {
-    public static void main(String[] args) {
-        int a = 10, b = 0;
-        int[] arr = new int[3];
+package exception;
 
-        try {
-            System.out.println("Try starts");
-            arr[3] = 55;          // Throws ArrayIndexOutOfBoundsException
-            int c = a / b;        // Skipped!
-        } catch (ArrayIndexOutOfBoundsException e) {
-            System.out.println("Caught Array Index Error: " + e.getMessage());
-        } catch (ArithmeticException e) {
-            System.out.println("Caught Math Error: " + e.getMessage());
-        } catch (Exception e) {     // General fallback handler (Upcasting)
-            System.out.println("Caught General Exception: " + e);
-        } finally {
-            System.out.println("Finally block: Cleanup always executes!");
-        }
-        System.out.println("Main ends normally");
-    }
+public class TryCatchFinallyDemo {
+	public static void main(String[] args) {
+		int a = 10, b = 0;
+		int[] arr = new int[3];
+
+		try {
+			System.out.println("Try starts");
+			arr[3] = 55;   // Throws ArrayIndexOutOfBoundsException
+			int c = a / b; // Skipped!
+		} catch (ArrayIndexOutOfBoundsException e) {
+			System.out.println("Caught Array Index Error: " + e.getMessage());
+		} catch (ArithmeticException e) {
+			System.out.println("Caught Math Error: " + e.getMessage());
+		} catch (Exception e) { // General parent fallback MUST come last
+			System.out.println("Caught General Exception: " + e);
+		} finally {
+			System.out.println("Finally block: Cleanup always executes!");
+		}
+		System.out.println("Main ends normally");
+	}
 }
 ```
 
 #### Valid vs. Invalid Block Combinations
 
-| Valid Combinations | Invalid Combinations (Compile-Time Error) |
+| Valid | Invalid (Compile-Time Error) |
 | :--- | :--- |
 | ✅ `try { } catch { }` | ❌ `try { }` alone *(must have `catch` or `finally`)* |
 | ✅ `try { } catch { } finally { }` | ❌ `catch { }` or `finally { }` without `try` |
-| ✅ `try { } finally { }` | ❌ Writing any statement *between* `try` and `catch`, or `catch` and `finally` |
-| ✅ `try { } catch (Child) { } catch (Parent) { } finally { }` | ❌ Multiple `finally` blocks for a single `try` |
+| ✅ `try { } finally { }` | ❌ Any statement placed between `try` and `catch`, or `catch` and `finally` |
 
 ---
 
@@ -5260,70 +6392,80 @@ public class TryCatchFinallyDemo {
 
 | Feature | `throw` Keyword | `throws` Keyword |
 | :--- | :--- | :--- |
-| **Purpose** | Used to **explicitly create and throw** an exception object manually | Used to **declare / report** potential exceptions to the caller method (Exception Propagation) |
-| **Where Used** | Inside a **method or block body** | In the **method signature / declaration header** |
-| **Syntax** | `throw new ArithmeticException("Invalid");` | `public void read() throws IOException, SQLException` |
-| **Primary Use Case** | Throwing **User-Defined (Custom) Exceptions** or validation errors | Propagating **Checked Exceptions** up the call stack |
-| **Count Limit** | Can throw **only ONE** exception object at a time | Can declare **multiple** exception classes separated by commas |
-| **Reachability Rule** | Statements immediately after `throw` inside the same block cause **Unreachable Statement CTE** | Does not interrupt method flow on its own |
+| **Purpose** | **Explicitly creates and throws** an exception object manually | **Declares / propagates** potential exceptions to the caller method |
+| **Where Used** | Inside a **method or block body** | In the **method header (signature)** |
+| **Syntax** | `throw new InvalidAgeException("Too young");` | `public static void load(String s) throws ClassNotFoundException` |
+| **Count Limit** | Throws **only ONE** exception object at a time | Can declare **multiple** exception classes separated by commas |
+| **Primary Use** | Custom business validations | Propagating **Checked Exceptions** (`exception/Div.java` in Eclipse) |
 
 ---
 
-## 5. User-Defined (Custom) Exceptions
-When predefined exceptions do not represent domain-specific business rules (e.g., `InsufficientBalanceException`, `NotEligibleException`), we create a custom exception:
-1. Create a class extending **`RuntimeException`** *(for an Unchecked custom exception — preferred)* or **`Exception`** *(for a Checked custom exception)*.
-2. Define a parameterized constructor accepting `String msg` and pass it to `super(msg)`.
-3. Instantiate and throw it using `throw new CustomException("message");`.
+## 5. Custom (User-Defined) Exceptions (`exception/InvalidAgeException.java` & `Voting.java`)
+
+To build a custom exception:
+1. Extend **`Exception`** *(Checked custom exception — caller must handle/declare)* **OR** **`RuntimeException`** *(Unchecked custom exception — cleaner for business rules)*.
+2. Add a constructor taking `String s` and pass it to `super(s)` so `getMessage()` works.
+3. Throw it with `throw new CustomException("message");`.
+
+* **Package:** `exception` *(From your Eclipse project)*
+* **Files:** `InvalidAgeException.java`, `Voting.java`
 
 ```java
-class InsufficientBalanceException extends RuntimeException {
-    public InsufficientBalanceException(String msg) {
-        super(msg); // Stores message in Throwable so e.getMessage() & printStackTrace() display it
-    }
+package exception;
+
+public class InvalidAgeException extends Exception {
+	public InvalidAgeException() {
+	}
+
+	public InvalidAgeException(String s) {
+		super(s); // Stores message in Throwable
+	}
 }
+```
 
-public class BankAccount {
-    public static void withdraw(double balance, double amount) {
-        if (amount > balance) {
-            throw new InsufficientBalanceException("Withdrawal exceeds available balance!");
-        }
-        System.out.println("Collect cash: " + amount);
-    }
+```java
+package exception;
 
-    public static void main(String[] args) {
-        withdraw(5000.0, 8000.0);
-    }
+public class Voting {
+	public static void main(String[] args) throws InvalidAgeException {
+		int age = 17;
+		if (age < 18) { // Note: voting requires 18+
+			throw new InvalidAgeException("you can not give the vote");
+		}
+
+		System.out.println("welcome to voting booth");
+		System.out.println("Thanks for votting");
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 45 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between `final`, `finally`, and `finalize()`?**
-> * **`final`:** A non-access modifier used to create constants (`final int x = 10`), prevent method overriding (`final void m1()`), and prevent inheritance (`final class A`).
-> * **`finally`:** A block used with `try-catch` to execute mandatory cleanup code regardless of whether an exception occurs.
-> * **`finalize()`:** A `protected` method in `java.lang.Object` invoked by the Garbage Collector right before destroying an unreachable object *(deprecated in Java 9+)*.
+> * **`final`:** Non-access modifier for constants (`final int x = 10`), preventing method overriding (`final void m1()`), and preventing class inheritance (`final class A`).
+> * **`finally`:** Block used with `try-catch` to execute mandatory cleanup code whether an exception happens or not.
+> * **`finalize()`:** A `protected` method in `Object` called by the Garbage Collector before destroying an unreachable object *(deprecated in Java 9+)*.
 
 **Q2. If `try` contains `return 10;` and `finally` contains `return 20;`, what does the method return?**
-> It returns **`20`**! Because `finally` always executes before the method exits, a `return` inside `finally` overrides any pending `return` value from `try` or `catch` *(though returning from `finally` is bad practice because it also swallows exceptions)*.
+> It returns **`20`**! Because `finally` always runs before the method exits, a `return` inside `finally` overrides any pending `return` from `try` or `catch` *(avoid returning inside `finally` in real code because it swallows exceptions)*.
 
 **Q3. Why is `Throwable` the superclass of both `Exception` and `Error` instead of `Exception` extending `Error`?**
-> Because both `Exception` and `Error` share the ability to be thrown and caught by the JVM's exception mechanism (`printStackTrace()`, `getMessage()`), so `Throwable` defines that common behavior while separating recoverable code issues (`Exception`) from irrecoverable JVM crashes (`Error`).
+> Both `Exception` and `Error` share the ability to be thrown and caught (`getMessage()`, `printStackTrace()`), so `Throwable` defines that common behavior while separating recoverable program issues (`Exception`) from irrecoverable JVM crashes (`Error`).
 
----
----
-
+**Q4. Can we write a `try` block without a `catch` block?**
+> **Yes**, as long as it is followed by a **`finally` block** (`try { ... } finally { ... }`), or if it is a **try-with-resources** block (`try (Scanner sc = ...) { ... }`).
 # 📌 Topic 46: Wrapper Classes, Autoboxing & Unboxing
 
 ## 1. Core Concept & Need for Wrapper Classes
-> **Wrapper Class:** A predefined `final` class in the **`java.lang`** package that wraps a **primitive data type** inside an **Object** so primitives can be used in object-only contexts.
+> **Wrapper Class:** A predefined `final` class in the **`java.lang`** package that wraps a **primitive data type** inside an **Object** so primitives can work where objects are required.
 
 ### Why Java Needs Wrapper Classes
-1. **Collections & Generics:** `ArrayList<int>` causes a Compile-Time Error; collections only store objects (`ArrayList<Integer>`).
-2. **`null` Representation:** Primitives cannot hold `null`, whereas wrapper references can (`Integer score = null;`).
-3. **Utility & Parsing Methods:** Built-in static helpers like `Integer.parseInt("123")` and `Character.isDigit('5')`.
-4. **Synchronization & Serialization:** Multithreading locks and object streams operate strictly on objects.
+1. **Collections & Generics:** Collections store **only objects**—`ArrayList<int>` causes a Compile-Time Error, whereas `ArrayList<Integer>` works.
+2. **`null` Values:** Primitives cannot hold `null`, while wrapper references can (`Integer score = null;` for "not attempted").
+3. **Parsing & Utility Methods:** Helpers like `Integer.parseInt("123")` or `Character.isDigit('5')`.
+4. **Synchronization & Serialization:** Multithreading locks and object streams require objects.
 
 ---
 
@@ -5337,10 +6479,10 @@ public class BankAccount {
 | `long` | `Long` | `Number` | `0L` | `null` |
 | `float` | `Float` | `Number` | `0.0f` | `null` |
 | `double` | `Double` | `Number` | `0.0d` | `null` |
-| `char` | `Character` | `Object` | `' '` | `null` |
+| `char` | `Character` | `Object` | `'\u0000'` | `null` |
 | `boolean` | `Boolean` | `Object` | `false` | `null` |
 
-*(Note: All 8 wrapper classes are **`final`** and override **`toString()`**, **`equals()`**, and **`hashCode()`** to compare/display actual values rather than memory references.)*
+*(All 8 wrapper classes are **`final`**, **immutable**, and override **`toString()`**, **`equals()`**, and **`hashCode()`** to represent actual values instead of memory addresses.)*
 
 ---
 
@@ -5348,35 +6490,54 @@ public class BankAccount {
 
 ```mermaid
 flowchart LR
-    PRIM["Primitive Value (Stack)<br/>int num = 42"] -- "1. Boxing: Integer.valueOf(num)<br/>2. Autoboxing: Integer obj = num;" --> WRAP["Wrapper Object (Heap)<br/>Integer obj = 42"]
-    WRAP -- "1. Unboxing: obj.intValue()<br/>2. Auto-Unboxing: int x = obj;" --> PRIM
+    PRIM["Primitive Value (Stack)<br/>int num = 42"] -- "Boxing: Integer.valueOf(num)<br/>Autoboxing: Integer obj = num;" --> WRAP["Wrapper Object (Heap)<br/>Integer obj = 42"]
+    WRAP -- "Unboxing: obj.intValue()<br/>Auto-Unboxing: int x = obj;" --> PRIM
 ```
 
-### Code Example: Explicit vs. Automatic Conversions & `parseXxx()`
+### Practical Implementation in Eclipse (`wrapper/Wrapper.java`)
+* **Package:** `wrapper`
+* **File:** `Wrapper.java`
+
 ```java
-public class WrapperCompleteDemo {
-    public static void main(String[] args) {
-        // 1. Explicit Boxing & Unboxing (Pre-Java 5 style)
-        int a = 300;
-        Integer boxedExplicit = Integer.valueOf(a);
-        int unboxedExplicit = boxedExplicit.intValue();
+package wrapper;
 
-        // 2. Autoboxing & Auto-Unboxing (Java 5+ automatic)
-        Integer autoBoxed = 100;   // Compiler executes: Integer.valueOf(100)
-        int autoUnboxed = autoBoxed; // Compiler executes: autoBoxed.intValue()
+public class Wrapper {
 
-        // 3. Parsing Strings into Primitives using parseXxx()
-        String s1 = "123";
-        String s2 = "223.33";
-        int num1 = Integer.parseInt(s1);
-        double num2 = Double.parseDouble(s2);
+	public static void main(String[] args) {
+		int a = 10;
 
-        System.out.println("String Concat : " + (s1 + s2));     // 123223.33
-        System.out.println("Numeric Sum   : " + (num1 + num2)); // 346.33
-    }
+		// Pre-Java 5 explicit boxing: Integer.valueOf(a) (Note: new Integer(a) is deprecated!)
+		// Java 5+ Autoboxing: compiler automatically converts int -> Integer
+		Integer i = a;
+		System.out.println(i);
+
+		Character ch = 'a'; // Autoboxing
+		Boolean b = true;   // Autoboxing
+
+		// Parsing String -> primitive using parseXxx()
+		int a1 = Integer.parseInt("5000");
+		// Integer.parseInt("5000a"); // Throws NumberFormatException at runtime!
+		System.out.println(a1);
+
+		boolean b1 = Boolean.parseBoolean("True");
+		// Boolean.parseBoolean("True1") returns false (never throws exception)
+		System.out.println(b1);
+
+		// Unboxing & Auto-unboxing (Integer -> int)
+		Integer s = 10;
+		int b2 = s.intValue(); // Explicit unboxing
+		int b3 = s;            // Auto-unboxing
+		System.out.println(b2 + " | " + b3);
+	}
 }
 ```
-*(Note: Passing a non-numeric string like `"abc"` to `Integer.parseInt("abc")` throws **`NumberFormatException`** at runtime.)*
+* **Output:**
+```text
+10
+5000
+true
+10 | 10
+```
 
 ---
 
@@ -5385,130 +6546,187 @@ public class WrapperCompleteDemo {
 ### Trap 1: `NullPointerException` During Auto-Unboxing
 ```java
 Integer count = null;
-int value = count; // ❌ Compiler calls count.intValue() on null -> Throws NullPointerException!
+int value = count; // ❌ Compiler inserts count.intValue() on null -> NullPointerException!
 ```
 
 ### Trap 2: Integer Cache Pool (`-128` to `127`) with `==` vs. `.equals()`
-* Java caches `Integer` objects in the range **`-128` to `127`** (same for `Byte`, `Short`, `Long`, and `Character` `0`–`127`).
-* Within `-128` to `127`, `==` returns `true` because both variables point to the same cached object; outside that range, `==` returns `false`!
+Java caches wrapper objects for values **`-128` to `127`** (`Byte`, `Short`, `Integer`, `Long`, and `Character` `0`–`127`) to save memory:
+* Within `-128` to `127`, `==` returns `true` (same cached object).
+* Outside `-128` to `127`, `==` returns `false` (two separate Heap objects)!
 ```java
 Integer a = 100, b = 100;
-System.out.println(a == b);      // true (Same cached object in Integer Pool)
+System.out.println(a == b);      // true  (Both point to cached 100)
 
 Integer x = 200, y = 200;
-System.out.println(x == y);      // false (Two distinct objects on Heap)
-System.out.println(x.equals(y)); // ✅ true (Always use .equals() for wrapper values!)
+System.out.println(x == y);      // false (Outside -128..127 -> two distinct objects!)
+System.out.println(x.equals(y)); // ✅ true (Always use .equals() for wrapper comparison!)
 ```
 
 ---
 
-## 🎯 Topic 46 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between `Integer.parseInt(String s)` and `Integer.valueOf(String s)`?**
 > * `Integer.parseInt("123")` returns a **primitive `int`**.
-> * `Integer.valueOf("123")` returns a **Wrapper `Integer` object** (and leverages the `-128` to `127` cache pool if the value falls inside that range).
+> * `Integer.valueOf("123")` returns a **Wrapper `Integer` object** (and reuses the `-128` to `127` cache pool if the value is in range).
 
 **Q2. Why are all Wrapper classes declared `final` in Java?**
-> To guarantee **immutability** and prevent subclasses from altering how primitive values are stored, compared (`equals()`/`hashCode()`), or cached in internal pools.
+> To enforce **immutability** and prevent subclasses from altering how primitive values are wrapped, compared (`equals()`/`hashCode()`), or cached.
 
 **Q3. What happens if you call `Boolean.parseBoolean("true")` vs. `Boolean.parseBoolean("yes")`?**
-> Unlike numeric `parseInt()` which throws `NumberFormatException` on invalid strings, `Boolean.parseBoolean()` **never throws an exception**—it returns `true` only if the string equals `"true"` (case-insensitive, e.g., `"TRUE"`), and returns **`false`** for any other string (`"yes"`, `"1"`, `null`, etc.).
+> Unlike `Integer.parseInt()`, which throws `NumberFormatException` on invalid text, `Boolean.parseBoolean()` **never throws an exception**—it returns `true` only for `"true"` (case-insensitive, e.g., `"TRUE"`) and **`false`** for everything else (`"yes"`, `"1"`, `null`).
+
+**Q4. Why does `Integer a = 100, b = 100; a == b` print `true`, while `Integer x = 200, y = 200; x == y` prints `false`?**
+> Because Java caches `Integer` instances in the range **`-128` to `127`**. `100` reuses the same cached object, whereas `200` creates two separate Heap objects—so always use `.equals()` for wrapper values.
 
 # 📌 Topic 47: Generics in Java (`<T>`)
 
 ## 1. Why Do We Need Generics? (The Type-Safety Problem)
-Before **Java 5 (JDK 1.5)**, Collections stored everything as `java.lang.Object`:
-1. **No Compile-Time Type Safety:** You could accidentally add a `String` into an `ArrayList` meant only for `Integer`s—the compiler wouldn't complain, and your app would crash later at runtime.
-2. **Manual Downcasting Required:** Every time you retrieved an element (`list.get(0)`), you had to explicitly downcast `(String)` or `(Integer)`, risking a **`ClassCastException`** at runtime.
+Before **Java 5**, Collections stored everything as `java.lang.Object`, causing two major issues:
+1. **No Compile-Time Type Safety:** Nothing stopped you from adding a `String` into a list meant only for `Integer`s—the bug only surfaced later at runtime.
+2. **Manual Downcasting Everywhere:** Every retrieval required explicit casting like `(Student) list.get(0)`, risking **`ClassCastException`** at runtime.
 
-> **Generics (`<T>`):** Introduced in **Java 5**, Generics allow classes, interfaces, and methods to operate on **parameterized data types**, providing **Compile-Time Type Safety** and **eliminating manual downcasting**.
-
-### Without Generics vs. With Generics
+> **Generics (`<T>`):** Introduced in **Java 5**, Generics allow classes, interfaces, and methods to work with **parameterized types**, giving **Compile-Time Type Safety** and **eliminating manual downcasting**.
 
 | Aspect | Without Generics (Raw Type) | With Generics (`<T>`) |
 | :--- | :--- | :--- |
 | **Syntax** | `ArrayList list = new ArrayList();` | `ArrayList<String> list = new ArrayList<>();` |
-| **Type Safety** | **Not type-safe** (accepts any heterogeneous object) | **100% Compile-Time Type-Safe** |
+| **Type Safety** | **Not type-safe** (accepts mixed objects) | **100% Compile-Time Type-Safe** |
 | **Error Detection** | Crashes at **Runtime** (`ClassCastException`) | Caught immediately at **Compile Time** (CTE) |
-| **Type Casting** | **Mandatory manual downcasting** upon retrieval | **No explicit downcasting needed** |
-| **Supported Types** | `Object` references | **Non-primitive (Reference/Wrapper) types ONLY** (`int` $
-ightarrow$ ❌ CTE) |
+| **Type Casting** | **Manual downcasting required** on get | **No manual downcasting needed** |
+| **Supported Types** | `Object` references | **Reference / Wrapper types ONLY** (`int` $\rightarrow$ ❌ CTE) |
 
 ---
 
 ## 2. Standard Type Parameter Naming Conventions
-* **`<T>`** — Type *(e.g., `class Box<T>`)*
-* **`<E>`** — Element *(used in Collections, e.g., `interface List<E>`)*
-* **`<K>`** — Key *(used in Maps, e.g., `interface Map<K, V>`)*
+* **`<T>`** — Type *(e.g., `Box<T>`)*
+* **`<E>`** — Element *(used in Collections, e.g., `List<E>`)*
+* **`<K>`** — Key *(used in Maps, e.g., `Map<K, V>`)*
 * **`<V>`** — Value *(used in Maps)*
 * **`<N>`** — Number
 
 ---
 
-## 3. Generic Class, Generic Method & Wildcards (`?`)
+## 3. Practical Implementation in Eclipse (`wrapper/Box.java`, `Pair.java`, `Driver.java`)
 
-### A. Generic Class & Generic Method Example
+### Example 1: Single-Type Generic Class (`wrapper/Box.java`)
+* **Package:** `wrapper`
+* **File:** `Box.java`
+
 ```java
-// 1. Generic Class
-class Container<T> {
-    private T item;
+package wrapper;
 
-    public void setItem(T item) {
-        this.item = item;
-    }
+public class Box<T> {
+	T data;
 
-    public T getItem() {
-        return item;
-    }
+	public Box(T data) {
+		super();
+		this.data = data;
+	}
 
-    // 2. Generic Method (declares <E> before return type)
-    public static <E> void printArray(E[] elements) {
-        for (E element : elements) {
-            System.out.print(element + " ");
-        }
-        System.out.println();
-    }
-}
+	public T getData() {
+		return data;
+	}
 
-public class GenericsDemo {
-    public static void main(String[] args) {
-        Container<String> strBox = new Container<>();
-        strBox.setItem("Core Java");
-        // strBox.setItem(100); // ❌ Compile-Time Error! Type-safe!
-        String text = strBox.getItem(); // ✅ No downcasting required!
-
-        Integer[] nums = {10, 20, 30};
-        String[] langs = {"Java", "SQL", "Spring"};
-        Container.printArray(nums);
-        Container.printArray(langs);
-    }
+	public void setData(T data) {
+		this.data = data;
+	}
 }
 ```
 
-### B. Bounded Type Parameters & Wildcards (`?`)
-1. **Bounded Type (`<T extends Number>`):** Restricts `T` to `Number` or its subclasses (`Integer`, `Double`, `Float`). `Container<String>` will fail to compile!
-2. **Unbounded Wildcard (`List<?>`):** Accepts a `List` of **any** unknown type (read-only as `Object`).
-3. **Upper-Bounded Wildcard (`List<? extends Number>`):** Accepts `List<Integer>`, `List<Double>`, etc. *(Producer — best for **reading** `Number`s)*.
-4. **Lower-Bounded Wildcard (`List<? super Integer>`):** Accepts `List<Integer>`, `List<Number>`, `List<Object>` *(Consumer — best for **adding** `Integer`s)*.
+### Example 2: Multi-Type Generic Class (`wrapper/Pair.java`)
+* **Package:** `wrapper`
+* **File:** `Pair.java`
+
+```java
+package wrapper;
+
+public class Pair<K, V> {
+	private K key;
+	private V value;
+
+	public Pair(K key, V value) {
+		super();
+		this.key = key;
+		this.value = value;
+	}
+
+	public K getKey() { return key; }
+	public void setKey(K key) { this.key = key; }
+
+	public V getValue() { return value; }
+	public void setValue(V value) { this.value = value; }
+
+	@Override
+	public String toString() {
+		return "Pair [key=" + key + ", value=" + value + "]";
+	}
+}
+```
+
+### Example 3: Type Safety & Eliminating Downcasting (`wrapper/Driver.java`)
+```java
+package wrapper;
+
+import objects.Student;
+
+public class Driver {
+	public static void main(String[] args) {
+		// Type-safe Integer Box
+		Box<Integer> b1 = new Box<>(10);
+		Integer num = b1.getData(); // No downcasting needed!
+		System.out.println(num);
+
+		// Type-safe Student Box
+		Box<Student> b3 = new Box<>(new Student(1, "Sheela", 10));
+		Student s = b3.getData();   // Directly returns Student (compile-time safe!)
+		System.out.println(s);
+
+		// b1.setData("Hello");     // ❌ Compile-Time Error! Type-safe!
+
+		// Multi-type Pair
+		Pair<String, Integer> p1 = new Pair<>("Age", 23);
+		System.out.println(p1);
+	}
+}
+```
 
 ---
 
-## 🎯 Topic 47 — Mock Interview Q&A Bank
+## 4. Generic Methods, Bounded Types & Wildcards (`?`)
 
-**Q1. Why don't Generics support primitive types like `ArrayList<int>`?**
-> Because Java Generics work via **Type Erasure**—at compile time, the compiler strips away generic type parameters (`<T>`) and replaces them with **`java.lang.Object`** (or the upper bound) in bytecode so old pre-Java 5 JVMs stay compatible. Since primitives (`int`, `double`) do not extend `Object`, you must use Wrapper classes (`Integer`, `Double`).
+1. **Generic Method:** Declares `<E>` before its return type:
+   ```java
+   public static <E> void printArray(E[] elements) {
+       for (E element : elements) {
+           System.out.print(element + " ");
+       }
+   }
+   ```
+2. **Bounded Type (`<T extends Number>`):** Restricts `T` to `Number` or its subclasses (`Integer`, `Double`, etc.). `Box<String>` will fail to compile.
+3. **Wildcards (`?`):**
+   * **Unbounded (`List<?>`):** Accepts a `List` of any unknown type (read as `Object`).
+   * **Upper-Bounded (`List<? extends Number>`):** Accepts `List<Integer>`, `List<Double>`, etc. *(best for **reading** `Number`s)*.
+   * **Lower-Bounded (`List<? super Integer>`):** Accepts `List<Integer>`, `List<Number>`, `List<Object>` *(best for **adding** `Integer`s)*.
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. Why don't Generics support primitive types like `Box<int>` or `ArrayList<int>`?**
+> Because Java Generics work through **Type Erasure**—at compile time, the compiler strips away `<T>` and replaces it with **`java.lang.Object`** (or the upper bound) in bytecode for backward compatibility. Since primitives like `int` do not extend `Object`, you must use Wrapper classes (`Integer`, `Double`).
 
 **Q2. Even though `String` is a subclass of `Object`, is `ArrayList<String>` a subtype of `ArrayList<Object>`?**
-> **No!** Generics are **invariant**. If `ArrayList<Object> list = new ArrayList<String>();` were allowed, you could execute `list.add(100);` and corrupt a `String` list with an `Integer`! Use `ArrayList<? extends Object>` (or `ArrayList<?>`) instead.
+> **No!** Generics are **invariant**. If `ArrayList<Object> list = new ArrayList<String>();` were allowed, you could call `list.add(100);` and corrupt a `String` list with an `Integer`! Use `ArrayList<?>` or `ArrayList<? extends Object>` instead.
 
----
----
-
+**Q3. What is the difference between `List<? extends Number>` and `List<? super Integer>`?**
+> * `<? extends Number>` (Upper-Bounded) lets you safely **read** elements as `Number`, but you cannot add items (except `null`) because the exact subtype is unknown.
+> * `<? super Integer>` (Lower-Bounded) lets you safely **add** `Integer` elements, while reading returns `Object`. *(PECS rule: **P**roducer `extends`, **C**onsumer `super`.)*
 # 📌 Topic 48: `Iterable`, `Iterator` & `ListIterator` (Cursors)
 
 ## 1. How `Iterable` & `Iterator` Work Together
-> **`java.lang.Iterable<T>`:** The super-interface of `Collection`. Any class implementing `Iterable` can be traversed using the **Enhanced `for-each` loop** (`for (T item : collection)`).
-> **`java.util.Iterator<E>`:** A **universal unidirectional cursor** used to traverse elements of **any** `Collection` (`List`, `Set`, `Queue`) one by one in the **forward direction** without needing indexes.
+* **`java.lang.Iterable<T>`:** The root super-interface of `Collection`. Any class implementing `Iterable` can be looped over using the **Enhanced `for-each` loop** (`for (T item : collection)`).
+* **`java.util.Iterator<E>`:** A **universal unidirectional cursor** used to traverse any `Collection` (`List`, `Set`, `Queue`) one element at a time in the **forward direction** without needing index numbers.
 
 ```mermaid
 flowchart LR
@@ -5517,88 +6735,116 @@ flowchart LR
     LIST -- "Returns Cursor" --> ITR["Iterator&lt;E&gt; (java.util)<br/>• boolean hasNext()<br/>• E next()<br/>• void remove()"]
 ```
 
-### How the Enhanced `for-each` Loop Works Behind the Scenes
+### How Enhanced `for-each` Works Behind the Scenes
 When you write:
 ```java
 for (String s : list) {
-    System.out.println(s);
+	System.out.println(s);
 }
 ```
-The Java compiler automatically translates it into an **`Iterator` loop**:
+The Java compiler automatically translates it into an **`Iterator` while-loop**:
 ```java
 Iterator<String> itr = list.iterator();
 while (itr.hasNext()) {
-    String s = itr.next();
-    System.out.println(s);
+	String s = itr.next();
+	System.out.println(s);
 }
 ```
 
 ---
 
-## 2. `Iterator` vs. `ListIterator` (Cursors Comparison)
+## 2. `Iterator` vs. `ListIterator` Comparison
 
 | Feature | `Iterator` | `ListIterator` |
 | :--- | :--- | :--- |
 | **Package** | `java.util` | `java.util` (Sub-interface of `Iterator`) |
-| **Applicable To** | **All `Collection` classes** (`List`, `Set`, `Queue`) | **`List` implementations ONLY** (`ArrayList`, `LinkedList`, `Vector`, `Stack`) |
+| **Applicable To** | **All `Collection` types** (`List`, `Set`, `Queue`) | **`List` implementations ONLY** (`ArrayList`, `LinkedList`, `Vector`, `Stack`) |
 | **Traversal Direction** | **Unidirectional** (Forward only) | **Bidirectional** (Forward AND Backward) |
-| **Available Methods** | 1. `boolean hasNext()`<br/>2. `E next()`<br/>3. `void remove()` | 1. `hasNext()`, `next()`, `remove()`<br/>2. `boolean hasPrevious()`, `E previous()`<br/>3. `void set(E e)` *(replace)*, `void add(E e)` *(insert)*<br/>4. `int nextIndex()`, `int previousIndex()` |
-| **Modification Operations** | **Read + Remove** only | **Read + Remove + Replace (`set`) + Add (`add`)** |
+| **Key Methods** | `hasNext()`, `next()`, `remove()` | `hasNext()`, `next()`, `remove()`, **`hasPrevious()`, `previous()`, `set(E)`, `add(E)`**, `nextIndex()`, `previousIndex()` |
+| **Allowed Operations** | **Read + Remove** only | **Read + Remove + Replace (`set`) + Insert (`add`)** |
 
-### Code Example: Forward & Backward Traversal with `ListIterator`
+---
+
+## 3. Practical Implementation (`Iterator` Safe Removal & `ListIterator`)
+
+*(Matches cursor traversal patterns in `list11/ListEx.java` in your Eclipse project, including starting `listIterator(index)` from a specific position.)*
+
 ```java
+package list11;
+
 import java.util.*;
 
 public class CursorDemo {
-    public static void main(String[] args) {
-        ArrayList<String> subjects = new ArrayList<>(Arrays.asList("Java", "SQL", "Spring", "React"));
+	public static void main(String[] args) {
+		List<String> subjects = new ArrayList<>(Arrays.asList("Java", "SQL", "Spring", "React"));
 
-        // 1. Iterator (Forward only + safe removal)
-        Iterator<String> itr = subjects.iterator();
-        while (itr.hasNext()) {
-            String sub = itr.next();
-            if (sub.equals("SQL")) {
-                itr.remove(); // ✅ Safe removal during iteration!
-            }
-        }
+		// 1. Iterator: Forward traversal + SAFE removal during iteration
+		Iterator<String> itr = subjects.iterator();
+		while (itr.hasNext()) {
+			String sub = itr.next();
+			if (sub.equals("SQL")) {
+				itr.remove(); // ✅ Safe removal! (subjects.remove("SQL") here would crash!)
+			}
+		}
 
-        // 2. ListIterator (Forward & Backward)
-        ListIterator<String> listItr = subjects.listIterator();
-        System.out.println("Forward:");
-        while (listItr.hasNext()) {
-            System.out.println(listItr.next());
-        }
+		// 2. ListIterator: Forward & Backward traversal
+		ListIterator<String> listItr = subjects.listIterator();
+		System.out.println("Forward:");
+		while (listItr.hasNext()) {
+			System.out.println(listItr.next());
+		}
 
-        System.out.println("Backward:");
-        while (listItr.hasPrevious()) {
-            System.out.println(listItr.previous());
-        }
-    }
+		System.out.println("Backward:");
+		while (listItr.hasPrevious()) {
+			System.out.println(listItr.previous());
+		}
+	}
 }
+```
+* **Output:**
+```text
+Forward:
+Java
+Spring
+React
+Backward:
+React
+Spring
+Java
 ```
 
 ---
 
-## 🎯 Topic 48 — Mock Interview Q&A Bank
+## 4. Common Mistakes & Interview Traps
+
+1. **Modifying a collection directly while looping with `for-each` or `Iterator`:**
+   * Calling `subjects.remove("SQL")` inside a `for-each` loop immediately throws **`ConcurrentModificationException`**. Always use `itr.remove()`.
+2. **Calling `itr.next()` without checking `itr.hasNext()`:**
+   * Calling `next()` when no elements remain throws **`NoSuchElementException`**.
+3. **Trying to call `listIterator()` on a `HashSet` or `PriorityQueue`:**
+   * `listIterator()` belongs strictly to **`List`**, not `Set` or `Queue`.
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. What is `ConcurrentModificationException` (Fail-Fast Iterator), and how do you avoid it?**
-> Standard iterators (`ArrayList`, `HashSet`, `HashMap`) are **Fail-Fast**: they maintain an internal modification counter (`modCount`). If you modify the collection directly using `list.remove("SQL")` or `list.add("HTML")` *while* iterating with a `for-each` loop or `Iterator`, the JVM immediately throws **`ConcurrentModificationException`**.
-> * **Fix:** Always call **`itr.remove()`** on the iterator itself (or use `CopyOnWriteArrayList` / `ConcurrentHashMap`).
+> Standard collection iterators (`ArrayList`, `HashSet`, `HashMap`) are **Fail-Fast**: they track an internal modification count (`modCount`). If the collection is structurally modified directly (`list.add()` or `list.remove()`) during iteration instead of using the iterator's own `itr.remove()`, the iterator detects the mismatch and immediately throws **`ConcurrentModificationException`**.
 
 **Q2. What is the difference between Fail-Fast and Fail-Safe Iterators?**
-> * **Fail-Fast (`ArrayList`, `HashMap`, `HashSet`):** Operates directly on the original collection and throws `ConcurrentModificationException` if structurally modified during iteration.
-> * **Fail-Safe (`CopyOnWriteArrayList`, `ConcurrentHashMap`):** Operates on a **cloned copy/snapshot** of the collection, so it never throws `ConcurrentModificationException` (though it may not reflect brand-new updates made mid-iteration).
+> * **Fail-Fast (`ArrayList`, `HashMap`, `HashSet`):** Iterates directly over the live collection and throws `ConcurrentModificationException` if modified structurally mid-loop.
+> * **Fail-Safe (`CopyOnWriteArrayList`, `ConcurrentHashMap`):** Iterates over a **clone/snapshot** (or weakly consistent view), so it never throws `ConcurrentModificationException`.
 
 **Q3. What happens if you call `itr.next()` when `itr.hasNext()` is `false`?**
 > It throws **`java.util.NoSuchElementException`** at runtime.
 
----
----
-
+**Q4. Can we traverse a `List` backward starting from the end using `list.listIterator(list.size())`?**
+> **Yes!** Passing `list.size()` to `listIterator(int index)` positions the cursor right at the end of the list so `while (listItr.hasPrevious())` traverses from the last element to the first.
 # 📌 Topic 49: `Comparable` vs. `Comparator` (Sorting Custom Objects)
 
 ## 1. Why Do We Need `Comparable` and `Comparator`?
-`Collections.sort(list)` and `TreeSet` know how to sort `Integer` or `String` automatically, because those classes already define natural order. However, if you have a custom `Student` or `Employee` object with multiple fields (`id`, `name`, `salary`), Java doesn't know *which field* to sort by—so it throws a Compile-Time Error (for `Collections.sort`) or `ClassCastException` (for `TreeSet`) unless you implement **`Comparable`** or **`Comparator`**.
+Java knows how to sort `Integer` or `String` automatically with `Collections.sort(list)` or `Arrays.sort(arr)` because they already have a natural order.
+However, for a custom object like `Student` or `Product` (which has `id`, `name`, `price`, `rating`), Java doesn't know *which field* to sort by—so it throws a **`ClassCastException`** (at runtime) unless you implement **`Comparable`** or provide a **`Comparator`**.
 
 ---
 
@@ -5606,110 +6852,163 @@ public class CursorDemo {
 
 | Feature | `Comparable<T>` | `Comparator<T>` |
 | :--- | :--- | :--- |
-| **Package** | `java.lang` *(no import needed)* | `java.util` *(must import)* |
+| **Package** | `java.lang` *(no import needed)* | `java.util` *(import required)* |
 | **Purpose** | Defines **Default / Natural Sorting Order** | Defines **Custom / Multiple Sorting Orders** |
-| **Class Modification** | **Modifies the original entity class** (`class Student implements Comparable<Student>`) | **Does NOT modify the original class** (written in separate classes or Lambda expressions) |
-| **Abstract Method** | `public int compareTo(T o)` *(1 parameter: compares `this` vs. `o`)* | `public int compare(T o1, T o2)` *(2 parameters: compares `o1` vs. `o2`)* |
-| **Sorting Sequences** | **Single sorting sequence only** (e.g., only by `id`) | **Multiple sorting sequences** (sort by `id`, `name`, `salary`, etc.) |
-| **Invocation** | `Collections.sort(list);` or `new TreeSet<>(list);` | `Collections.sort(list, comparator);` or `new TreeSet<>(comparator);` |
+| **Modifies Entity Class?** | **Yes** (`class Student implements Comparable<Student>`) | **No** (written in separate classes or Lambdas) |
+| **Abstract Method** | `public int compareTo(T o)` *(compares `this` vs `o`)* | `public int compare(T o1, T o2)` *(compares `o1` vs `o2`)* |
+| **Sorting Sequences** | **Single** default sequence only (e.g., by `rollNo`) | **Multiple** sequences (`price`, `rating`, `name`, etc.) |
+| **How Invoked** | `Collections.sort(list)` / `Arrays.sort(arr)` | `Collections.sort(list, comp)` / `Arrays.sort(arr, comp)` |
 
-### How Return Values (`-ve`, `0`, `+ve`) Control Sorting Order
-In both `compareTo(o)` and `compare(o1, o2)`:
-* **Returns Positive (`> 0`):** First object comes **AFTER** second object (swaps them in ascending sort).
-* **Returns Negative (`< 0`):** First object comes **BEFORE** second object (keeps order).
-* **Returns Zero (`0`):** Both objects are considered **equal** *(Crucial: `TreeSet` treats `0` as a duplicate and will NOT add the second element!)*.
+### How Return Values (`-ve`, `0`, `+ve`) Control Sorting
+* **Positive (`> 0`):** First object comes **AFTER** second object (swaps in ascending sort).
+* **Negative (`< 0`):** First object comes **BEFORE** second object (keeps order).
+* **Zero (`0`):** Objects are considered **equal** *(Important: `TreeSet` treats `0` as a duplicate and rejects the second object!)*.
 
 ---
 
-## 3. Complete Code Example: Sorting `Employee` Using Both
+## 3. Practical Implementation in Eclipse
+
+### Example 1: Natural Sorting with `Comparable` (`comparable/Student.java`)
+```java
+package comparable;
+
+public class Student implements Comparable<Student> {
+	int rollNo;
+	String name;
+	int age;
+
+	public Student(int rollNo, String name, int age) {
+		this.rollNo = rollNo;
+		this.name = name;
+		this.age = age;
+	}
+
+	// Default / Natural Order: Sort by age ascending
+	@Override
+	public int compareTo(Student s) {
+		return Integer.compare(this.age, s.age); // Safer than (this.age - s.age)
+	}
+
+	@Override
+	public String toString() {
+		return "Student [rollNo=" + rollNo + ", name=" + name + ", age=" + age + "]";
+	}
+}
+```
+
+### Example 2: Multiple Custom Sort Orders with `Comparator` (`products/` Package)
+Your Eclipse `products` package models an e-commerce product list sorted dynamically by **Price**, **Rating**, or **Name**:
+
+* **Package:** `products`
+* **Files:** `Product.java`, `PriceLowToHigh.java`, `NameAscending.java`, `Driver.java`
 
 ```java
-import java.util.*;
+package products;
 
-// 1. Natural Sorting via Comparable (Default: Sort by ID ascending)
-class Employee implements Comparable<Employee> {
-    int id;
-    String name;
-    double salary;
+public class Product {
+	private int productId;
+	private String productName;
+	private double price;
+	private double rating;
 
-    public Employee(int id, String name, double salary) {
-        this.id = id;
-        this.name = name;
-        this.salary = salary;
-    }
+	public Product(int productId, String productName, double price, double rating) {
+		this.productId = productId;
+		this.productName = productName;
+		this.price = price;
+		this.rating = rating;
+	}
 
-    @Override
-    public int compareTo(Employee other) {
-        return Integer.compare(this.id, other.id); // Ascending by ID
-    }
+	public String getProductName() { return productName; }
+	public double getPrice() { return price; }
+	public double getRating() { return rating; }
 
-    @Override
-    public String toString() {
-        return id + " - " + name + " ($" + salary + ")";
-    }
+	@Override
+	public String toString() {
+		return "Product [id=" + productId + ", name=" + productName + ", price=" + price + ", rating=" + rating + "]";
+	}
 }
+```
 
-// 2. Custom Sorting via Comparator (Sort by Name alphabetically)
-class NameComparator implements Comparator<Employee> {
-    @Override
-    public int compare(Employee e1, Employee e2) {
-        return e1.name.compareTo(e2.name);
-    }
+```java
+package products;
+
+import java.util.Comparator;
+
+public class PriceLowToHigh implements Comparator<Product> {
+	@Override
+	public int compare(Product p1, Product p2) {
+		return Double.compare(p1.getPrice(), p2.getPrice());
+	}
 }
+```
 
-public class SortingDemo {
-    public static void main(String[] args) {
-        List<Employee> staff = new ArrayList<>();
-        staff.add(new Employee(103, "Rohan", 55000));
-        staff.add(new Employee(101, "Ananya", 75000));
-        staff.add(new Employee(102, "Vikram", 62000));
+```java
+package products;
 
-        // A. Natural Sorting (uses Comparable.compareTo -> by ID)
-        Collections.sort(staff);
-        System.out.println("By ID (Comparable): " + staff);
+import java.util.Comparator;
 
-        // B. Custom Sorting (uses NameComparator -> by Name)
-        Collections.sort(staff, new NameComparator());
-        System.out.println("By Name (Comparator): " + staff);
+public class NameAscending implements Comparator<Product> {
+	@Override
+	public int compare(Product p1, Product p2) {
+		return p1.getProductName().compareTo(p2.getProductName());
+	}
+}
+```
 
-        // C. Java 8+ Lambda Comparator (Sort by Salary Descending)
-        Collections.sort(staff, (e1, e2) -> Double.compare(e2.salary, e1.salary));
-        System.out.println("By Salary Desc (Lambda): " + staff);
-    }
+```java
+package products;
+
+import java.util.Arrays;
+
+public class Driver {
+	public static void main(String[] args) {
+		Product[] products = {
+			new Product(101, "Laptop", 55000, 4.5),
+			new Product(102, "Mobile", 25000, 4.2),
+			new Product(105, "Mouse", 800, 4.7)
+		};
+
+		// Sort by Price Low-to-High
+		Arrays.sort(products, new PriceLowToHigh());
+		System.out.println("--- By Price Low to High ---");
+		for (Product p : products) System.out.println(p);
+
+		// Sort by Rating High-to-Low (Java 8 Lambda Comparator)
+		Arrays.sort(products, (p1, p2) -> Double.compare(p2.getRating(), p1.getRating()));
+		System.out.println("--- By Rating High to Low ---");
+		for (Product p : products) System.out.println(p);
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 49 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
-**Q1. Why is `Integer.compare(this.id, other.id)` safer than `return this.id - other.id;` inside `compareTo()`?**
-> Subtracting two large integers with opposite signs (e.g., `Integer.MAX_VALUE - (-10)`) causes **integer overflow**, wrapping around to a negative number and producing completely wrong sorting results! `Integer.compare(a, b)` safely avoids overflow.
+**Q1. Why is `Integer.compare(this.age, s.age)` safer than `return this.age - s.age;` inside `compareTo()`?**
+> Subtracting two large integers with opposite signs (e.g., `Integer.MAX_VALUE - (-10)`) causes **integer overflow**, wrapping around to a negative value and reversing the sort order! `Integer.compare(a, b)` prevents overflow completely.
 
 **Q2. If a class implements `Comparable` (sorting by `id`), and you pass a `Comparator` (sorting by `name`) to `Collections.sort(list, nameComp)`, which one wins?**
-> The **`Comparator` always overrides `Comparable`**, so the list will be sorted by `name`.
+> The **`Comparator` always overrides `Comparable`**, so the list is sorted by `name`.
 
----
----
-
+**Q3. When should you choose `Comparable` vs. `Comparator`?**
+> Use **`Comparable`** when an entity has one obvious natural order (e.g., `Student` by `rollNo`) and you control its source code. Use **`Comparator`** when you need **multiple sorting choices** (e.g., Amazon sorting products by price, rating, or name) or when you cannot modify the original class.
 # 📌 Topic 50: Complete Java Collections Framework (`List`, `Set`, `Queue`, `Map`)
 
-## 1. Arrays vs. Collections Comparison
+## 1. Arrays vs. Collections
 
 | Feature | Arrays (`int[]`, `Object[]`) | Collections (`ArrayList`, `HashSet`, etc.) |
 | :--- | :--- | :--- |
-| **Size** | **Fixed size** at creation (cannot grow or shrink) | **Dynamic / Growable size** automatically at runtime |
-| **Data Type** | Stores **Homogeneous** data only | Stores **Heterogeneous** data (or type-safe via Generics `<T>`) |
-| **Primitives vs. Objects** | Supports **both** primitives and objects | Supports **Objects ONLY** (requires Wrapper classes) |
-| **Built-in Methods** | No ready-made methods for sorting, searching, or deleting | Rich predefined API (`add`, `remove`, `contains`, `sort`, `size`) |
-| **Memory vs. Speed** | Faster raw access, but wastes memory if size is overestimated | Uses dynamic memory efficiently with slight object overhead |
+| **Size** | **Fixed size** once created | **Dynamic / Growable** automatically at runtime |
+| **Data Type** | Homogeneous only (unless `Object[]`) | Homogeneous via Generics `<T>` or heterogeneous |
+| **Primitives vs. Objects** | Supports **both** primitives and objects | **Objects ONLY** (requires Wrapper classes) |
+| **Built-in Utilities** | Minimal (length only) | Rich API (`add`, `remove`, `contains`, `size`, `sort`) |
 
 ---
 
-## 2. Complete Collections & Map Hierarchy Diagram
+## 2. Complete Collections & Map Hierarchy (`java.util`)
 
-> All interfaces and classes of the Collections Framework reside in the **`java.util`** package.
-> *(Note: `Map` is part of the Collections Framework conceptually, but it does **NOT** extend the `Collection` interface because it stores **Key-Value pairs** rather than single elements.)*
+*(Note: `Map` is part of the Collections Framework conceptually, but does **NOT** extend `Collection` because it stores **Key–Value pairs** rather than single elements.)*
 
 ```mermaid
 flowchart TD
@@ -5745,255 +7044,283 @@ flowchart TD
 
 ---
 
-## 3. `List` Interface & Implementations (`ArrayList`, `LinkedList`, `Vector`, `Stack`)
-* **Core Traits:** Index-based (`0` to `size() - 1`), **preserves insertion order**, allows **duplicate elements** and **multiple `null` values**.
+## 3. `List` (`ArrayList`, `LinkedList`, `Vector`, `Stack`)
+* **Core Traits:** Index-based (`0` to `size() - 1`), **preserves insertion order**, allows **duplicates** and **multiple `null`s**.
 
-### Master `List` Comparison Table
-
-| Feature | `ArrayList` | `LinkedList` | `Vector` (Legacy) |
+| Feature | `ArrayList` | `LinkedList` | `Vector` (Legacy 1.0) |
 | :--- | :--- | :--- | :--- |
-| **Introduced In** | Java 1.2 | Java 1.2 | Java 1.0 (Legacy) |
-| **Underlying Data Structure** | **Dynamic / Growable Array** | **Doubly Linked List** (Nodes with `prev` & `next` pointers) | **Dynamic / Growable Array** |
-| **Default Initial Capacity** | **10** | No fixed capacity (node-based) | **10** |
-| **Capacity Growth Formula** | `newCapacity = old + (old >> 1)` (**1.5x** / +50%) | Grows 1 node per insertion | `newCapacity = old * 2` (**2x** / +100%) |
-| **Thread Safety** | **Not synchronized** (Fast) | **Not synchronized** (Fast) | **Synchronized** (Thread-safe, slower) |
-| **Best Performance For** | **Random Access / Reading (`get(i)`)** $
-ightarrow$ $O(1)$ | **Frequent Insertions & Deletions** in middle $
-ightarrow$ $O(1)$ once node is located | Legacy thread-safe scenarios |
-| **Worst Performance For** | Insertions/deletions in middle $
-ightarrow$ $O(n)$ (shifting required) | Random access `get(i)` $
-ightarrow$ $O(n)$ (traversal required) | Single-threaded apps (lock overhead) |
-| **Supported Cursors** | `Iterator`, `ListIterator` | `Iterator`, `ListIterator` | `Iterator`, `ListIterator`, `Enumeration` |
+| **Underlying Structure** | **Dynamic Array** | **Doubly Linked List** | **Dynamic Array** |
+| **Default Capacity** | **10** | Node-based (no initial capacity) | **10** |
+| **Growth Formula** | **1.5x** (`old + (old >> 1)`) | 1 node per add | **2x** (`old * 2`) |
+| **Thread Safety** | Not synchronized (Fast) | Not synchronized (Fast) | **Synchronized** (Slower) |
+| **Fastest At** | **Random read `get(i)`** $\rightarrow O(1)$ | **Insert/delete in middle** $\rightarrow O(1)$ once node found | Legacy thread-safe code |
+| **Slowest At** | Insert/delete in middle $\rightarrow O(n)$ | Random read `get(i)` $\rightarrow O(n)$ | Single-threaded apps |
 
-* **`Stack` (Subclass of `Vector`):** Follows **LIFO (Last-In, First-Out)** principle with methods `push(e)`, `pop()`, `peek()`, and `empty()`. *(In modern Java, `ArrayDeque` is preferred over `Stack` because it isn't bogged down by `Vector` synchronization.)*
+* **`Stack` (extends `Vector`):** **LIFO (Last-In, First-Out)** via `push()`, `pop()`, `peek()`, `empty()`, `search()`. *(In modern Java, `ArrayDeque` is faster and preferred over `Stack`.)*
 
 ---
 
-## 4. `Set` Interface & Implementations (`HashSet`, `LinkedHashSet`, `TreeSet`)
-* **Core Traits:** **No index-based access**, **strictly rejects duplicate elements** (`add()` returns `false` if duplicate exists—no error thrown), supports **only `Iterator`** (unidirectional).
-
-### Master `Set` Comparison Table
+## 4. `Set` (`HashSet`, `LinkedHashSet`, `TreeSet`)
+* **Core Traits:** **No indexing**, **no duplicates allowed** (`add()` returns `false` on duplicate), unidirectional `Iterator` only.
 
 | Feature | `HashSet` | `LinkedHashSet` | `TreeSet` |
 | :--- | :--- | :--- | :--- |
-| **Underlying Data Structure** | **Hash Table** *(backed internally by a `HashMap`)* | **Hash Table + Doubly Linked List** | **Red-Black Tree** *(Self-balancing Binary Search Tree)* |
-| **Element Ordering** | **No order guaranteed** (based on `hashCode()`) | **Preserves Insertion Order** | **Sorted Order** (Natural `Comparable` or custom `Comparator`) |
-| **Duplicates Allowed?** | ❌ No | ❌ No | ❌ No |
-| **`null` Elements Allowed?** | ✅ **Max 1 `null`** allowed | ✅ **Max 1 `null`** allowed | ❌ **NO `null` allowed** *(throws `NullPointerException` in Java 7+)* |
-| **Heterogeneous Objects?** | ✅ Yes | ✅ Yes | ❌ **No** *(throws `ClassCastException` because elements must be compared)* |
-| **Time Complexity (Add/Search)** | **$O(1)$** average | **$O(1)$** average | **$O(\log n)$** |
+| **Data Structure** | **Hash Table** *(backed by `HashMap`)* | **Hash Table + Doubly Linked List** | **Red-Black Tree** (Self-balancing BST) |
+| **Ordering** | **Unordered** (hash-based) | **Insertion Order** | **Sorted Order** (`Comparable` / `Comparator`) |
+| **`null` Allowed?** | ✅ Max **1 `null`** | ✅ Max **1 `null`** | ❌ **No `null`** (`NullPointerException`) |
+| **Heterogeneous?** | ✅ Yes | ✅ Yes | ❌ No (`ClassCastException`) |
+| **Time Complexity** | **$O(1)$** average | **$O(1)$** average | **$O(\log n)$** |
 
 ---
 
-## 5. `Queue` Interface (`PriorityQueue`, `ArrayDeque`)
-* **Core Traits:** Designed for holding elements prior to processing—typically **FIFO (First-In, First-Out)** or **Priority-based**.
-* **Key Methods:** `offer(e)` / `add(e)` *(insert)*, `poll()` *(retrieves & removes head, returns `null` if empty)*, `remove()` *(throws exception if empty)*, `peek()` *(inspects head without removing, returns `null` if empty)*.
-* **`PriorityQueue`:** Backed by a **Min-Heap** binary tree; orders elements by **natural priority** (smallest first) rather than insertion order; **does NOT allow `null`**.
-* **`ArrayDeque`:** Resizable double-ended queue; faster than `Stack` for LIFO and faster than `LinkedList` for FIFO; **does NOT allow `null`**.
+## 5. `Queue` (`PriorityQueue`, `ArrayDeque`)
+* **Core Traits:** Processes elements in **FIFO** or **Priority** order.
+* **Safe vs. Throwing Methods:**
+  * Insert: `offer(e)` *(returns false if full)* vs. `add(e)` *(throws exception)*
+  * Remove head: `poll()` *(returns `null` if empty)* vs. `remove()` *(throws exception)*
+  * Inspect head: `peek()` *(returns `null` if empty)* vs. `element()` *(throws exception)*
+* **`PriorityQueue`:** Backed by a **Min-Heap** (smallest element at head by default; pass `Collections.reverseOrder()` for Max-Heap—see `queue11/Heap.java` in Eclipse); **no `null` allowed**.
+* **`ArrayDeque`:** Fast double-ended queue (`offerFirst`, `offerLast`); **no `null` allowed**.
 
 ---
 
-## 6. `Map` Interface & Implementations (`HashMap`, `LinkedHashMap`, `TreeMap`, `Hashtable`)
-* **Core Traits:** Stores data as **`Entry<K, V>` (Key–Value pairs)** in `java.util`.
-  * **Keys must be unique** (inserting an existing key **overwrites** the old value and returns the previous value).
-  * **Values can be duplicated**.
-  * A `Map` cannot be traversed directly with `Iterator`; you must first convert it to a Set view using **`keySet()`**, **`values()`**, or **`entrySet()`**.
-
-### Master `Map` Comparison Table
+## 6. `Map` (`HashMap`, `LinkedHashMap`, `TreeMap`, `Hashtable`)
+* **Core Traits:** Stores `Entry<K, V>` (**Key–Value pairs**). **Keys are unique** (putting an existing key overwrites and returns the old value); **values can duplicate**. Traverse via `keySet()`, `values()`, or **`entrySet()`**.
 
 | Feature | `HashMap` | `LinkedHashMap` | `TreeMap` | `Hashtable` (Legacy) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Data Structure** | **Array of Buckets + LinkedList / Red-Black Tree** *(Java 8+)* | **Hash Table + Doubly Linked List** | **Red-Black Tree** (sorted by Keys) | **Hash Table** |
-| **Key Ordering** | **Unordered** (hash-based) | **Insertion Order** (or Access Order for LRU Cache) | **Sorted Order of Keys** | **Unordered** |
-| **`null` Keys** | ✅ **1 `null` key** allowed (stored at bucket index `0`) | ✅ **1 `null` key** allowed | ❌ **NO `null` key** (`NullPointerException`) | ❌ **NO `null` key** (`NullPointerException`) |
-| **`null` Values** | ✅ **Multiple `null` values** allowed | ✅ **Multiple `null` values** allowed | ✅ **Multiple `null` values** allowed | ❌ **NO `null` values** (`NullPointerException`) |
-| **Thread Safety** | **Not synchronized** (Fast) | **Not synchronized** (Fast) | **Not synchronized** | **Synchronized** (Thread-safe, slow) |
+| **Data Structure** | **Buckets + LinkedList / Red-Black Tree** | **Hash Table + Doubly Linked List** | **Red-Black Tree** (sorted by Keys) | **Hash Table** |
+| **Ordering** | **Unordered** | **Insertion Order** *(or Access Order)* | **Sorted by Keys** | **Unordered** |
+| **`null` Keys** | ✅ **1 `null` key** | ✅ **1 `null` key** | ❌ **No `null` key** (`NPE`) | ❌ **No `null` key** (`NPE`) |
+| **`null` Values** | ✅ Multiple allowed | ✅ Multiple allowed | ✅ Multiple allowed | ❌ **No `null` values** (`NPE`) |
+| **Thread Safety** | Not synchronized (Fast) | Not synchronized (Fast) | Not synchronized | **Synchronized** (Slow) |
 
 ### How `HashMap` Works Internally (Interview Favorite!)
-1. **Default Capacity & Load Factor:** Starts with **16 buckets** (indices `0` to `15`) and a **Load Factor of `0.75`** (resizes to `32` buckets when `16 * 0.75 = 12` entries are added).
-2. **`put(K, V)` Step-by-Step:**
-   * Computes `key.hashCode()` and applies an internal hash function to calculate the bucket index (`0` to `15`).
-   * If the bucket is empty, stores the `Node<K, V>` directly.
-   * **Hash Collision:** If another key already maps to the same bucket index, `HashMap` checks `existingKey.equals(newKey)`:
-     * If `true` $
-ightarrow$ **Overwrites** the existing value.
-     * If `false` $
-ightarrow$ Appends the new node to the **LinkedList** in that bucket.
-   * **Java 8 Treeification Optimization:** If a single bucket's LinkedList reaches **8 nodes** (and table capacity is at least `64`), `HashMap` converts that bucket into a balanced **Red-Black Tree** to improve worst-case lookup speed from **$O(n)$ to $O(\log n)$**!
+1. **Default Capacity & Load Factor:** Starts with **16 buckets** (`0`–`15`) and a **0.75 Load Factor** (resizes to 32 buckets when $16 \times 0.75 = 12$ entries are inserted).
+2. **`put(K, V)` Flow:**
+   * Computes `key.hashCode()` and hashes it to a bucket index (`0`–`15`).
+   * If bucket is empty, stores the `Node<K, V>`.
+   * **Collision Handling:** If the bucket already has nodes, `HashMap` checks `existingKey.equals(newKey)`: if `true`, **overwrites** the value; if `false`, appends to the bucket's **LinkedList**.
+   * **Java 8+ Treeification:** When a single bucket reaches **8 nodes** (and capacity $\ge 64$), `HashMap` converts that bucket's LinkedList into a **Red-Black Tree**, improving worst-case lookup from **$O(n)$ to $O(\log n)$**!
 
-### Code Example: Traversing a `HashMap` via `entrySet()`
+### Practical Examples (`collection/SetExample.java` & `map/MapExample.java`)
 ```java
+package map;
+
 import java.util.*;
 
-public class HashMapDemo {
-    public static void main(String[] args) {
-        Map<Integer, String> students = new HashMap<>();
-        students.put(101, "Sahil");
-        students.put(102, "Swasti");
-        students.put(103, "Akshay");
-        students.put(102, "Atharva"); // Duplicate key 102 -> overwrites "Swasti" with "Atharva"
+public class CollectionsQuickDemo {
+	public static void main(String[] args) {
+		// 1. HashSet rejects duplicates automatically
+		Set<Integer> set = new HashSet<>(Arrays.asList(8, 23, 87, 87, 7));
+		System.out.println("HashSet (unique): " + set);
 
-        // Best way to iterate over a Map: entrySet()
-        for (Map.Entry<Integer, String> entry : students.entrySet()) {
-            System.out.println("Roll No: " + entry.getKey() + " -> Name: " + entry.getValue());
-        }
-    }
+		// 2. HashMap traversal using entrySet()
+		Map<Integer, String> students = new HashMap<>();
+		students.put(101, "Sahil");
+		students.put(102, "Swasti");
+		students.put(102, "Atharva"); // Overwrites "Swasti"
+
+		for (Map.Entry<Integer, String> entry : students.entrySet()) {
+			System.out.println(entry.getKey() + " -> " + entry.getValue());
+		}
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 50 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. Why does `Map` NOT extend the `Collection` interface?**
-> Because `Collection` represents a group of **single elements** (`add(E e)`), whereas `Map` stores **Key–Value pairs** (`put(K k, V v)`). A single `add(Object)` method signature cannot naturally represent key-value mapping without awkward wrapper objects, so `Map` sits at the top of its own separate hierarchy.
+> Because `Collection` holds **single elements** (`add(E e)`), whereas `Map` holds **Key–Value pairs** (`put(K k, V v)`). They have fundamentally different data contracts, so `Map` has its own hierarchy.
 
 **Q2. How does `HashSet` prevent duplicate elements internally?**
-> Internally, `HashSet` is backed by a **`HashMap`**! When you call `set.add("Java")`, `HashSet` executes `map.put("Java", PRESENT)` (where `PRESENT` is a dummy `Object` constant). Since `HashMap` keys must be unique (checked via `hashCode()` and `equals()`), duplicate elements are automatically rejected!
+> Internally, `HashSet` is backed by a **`HashMap`**! Calling `set.add("Java")` executes `map.put("Java", PRESENT)` (a dummy constant object). Because `HashMap` enforces unique keys using `hashCode()` and `equals()`, duplicates are rejected automatically.
 
-**Q3. What happens if you store a custom `Student` object as a key in a `HashMap` without overriding `hashCode()` and `equals()`?**
-> `HashMap` falls back to `Object`'s default `hashCode()` and `equals()` (which compare memory addresses). Even if you create two `Student` objects with the exact same `id` and `name`, `map.get(new Student(101, "Sahil"))` will return **`null`** because it hashes to a different bucket!
+**Q3. What happens if you use a custom `Student` object as a `HashMap` key without overriding `hashCode()` and `equals()`?**
+> `HashMap` uses `Object`'s default `hashCode()` and `equals()` (memory addresses). Looking up `map.get(new Student(101, "Sahil"))` will hash to a different bucket and return **`null`**, even if the fields match!
 
-**Q4. When should you choose `ArrayList` vs. `LinkedList` vs. `HashSet` vs. `HashMap`?**
-> * **`ArrayList`:** Default choice for ordered lists when you mostly **read/search by index** (`get(i)`).
-> * **`LinkedList`:** When you frequently **insert or delete elements at the beginning or middle** of a list.
-> * **`HashSet`:** When you need **zero duplicates** and fast $O(1)$ membership checks (`contains()`).
-> * **`HashMap`:** When you need fast $O(1)$ **Key $
-ightarrow$ Value lookups** (like looking up a Student by Roll Number).
-
-
+**Q4. When should you pick `ArrayList`, `LinkedList`, `HashSet`, `TreeSet`, or `HashMap`?**
+> * **`ArrayList`:** Default list for ordered data and fast index lookups (`get(i)`).
+> * **`LinkedList`:** Frequent insertions/deletions at the start or middle.
+> * **`HashSet`:** Fast $O(1)$ uniqueness checks (no order needed).
+> * **`TreeSet`:** Unique elements kept automatically **sorted**.
+> * **`HashMap`:** Fast $O(1)$ **Key $\rightarrow$ Value** lookups.
 # 📌 Topic 51: Abstraction (`abstract` Classes & `abstract` Methods)
 
 ## 1. Core Concept
-> **Abstraction:** The process of **hiding internal implementation details** and exposing only the **essential functionality (method signature / overview)** to the end user.
-> * *Real-World Examples:* Pressing the brake pedal in a car (you know it stops the car, not the hydraulic mechanics inside); clicking "Send" on an email; pressing buttons on a TV remote.
-> * **2 Ways to Achieve Abstraction in Java:**
->   1. **Abstract Class** $
-ightarrow$ Achieves **Partial Abstraction ($0\%$ to $100\%$)**
->   2. **Interface** $
-ightarrow$ Achieves **Complete Abstraction ($100\%$)**
+> **Abstraction:** Hiding complex internal implementation details and showing only the **essential functionality (method overview / signature)** to the user.
+> * *Real-World Examples:* Pressing a car's brake pedal (you know it stops the car, without needing to see the hydraulic pipes); clicking "Book Cab" in Uber without seeing the internal dispatch logic.
+
+### 2 Ways to Achieve Abstraction in Java
+1. **`abstract` Class** $\rightarrow$ **Partial Abstraction ($0\%$ to $100\%$)**
+2. **`interface`** $\rightarrow$ **Complete Abstraction ($100\%$)**
 
 ---
 
-## 2. Concrete vs. Abstract Methods & Abstract Classes
+## 2. Concrete vs. Abstract Methods
 
 | Feature | Concrete (Complete) Method | Abstract (Incomplete) Method |
 | :--- | :--- | :--- |
-| **Structure** | Has **both** method declaration (header) and implementation body `{ ... }` | Has **only** method declaration ending with a semicolon `;` (no `{ }` body) |
-| **`abstract` Keyword** | Not used | **Mandatory** (`abstract public void run();`) |
-| **Where Allowed** | Inside both normal classes and `abstract` classes | **Strictly inside `abstract` classes** (or interfaces) |
-
-### Rules of an `abstract` Class
-1. **Keyword Mandatory:** If a class contains **even one `abstract` method**, the class **must** be declared with the `abstract` keyword (otherwise Compile-Time Error). *(Note: An `abstract` class can also have zero abstract methods to prevent direct instantiation.)*
-2. **No Direct Instantiation:** We **cannot create an object** of an `abstract` class using `new` (`Vehicles v = new Vehicles();` $
-ightarrow$ **CTE**), because it is incomplete. However, we **can create a reference variable** (`Vehicles v;`) for **Upcasting / Run-Time Polymorphism**.
-3. **Subclass Responsibility (The 2 Rules):** When a concrete child class `extends` an `abstract` parent class, it **must** either:
-   * **Rule 1:** Override and implement **ALL** inherited `abstract` methods, **OR**
-   * **Rule 2:** Declare the child class itself as **`abstract`** (passing the responsibility down to a grandchild class).
-4. **Allowed Members Inside an `abstract` Class:**
-   * Concrete methods + Abstract methods
-   * `static`, `non-static`, and `final` variables
-   * **Constructors** *(invoked via `super()` from subclass constructors to initialize parent variables!)*
-   * `static` and `non-static` initializer blocks
-5. **Illegal Combinations with `abstract`:**
-   * `abstract` + `final` $
-ightarrow$ ❌ CTE (`final` prevents overriding/inheritance; `abstract` demands it)
-   * `abstract` + `static` $
-ightarrow$ ❌ CTE (`static` methods cannot be overridden)
-   * `abstract` + `private` $
-ightarrow$ ❌ CTE (`private` methods are invisible to subclasses and cannot be overridden)
+| **Structure** | Has **both** header and `{ ... }` implementation body | Has **only** header ending with `;` (NO `{ }` body) |
+| **`abstract` Keyword** | Not used | **Mandatory** (`public abstract void book();`) |
+| **Where Allowed** | Normal classes and `abstract` classes | **Only inside `abstract` classes** (or interfaces) |
 
 ---
 
-## 3. Multilevel Abstraction Code & Execution Flow (From Syllabus)
+## 3. Rules of an `abstract` Class
+1. **Keyword Mandatory:** If a class contains **even ONE `abstract` method**, the class **must** be marked `abstract` (otherwise Compile-Time Error). *(An `abstract` class can also have zero abstract methods to block direct instantiation.)*
+2. **No Direct Instantiation:** You **cannot** create an object of an `abstract` class (`new Cab();` $\rightarrow$ ❌ CTE), because it is incomplete. However, you **can create reference variables** (`Cab c;`) for **Upcasting / Run-Time Polymorphism**.
+3. **Subclass Responsibility (2 Options):** Any class extending an `abstract` class **must** either:
+   * Override and implement **ALL** inherited `abstract` methods, **OR**
+   * Declare the subclass itself as **`abstract`** (passing the responsibility to a grandchild class).
+4. **Allowed Members Inside an `abstract` Class:**
+   * Both concrete and abstract methods
+   * `static`, `non-static`, and `final` variables
+   * **Constructors** *(invoked via `super()` when a concrete child object is created!)*
+   * `static` and non-static initializer blocks
+5. **Illegal Keyword Combinations with `abstract`:**
+   * `abstract` + `final` $\rightarrow$ ❌ CTE (`final` blocks inheritance/overriding; `abstract` requires it)
+   * `abstract` + `static` $\rightarrow$ ❌ CTE (`static` methods cannot be overridden)
+   * `abstract` + `private` $\rightarrow$ ❌ CTE (`private` methods are invisible to subclasses)
+
+---
+
+## 4. Practical Implementation in Eclipse (`abstraction/` Package)
+
+Your Eclipse project models an Uber/Ola `Cab` booking system using an `abstract` parent class `Cab` and specialized concrete subclasses (`Mini`, `Sedan`, `Suv`):
+
+* **Package:** `abstraction`
+* **Files:** `Cab.java`, `Mini.java`, `Sedan.java`, `Suv.java`, `Driver.java`
 
 ```java
-// Level 1: Abstract Base Class (Partial Abstraction)
-abstract class Vehicles {
-    // Concrete Method (Shared across all vehicles)
-    public void price() {
-        System.out.println("Starting at 1.6 Lakhs");
-    }
+package abstraction;
 
-    // Abstract Method (Must be implemented by subclasses)
-    abstract public void noOfWheels();
+public abstract class Cab {
+	// Abstract method: forces every cab type to define its own booking behavior
+	public abstract void Book();
+}
+```
+
+```java
+package abstraction;
+
+public class Mini extends Cab {
+	@Override
+	public void Book() {
+		System.out.println("Mini Booked");
+	}
 }
 
-// Level 2: Abstract Subclass (Implements 1 method, adds 1 new abstract method)
-abstract class RoyalEnfield extends Vehicles {
-    @Override
-    public void noOfWheels() {
-        System.out.println("Two wheels");
-    }
-
-    abstract public void models();
+public class Sedan extends Cab {
+	@Override
+	public void Book() {
+		System.out.println("Sedan Booked");
+	}
 }
 
-// Level 3: Concrete Subclass (Completes all remaining abstract methods)
-class EnfieldModels extends RoyalEnfield {
-    @Override
-    public void models() {
-        System.out.println("Classic 350, Interceptor 600, Himalayan");
-    }
+public class Suv extends Cab {
+	@Override
+	public void Book() {
+		System.out.println("SUV booked.");
+	}
 }
+```
 
-public class AbstractionDriver {
-    public static void main(String[] args) {
-        // Vehicles v = new Vehicles();         // ❌ CTE: Cannot instantiate abstract class
-        // RoyalEnfield r = new RoyalEnfield(); // ❌ CTE: Cannot instantiate abstract class
+```java
+package abstraction;
 
-        // Upcasting to Abstract Reference (Generalization + Run-Time Polymorphism)
-        Vehicles v = new EnfieldModels();
-        v.noOfWheels(); // Output: Two wheels
-        v.price();      // Output: Starting at 1.6 Lakhs
+public class Driver {
+	public static void main(String[] args) {
+		// Cab c = new Cab(); // ❌ CTE: Cannot instantiate abstract class
 
-        RoyalEnfield re = new EnfieldModels();
-        re.models();    // Output: Classic 350, Interceptor 600, Himalayan
-    }
+		// Upcasting to abstract parent reference -> Run-Time Polymorphism!
+		Cab a1 = new Mini();
+		a1.Book();
+
+		Cab a2 = new Sedan();
+		a2.Book();
+
+		Cab a3 = new Suv();
+		a3.Book();
+	}
 }
+```
+
+### Output
+```text
+Mini Booked
+Sedan Booked
+SUV booked.
 ```
 
 ---
 
-## 🎯 Topic 51 — Mock Interview Q&A Bank
+## 5. Multilevel Abstraction Flow (`Vehicles` $\rightarrow$ `RoyalEnfield` $\rightarrow$ `EnfieldModels`)
+
+If a subclass implements only *some* inherited abstract methods, it must stay `abstract` until a concrete grandchild completes the rest:
+
+```mermaid
+classDiagram
+    class Vehicles {
+        <<abstract>>
+        +price()
+        +noOfWheels()*
+    }
+    class RoyalEnfield {
+        <<abstract>>
+        +noOfWheels()
+        +models()*
+    }
+    class EnfieldModels {
+        +models()
+    }
+    Vehicles <|-- RoyalEnfield
+    RoyalEnfield <|-- EnfieldModels
+```
+
+---
+
+## 🎯 Interview Questions & Answers
 
 **Q1. If we cannot create an object of an `abstract` class using `new`, why does Java allow constructors inside an `abstract` class?**
-> Even though you cannot instantiate an `abstract` class directly, whenever a concrete child class is instantiated (`new EnfieldModels()`), its constructor implicitly or explicitly calls **`super()`**, which executes the `abstract` parent class constructor to initialize the parent's non-static variables!
+> Whenever a concrete child class is instantiated (`new Mini()`), its constructor calls **`super()`**, which executes the `abstract` parent class constructor to initialize any parent instance variables!
 
 **Q2. Can an `abstract` class have zero `abstract` methods?**
-> **Yes!** Marking a class with only concrete methods as `abstract` is a valid design pattern used when you want to **prevent developers from creating standalone objects** of that base class while still allowing subclasses to inherit its concrete methods (for example, `javax.servlet.http.HttpServlet`).
+> **Yes!** Marking a class with only concrete methods as `abstract` prevents developers from creating standalone objects of that base class directly while still letting subclasses inherit its concrete methods.
 
 **Q3. Can we declare an `abstract` method as `static`, `final`, or `private`?**
-> **No, never.** An `abstract` method exists solely to be **overridden** in a subclass—and `static` (compile-time bound), `final` (cannot be overridden), and `private` (not visible to subclasses) all prevent overriding, causing a Compile-Time Error.
+> **No, never.** An `abstract` method must be overridden in a child class—`static` (class-bound), `final` (locked), and `private` (hidden from child) all block overriding and cause Compile-Time Errors.
 
----
----
-
+**Q4. Why can't we instantiate an `abstract` class directly with `new Cab()`?**
+> Because an `abstract` class is an incomplete blueprint (its abstract methods have no body). If `new Cab()` were allowed, calling `c.Book()` would have no code to execute.
 # 📌 Topic 52: Interfaces (`interface` & `implements`) & Abstract Class vs. Interface
 
 ## 1. Core Concept
-> **Interface:** A pure blueprint / contract block declared using the **`interface`** keyword that defines **what a class must do** (method specifications) without dictating **how it does it**, achieving **$100\%$ abstraction** and **Multiple Inheritance** in Java.
+> **Interface:** A pure blueprint / behavioral contract declared with the **`interface`** keyword that specifies **what a class must do** without dictating **how it does it**—achieving **$100\%$ abstraction** and **Multiple Inheritance** in Java.
 
-### Implicit Modifiers Added by the Java Compiler (`javac`)
-1. **Variables:** Every variable declared inside an interface is **implicitly `public static final`** (a global constant) whether you write those keywords or not—so **it must be initialized at declaration**.
+### Implicit Modifiers Added Automatically by `javac`
+1. **Variables:** Every variable inside an interface is **implicitly `public static final`** (a global constant)—so it **must be initialized at declaration**.
    ```java
    interface Config {
-       int MAX_USERS = 100; // Compiler reads: public static final int MAX_USERS = 100;
+   	int MAX_USERS = 100; // Compiler treats as: public static final int MAX_USERS = 100;
    }
    ```
-2. **Methods (Pre-Java 8):** Every regular method inside an interface is **implicitly `public abstract`** whether you write those keywords or not.
+2. **Methods (Pre-Java 8):** Every regular method inside an interface is **implicitly `public abstract`**.
    ```java
-   interface Animal {
-       void eat();          // Compiler reads: public abstract void eat();
-       void makeSound();    // Compiler reads: public abstract void makeSound();
+   interface Payment {
+   	void pay(); // Compiler treats as: public abstract void pay();
    }
    ```
-   *(Crucial Trap: Because interface methods are implicitly `public`, when a class implements an interface, the overriding method **MUST explicitly specify `public`**—omitting `public` makes it `default` package-private, causing a Compile-Time Error for attempting to assign weaker access privileges!)*
+
+> **Classic Compile-Time Trap (Look at `abstraction/UPI.java` in your Eclipse project!):**
+> Because interface methods are implicitly **`public`**, any class implementing the interface **MUST write `public`** when overriding them! If you write `void pay() { }` without `public`, Java assigns weaker `default` visibility and throws a **Compile-Time Error** (`attempting to assign weaker access privileges`).
 
 ### Java 8 & Java 9 Interface Enhancements
-* **Java 8 `default` Methods (`default void log() { ... }`):** Concrete instance methods inside interfaces so new features can be added to existing interfaces without breaking all implementing classes.
+* **Java 8 `default` Methods (`default void log() { ... }`):** Concrete instance methods so new features can be added to existing interfaces without breaking older implementing classes.
 * **Java 8 `static` Methods (`static void helper() { ... }`):** Utility methods belonging to the interface itself, invoked strictly via `InterfaceName.helper()` (not inherited by implementing classes).
-* **Java 9 `private` Methods (`private void common() { ... }`):** Helper methods used internally to share code between multiple `default` methods inside the same interface.
+* **Java 9 `private` Methods (`private void common() { ... }`):** Helper methods used internally to share logic between multiple `default` methods inside the same interface.
 
 ---
 
@@ -6009,41 +7336,64 @@ flowchart LR
 
 ### Achieving Multiple Inheritance Without the Diamond Problem
 ```java
+package abstraction;
+
 interface Camera {
-    void capture();
+	void capture();
 }
 
 interface MusicPlayer {
-    void play();
+	void play();
 }
 
-// Multiple Inheritance achieved cleanly using 'implements'
+// Multiple Inheritance via interfaces using 'implements'
 class SmartPhone implements Camera, MusicPlayer {
-    @Override
-    public void capture() {
-        System.out.println("Capturing 4K photo");
-    }
+	@Override
+	public void capture() {
+		System.out.println("Capturing 4K photo");
+	}
 
-    @Override
-    public void play() {
-        System.out.println("Playing lossless audio");
-    }
+	@Override
+	public void play() {
+		System.out.println("Playing audio");
+	}
 }
 
 public class PhoneDriver {
-    public static void main(String[] args) {
-        // Interface Reference (Generalization / Loose Coupling)
-        Camera cam = new SmartPhone();
-        cam.capture();
+	public static void main(String[] args) {
+		Camera cam = new SmartPhone(); // Interface reference (Loose coupling)
+		cam.capture();
 
-        MusicPlayer mp = new SmartPhone();
-        mp.play();
-    }
+		MusicPlayer mp = new SmartPhone();
+		mp.play();
+	}
 }
 ```
 * **Why Multiple Inheritance Works Here:**
-  1. **No Constructor Chaining Ambiguity:** Interfaces **do not have constructors**, so `super()` never faces two parent constructors.
-  2. **No Method Ambiguity:** Even if both `Camera` and `MusicPlayer` declare `void start();`, `SmartPhone` provides **only one unified implementation** of `public void start()`.
+  1. **No Constructor Ambiguity:** Interfaces have **no constructors**, so `super()` never faces conflicting parent constructors.
+  2. **No Method Ambiguity:** Even if both interfaces declare `void start();`, `SmartPhone` writes **one unified implementation** `public void start()`.
+
+### Corrected Eclipse Example (`abstraction/Payment.java` & `UPI.java`)
+* **Package:** `abstraction`
+
+```java
+package abstraction;
+
+public interface Payment {
+	void pay(); // Implicitly public abstract
+}
+```
+
+```java
+package abstraction;
+
+public class UPI implements Payment {
+	@Override
+	public void pay() { // 'public' is MANDATORY here!
+		System.out.println("UPI payment successful.");
+	}
+}
+```
 
 ---
 
@@ -6052,195 +7402,255 @@ public class PhoneDriver {
 | Feature | `abstract` Class | `interface` |
 | :--- | :--- | :--- |
 | **Keyword** | `abstract class ClassName` | `interface InterfaceName` |
-| **Abstraction Level** | **Partial ($0\%$ to $100\%$)** | **Complete ($100\%$)** *(before Java 8 `default`/`static` methods)* |
+| **Abstraction Level** | **Partial ($0\%$ to $100\%$)** | **Complete ($100\%$)** *(before Java 8 `default`/`static`)* |
 | **Methods Allowed** | Both **concrete** and **`abstract`** methods | Implicitly **`public abstract`** *(plus `default`, `static`, `private` in Java 8/9+)* |
-| **Variables Allowed** | `public`, `protected`, `default`, `private`, `static`, `non-static`, `final`, non-final | Implicitly **`public static final` constants ONLY** |
+| **Variables Allowed** | Any modifier (`private`, `protected`, `static`, non-final, etc.) | Implicitly **`public static final` constants ONLY** |
 | **Constructors** | ✅ **Allowed** (called via `super()`) | ❌ **Not Allowed** |
-| **Initializer Blocks** | ✅ Static and Non-Static blocks allowed | ❌ Not Allowed |
+| **Initializer Blocks** | ✅ Allowed | ❌ Not Allowed |
 | **Inheritance Keyword** | Subclass uses **`extends`** | Class uses **`implements`**; Interface uses **`extends`** |
-| **Multiple Inheritance** | ❌ **Not supported** (a class can `extend` only 1 class) | ✅ **Supported** (a class can `implement` multiple interfaces) |
-| **When to Choose** | When related classes share **common code/state** (partial implementation) | When unrelated classes must follow a **common behavioral contract** (specification only) |
+| **Multiple Inheritance** | ❌ **Not supported** (1 parent class max) | ✅ **Supported** (`implements A, B, C`) |
+| **When to Choose** | Related classes sharing **common state/code** | Unrelated classes sharing a **common behavioral contract** |
 
 ---
 
-## 🎯 Topic 52 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
-**Q1. Why do you get a Compile-Time Error if you write `void eat() { }` without `public` inside a class implementing `interface Animal`?**
-> Because every method in an `interface` is **implicitly `public abstract`**. When you omit `public` in the implementing class, Java assigns `default` (package-private) visibility, which violates the overriding rule that subclass visibility cannot be weaker than superclass/interface visibility.
+**Q1. Why do you get a Compile-Time Error if you write `void pay() { }` without `public` inside a class implementing `interface Payment`?**
+> Because every method in an interface is **implicitly `public abstract`**. Omitting `public` in the implementing class gives it `default` package-private visibility, violating the overriding rule that subclass visibility cannot be weaker than the parent/interface method.
 
 **Q2. What is a Marker Interface? Give 2 examples.**
-> A **Marker Interface** (or Tagging Interface) is an empty interface containing **zero methods and zero constants**, used to signal special metadata/capabilities to the JVM at runtime. Examples: **`java.io.Serializable`** and **`java.lang.Cloneable`**.
+> A **Marker (Tagging) Interface** is an empty interface with **zero methods and zero constants**, used to signal special capabilities to the JVM at runtime. Examples: **`java.io.Serializable`** and **`java.lang.Cloneable`**.
 
 **Q3. What is a Functional Interface?**
-> An interface containing **strictly ONE abstract method** (SAM — Single Abstract Method), annotated with **`@FunctionalInterface`**, which serves as the target type for **Java 8 Lambda Expressions** (e.g., `Runnable`, `Comparable`, `Comparator`, `Predicate`).
+> An interface containing **strictly ONE abstract method** (SAM — Single Abstract Method), optionally marked with `@FunctionalInterface`, used as the target for **Java 8 Lambda Expressions** (e.g., `Runnable`, `Comparable`, `Comparator`).
 
----
----
+**Q4. Can an interface extend a class, or can an interface implement another interface?**
+> **No** to both! An interface can **only `extend` one or more interfaces** (`interface C extends A, B`), and a class **`implements`** interfaces (`class Impl implements A, B`).
 
 # 📌 Topic 53: Arrays in Java (`1D`, `2D` & Heap Memory Model)
 
 ## 1. Core Concept & Characteristics
-> **Array:** A **fixed-size, indexed container object** in Java that stores a collection of **homogeneous (same data type)** elements in contiguous memory locations inside the **Heap Area**.
+> **Array:** A **fixed-size, indexed container object** in Java that stores a collection of **homogeneous (same data type)** elements in contiguous memory inside the **Heap Area**.
 
 ### Key Characteristics of Java Arrays
-1. **Arrays Are Objects:** Every array in Java (`int[]`, `String[]`) is dynamically created on the **Heap** using `new` and implicitly inherits **`java.lang.Object`**.
-2. **Homogeneous Elements Only:** An `int[]` can hold only `int` values (or types that implicitly widen to `int` like `byte`, `short`, `char`). Adding a `double` or `boolean` causes a Compile-Time Error.
-3. **Fixed Size:** Once instantiated (`new int[5]`), an array's size **cannot grow or shrink**.
-4. **Zero-Based Indexing:** Valid indices range from **`0` to `arr.length - 1`**. Accessing `arr[-1]` or `arr[arr.length]` throws **`ArrayIndexOutOfBoundsException`** at runtime.
-5. **Automatic Default Values:** Upon creation with `new`, all slots are automatically initialized (`0` for numeric, `0.0` for floating-point, `' '` for `char`, `false` for `boolean`, `null` for objects).
-6. **`length` Property vs. `length()` Method:**
-   * Arrays use a `final` instance **variable** (`arr.length`) — *no parentheses*.
+1. **Arrays Are Objects:** Every array (`int[]`, `String[]`) is created dynamically in **Heap** using `new` and implicitly inherits **`java.lang.Object`**.
+2. **Homogeneous Only:** An `int[]` stores only `int` values (or values that implicitly widen to `int` like `byte`, `short`, `char`).
+3. **Fixed Size:** Once created (`new int[5]`), its size **cannot grow or shrink**.
+4. **Zero-Based Indexing:** Valid indices run from **`0` to `arr.length - 1`**. Accessing `arr[-1]` or `arr[arr.length]` throws **`ArrayIndexOutOfBoundsException`** at runtime.
+5. **Automatic Default Values:** `new int[5]` fills slots with `0` (`0.0` for `double`, `false` for `boolean`, `'\u0000'` for `char`, `null` for objects).
+6. **`arr.length` vs. `str.length()`:**
+   * Arrays use a `final` **variable** (`arr.length`) — *no parentheses*.
    * `String` uses a **method** (`str.length()`) — *with parentheses*.
 
 ---
 
-## 2. 1D & 2D Array Syntax, Memory Layout & Code Examples
+## 2. 1D Array Heap Memory Model
 
-### Heap Memory Visualization (`int[] a = new int[3];`)
+```java
+int[] a = new int[3];
+a[0] = 10; a[1] = 20; a[2] = 30;
+```
+
 ```mermaid
 flowchart LR
     STACK["Stack Memory<br/>int[] a = 0x100"] --> HEAP["Heap Array Object (0x100)<br/>length = 3<br/>[ index 0: 10 | index 1: 20 | index 2: 30 ]"]
 ```
 
-### A. 1-Dimensional (1D) Array Operations (From Syllabus)
+---
+
+## 3. Practical Implementation in Eclipse (`array/` Package)
+
+### Example 1: Array Traversal, Sum & Reverse (`array/ReverseArray.java`)
+Your Eclipse project demonstrates two classic array-reversal techniques—creating a reversed copy (`reverse1`) vs. **in-place two-pointer swapping** (`reverse2`):
+
+* **Package:** `array`
+* **File:** `ReverseArray.java`
+
 ```java
+package array;
+
+import java.util.Arrays;
+
+public class ReverseArray {
+
+	// Approach 1: Create a new array and copy elements backward
+	public static int[] reverse1(int[] arr) {
+		int[] nums = new int[arr.length];
+
+		for (int i = arr.length - 1, j = 0; i >= 0; i--, j++) {
+			nums[j] = arr[i];
+		}
+		return nums;
+	}
+
+	// Approach 2 (Optimal O(1) space): Two-pointer in-place swap
+	public static void reverse2(int[] nums) {
+		int i = 0, j = nums.length - 1;
+		while (i < j) {
+			int temp = nums[i];
+			nums[i] = nums[j];
+			nums[j] = temp;
+			i++;
+			j--;
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 1, 2, 3, 4, 5, 6, 7 };
+		System.out.println("Original : " + Arrays.toString(arr));
+		System.out.println("Copy Rev : " + Arrays.toString(reverse1(arr)));
+		reverse2(arr);
+		System.out.println("In-Place : " + Arrays.toString(arr));
+	}
+}
+```
+* **Output:**
+```text
+Original : [1, 2, 3, 4, 5, 6, 7]
+Copy Rev : [7, 6, 5, 4, 3, 2, 1]
+In-Place : [7, 6, 5, 4, 3, 2, 1]
+```
+
+### Example 2: Min, Max & Bubble Sort (`Array1DDemo.java`)
+```java
+package array;
+
 import java.util.Arrays;
 
 public class Array1DDemo {
-    public static void main(String[] args) {
-        // Way 1: Declaration + Instantiation + Index Assignment
-        int[] marks = new int[4];
-        marks[0] = 85;
-        marks[1] = 92;
-        marks[2] = 78;
-        marks[3] = 95;
+	public static void main(String[] args) {
+		int[] nums = { 22, 5, 88, 9, 14 };
 
-        // Way 2: Array Literal Initialization
-        int[] nums = {22, 5, 88, 9, 14};
+		// 1. Find Max & Min
+		int max = nums[0], min = nums[0];
+		for (int val : nums) {
+			if (val > max) max = val;
+			if (val < min) min = val;
+		}
+		System.out.println("Max: " + max + " | Min: " + min);
 
-        // 1. Finding Maximum & Minimum Element
-        int max = nums[0], min = nums[0];
-        for (int val : nums) {
-            if (val > max) max = val;
-            if (val < min) min = val;
-        }
-        System.out.println("Max: " + max + " | Min: " + min);
-
-        // 2. Bubble Sort (Ascending Order)
-        for (int i = 0; i < nums.length - 1; i++) {
-            for (int j = 0; j < nums.length - 1 - i; j++) {
-                if (nums[j] > nums[j + 1]) {
-                    int temp = nums[j];
-                    nums[j] = nums[j + 1];
-                    nums[j + 1] = temp;
-                }
-            }
-        }
-        System.out.println("Sorted Array: " + Arrays.toString(nums));
-    }
+		// 2. Bubble Sort (Ascending)
+		for (int i = 0; i < nums.length - 1; i++) {
+			for (int j = 0; j < nums.length - 1 - i; j++) {
+				if (nums[j] > nums[j + 1]) {
+					int temp = nums[j];
+					nums[j] = nums[j + 1];
+					nums[j + 1] = temp;
+				}
+			}
+		}
+		System.out.println("Sorted: " + Arrays.toString(nums));
+	}
 }
 ```
 
-### B. 2-Dimensional (2D) & Jagged Arrays
-* A 2D array in Java is technically an **array of 1D arrays** (`int[][] matrix = new int[rows][cols];`).
-* **Jagged Array:** A 2D array where each row can have a **different column length** (`int[][] jagged = new int[3][]; jagged[0] = new int[2]; jagged[1] = new int[4];`).
+---
+
+## 4. 2D & Jagged Arrays
+* A **2D array** in Java is an **array of 1D arrays** (`int[][] matrix = new int[rows][cols];`).
+* **Jagged Array:** A 2D array where each row can have a **different column length**:
+  ```java
+  int[][] jagged = new int[2][];
+  jagged[0] = new int[2]; // Row 0 has 2 columns
+  jagged[1] = new int[4]; // Row 1 has 4 columns
+  ```
 
 ```java
-public class Array2DDemo {
-    public static void main(String[] args) {
-        int[][] matrix = {
-            {10, 20, 30},
-            {40, 50, 60},
-            {70, 80, 90}
-        };
+package array;
 
-        for (int row = 0; row < matrix.length; row++) {
-            for (int col = 0; col < matrix[row].length; col++) {
-                System.out.print(matrix[row][col] + " ");
-            }
-            System.out.println();
-        }
-    }
+public class Array2DDemo {
+	public static void main(String[] args) {
+		int[][] matrix = {
+			{ 10, 20, 30 },
+			{ 40, 50, 60 },
+			{ 70, 80, 90 }
+		};
+
+		for (int row = 0; row < matrix.length; row++) {
+			for (int col = 0; col < matrix[row].length; col++) {
+				System.out.print(matrix[row][col] + " ");
+			}
+			System.out.println();
+		}
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 53 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. What happens if you write `int[] arr = new int[-3];`?**
-> It compiles cleanly (`-3` is a valid `int`), but at runtime the JVM throws **`java.lang.NegativeArraySizeException`**.
+> It compiles without error (`-3` is a valid `int`), but at runtime the JVM throws **`java.lang.NegativeArraySizeException`**.
 
 **Q2. What happens if you print an array reference directly (`System.out.println(arr);`)?**
-> Because arrays do not override `Object.toString()`, it prints the internal class type signature + `@` + hex hashCode—for example, **`[I@2f92e0f4`** (`[I` stands for 1D `int` array). Use **`Arrays.toString(arr)`** to print readable elements!
+> Arrays do not override `Object.toString()`, so it prints the internal type code + `@` + hex hashCode (for example, **`[I@2f92e0f4`**). Use **`Arrays.toString(arr)`** to print readable elements!
 
 **Q3. Can an array store heterogeneous objects in Java?**
-> **Yes, if you declare an `Object[]` array!** Because every class extends `Object`, `Object[] data = {"Java", 101, 99.5, true};` is completely valid via Upcasting.
+> **Yes, if you declare an `Object[]` array!** Since every class extends `Object`, `Object[] data = {"Java", 101, 99.5, true};` works via Upcasting.
 
----
----
-
+**Q4. Can we resize an array after it is created?**
+> **No.** Arrays have a fixed length. If you need a dynamically resizing container, create a new larger array and copy elements (`Arrays.copyOf`) or use **`ArrayList`**.
 # 📌 Topic 54: Multithreading & Synchronization
 
 ## 1. Core Concept: Multitasking vs. Multithreading
-* **Multitasking:** Executing multiple independent tasks simultaneously.
-  * **Process-Based Multitasking (Multiprocessing):** Running multiple separate programs at the OS level (e.g., Chrome + VS Code + Spotify), each with its own separate memory space.
-  * **Thread-Based Multitasking (Multithreading):** Executing **multiple independent sub-parts (Threads)** of a **single program** concurrently, sharing the **same Heap memory** while each thread gets its own private **Call Stack**.
-* **Thread:** The smallest, lightweight independent unit of execution inside a process. Every Java program starts with at least one default thread: the **`main` thread**.
+* **Process-Based Multitasking:** Running multiple independent programs simultaneously at the OS level (Chrome + Eclipse + Spotify), each with its own separate memory.
+* **Thread-Based Multitasking (Multithreading):** Running **multiple independent sub-tasks (Threads)** concurrently inside a **single program**. Threads share the **same Heap memory**, while each thread gets its own private **Call Stack**.
+* **Thread:** The smallest lightweight unit of execution inside a program. Every Java program begins with at least one thread: the **`main` thread**.
 
 ---
 
 ## 2. Two Ways to Create a Thread in Java
 
-### Way 1: Extending the `java.lang.Thread` Class
+### Way 1: Extending `java.lang.Thread`
 ```java
 class MyThread extends Thread {
-    @Override
-    public void run() { // Defines the job of the thread
-        for (int i = 1; i <= 3; i++) {
-            System.out.println("Child Thread: " + i);
-        }
-    }
+	@Override
+	public void run() { // Defines the thread's job
+		for (int i = 1; i <= 3; i++) {
+			System.out.println("Child Thread: " + i);
+		}
+	}
 }
 
 public class ThreadClassDemo {
-    public static void main(String[] args) {
-        MyThread t1 = new MyThread();
-        t1.start(); // Registers thread with Thread Scheduler & invokes run() concurrently!
+	public static void main(String[] args) {
+		MyThread t1 = new MyThread();
+		t1.start(); // Creates new call stack & schedules run() concurrently!
 
-        for (int i = 1; i <= 3; i++) {
-            System.out.println("Main Thread: " + i);
-        }
-    }
+		for (int i = 1; i <= 3; i++) {
+			System.out.println("Main Thread: " + i);
+		}
+	}
 }
 ```
 
-### Way 2: Implementing the `java.lang.Runnable` Interface *(Preferred!)*
+### Way 2: Implementing `java.lang.Runnable` *(Preferred!)*
 ```java
 class MyTask implements Runnable {
-    @Override
-    public void run() {
-        for (int i = 1; i <= 3; i++) {
-            System.out.println("Runnable Worker: " + i);
-        }
-    }
+	@Override
+	public void run() {
+		for (int i = 1; i <= 3; i++) {
+			System.out.println("Runnable Worker: " + i);
+		}
+	}
 }
 
 public class RunnableDemo {
-    public static void main(String[] args) {
-        MyTask task = new MyTask();
-        Thread t1 = new Thread(task); // Pass Runnable target to Thread constructor
-        t1.start();
-    }
+	public static void main(String[] args) {
+		MyTask task = new MyTask();
+		Thread t1 = new Thread(task); // Pass Runnable target to Thread constructor
+		t1.start();
+	}
 }
 ```
 
 > **Why is `implements Runnable` preferred over `extends Thread`?**
-> Because Java does **not** support multiple class inheritance! If your class `extends Thread`, it cannot `extend` any other domain class (like `Person` or `BankAccount`). Implementing `Runnable` leaves your class free to `extend` another class while cleanly separating the **task (`Runnable`)** from the **worker (`Thread`)**.
+> Because Java supports only **single class inheritance**! If your class `extends Thread`, it cannot `extend` any other domain class (like `Person` or `BankAccount`). Implementing `Runnable` leaves your class free to extend another class and cleanly separates the **task** from the **worker thread**.
 
 ---
 
-## 3. Thread Life Cycle (States of a Thread)
+## 3. Thread Life Cycle (5 States)
 
 ```mermaid
 flowchart LR
@@ -6252,86 +7662,97 @@ flowchart LR
     RUNNING -- "run() completes or<br/>uncaught exception" --> TERM["5. TERMINATED (Dead)<br/>Execution finished"]
 ```
 
+### Useful Thread Control Methods
+* `Thread.sleep(ms)` $\rightarrow$ Pauses current thread for `ms` milliseconds (throws checked `InterruptedException`).
+* `t.join()` $\rightarrow$ Makes the calling thread wait until thread `t` finishes execution.
+* `t.setDaemon(true)` $\rightarrow$ Marks thread as a background helper (JVM exits once all non-daemon user threads finish—e.g., Garbage Collector is a daemon thread).
+
 ---
 
-## 4. Thread Synchronization (`synchronized` Keyword)
-* **Race Condition Problem:** When multiple threads access and modify a **shared mutable resource** (like a single bank account balance or ticket counter) simultaneously, their operations interleave and corrupt data.
-* **`synchronized` Solution:** Acquires an **intrinsic object lock (Monitor Lock)** so **only ONE thread at a time** can execute the synchronized method or block on that object while other threads wait in line.
+## 4. Synchronization (`synchronized` Keyword)
+* **Race Condition Problem:** When two threads access and modify the **same shared object** (e.g., withdrawing from the same `BankAccount`) simultaneously, instructions overlap and corrupt the final balance.
+* **`synchronized` Solution:** Uses the object's **intrinsic monitor lock** so **only ONE thread at a time** can enter the `synchronized` method or block on that object—other threads wait until the lock is released.
 
 ```java
 class BankAccount {
-    private int balance = 1000;
+	private int balance = 1000;
 
-    // Only one thread can enter withdraw() at a time for this account object
-    public synchronized void withdraw(int amount, String user) {
-        if (balance >= amount) {
-            System.out.println(user + " is withdrawing " + amount);
-            balance -= amount;
-            System.out.println("Remaining balance: " + balance);
-        } else {
-            System.out.println("Insufficient funds for " + user);
-        }
-    }
+	// Only one thread can execute withdraw() on this account object at a time
+	public synchronized void withdraw(int amount, String user) {
+		if (balance >= amount) {
+			System.out.println(user + " is withdrawing " + amount);
+			balance -= amount;
+			System.out.println("Remaining balance: " + balance);
+		} else {
+			System.out.println("Insufficient funds for " + user);
+		}
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 54 — Mock Interview Q&A Bank
+## 🎯 Interview Questions & Answers
 
 **Q1. What is the difference between calling `t.start()` vs. `t.run()` directly?**
-> * **`t.start()`** allocates a **brand-new Call Stack**, registers the thread with the JVM **Thread Scheduler**, and executes `run()` **concurrently** as a separate thread.
-> * **`t.run()`** does **NOT** create a new thread—it executes `run()` like a normal synchronous method call on the existing **`main` thread stack**!
+> * **`t.start()`** allocates a **new Call Stack**, registers the thread with the **Thread Scheduler**, and runs `run()` **concurrently** as a separate thread.
+> * **`t.run()`** does **NOT** start a new thread—it executes `run()` synchronously on the existing **`main` thread stack** like a normal method call!
 
 **Q2. What happens if you call `t.start()` twice on the same `Thread` object?**
-> It throws **`java.lang.IllegalThreadStateException`** at runtime—a thread that has already started or terminated cannot be restarted.
+> It throws **`java.lang.IllegalThreadStateException`** at runtime—a started or finished thread cannot be restarted.
 
 **Q3. What is the difference between `Thread.sleep(long ms)` and `Object.wait()`?**
-> * **`Thread.sleep(ms)`** is a `static` method of `Thread` that pauses the current thread for a fixed time **WITHOUT releasing any `synchronized` lock** it holds.
-> * **`wait()`** is a `final` method of `Object` (must be called inside a `synchronized` context) that pauses the thread **AND immediately releases the object lock** so other threads can enter and call `notify()`.
+> * **`Thread.sleep(ms)`** is a `static` method on `Thread` that pauses execution for a fixed duration **WITHOUT releasing any `synchronized` lock** held by the thread.
+> * **`wait()`** is a `final` method on `Object` (must be called inside a `synchronized` block) that pauses the thread **AND immediately releases the lock** so another thread can enter and call `notify()`.
 
----
----
-
+**Q4. What is a Deadlock in multithreading?**
+> A situation where **Thread 1** holds Lock A and waits forever for Lock B, while **Thread 2** holds Lock B and waits forever for Lock A—causing both threads to freeze permanently.
 # 📌 Topic 55: Java 8 Essentials (Lambdas, Functional Interfaces & Streams)
 
 ## 1. Functional Interfaces & Lambda Expressions (`->`)
-* **Functional Interface:** An interface with **exactly ONE abstract method** (`@FunctionalInterface`), though it can have any number of `default` or `static` methods.
-  * *Built-in `java.util.function` Interfaces:*
-    1. **`Predicate<T>`:** `boolean test(T t)` *(takes 1 input, returns `boolean` — used in `filter`)*
-    2. **`Function<T, R>`:** `R apply(T t)` *(takes `T`, transforms & returns `R` — used in `map`)*
-    3. **`Consumer<T>`:** `void accept(T t)` *(takes 1 input, returns nothing — used in `forEach`)*
-    4. **`Supplier<T>`:** `T get()` *(takes no input, produces `T`)*
-* **Lambda Expression (`->`):** An anonymous function (no name, no return type, no access modifier) that provides a concise implementation of a Functional Interface without writing boilerplate anonymous inner classes.
+* **Functional Interface:** An interface with **strictly ONE abstract method** (marked with `@FunctionalInterface`), though it may also have `default` or `static` methods.
+* **Lambda Expression (`->`):** A concise anonymous function (no method name, no return type, no access modifier) used to implement a Functional Interface in one line instead of writing bulky classes.
 
 ```java
 @FunctionalInterface
 interface MathOperation {
-    int operate(int a, int b);
+	int operate(int a, int b);
 }
 
 public class LambdaDemo {
-    public static void main(String[] args) {
-        // Concise Lambda Implementations
-        MathOperation add = (a, b) -> a + b;
-        MathOperation multiply = (a, b) -> a * b;
+	public static void main(String[] args) {
+		MathOperation add = (a, b) -> a + b;
+		MathOperation multiply = (a, b) -> a * b;
 
-        System.out.println("Sum: " + add.operate(10, 20));        // 30
-        System.out.println("Product: " + multiply.operate(10, 20)); // 200
-    }
+		System.out.println("Sum: " + add.operate(10, 20));        // 30
+		System.out.println("Product: " + multiply.operate(10, 20)); // 200
+	}
 }
 ```
+
+### The 4 Core Built-in Functional Interfaces (`java.util.function`)
+
+| Interface | Abstract Method | Purpose | Used In Stream Method |
+| :--- | :--- | :--- | :--- |
+| **`Predicate<T>`** | `boolean test(T t)` | Tests a condition, returns `boolean` | `filter(...)` |
+| **`Function<T, R>`** | `R apply(T t)` | Transforms `T` into `R` | `map(...)` |
+| **`Consumer<T>`** | `void accept(T t)` | Takes input, performs action, returns nothing | `forEach(...)` |
+| **`Supplier<T>`** | `T get()` | Takes no input, supplies/produces a value `T` | `Optional.orElseGet(...)` |
 
 ---
 
 ## 2. Method References (`::`) & `Optional<T>`
-* **Method Reference (`::`):** Shorthand syntax when a Lambda expression simply calls an existing method directly (`System.out::println` instead of `x -> System.out.println(x)`).
-* **`Optional<T>` (`java.util.Optional`):** A container object introduced in Java 8 to represent an optional value cleanly and **prevent `NullPointerException`** (`orElse()`, `ifPresent()`, `isPresent()`).
+* **Method Reference (`::`):** Shorthand syntax when a Lambda simply calls an existing method directly (`System.out::println` instead of `x -> System.out.println(x)`).
+* **`Optional<T>` (`java.util.Optional`):** A wrapper container introduced in Java 8 to represent a possibly-missing value cleanly and **avoid `NullPointerException`**:
+  ```java
+  Optional<String> name = Optional.ofNullable(null);
+  System.out.println(name.orElse("Guest")); // Output: Guest (No NPE!)
+  ```
 
 ---
 
 ## 3. Java 8 Stream API Pipeline (`filter`, `map`, `collect`)
-> **Stream (`java.util.stream.Stream`):** A functional pipeline for processing sequences of elements from a Collection **declaratively** without mutating the original source collection.
+> **Stream (`java.util.stream.Stream`):** A functional processing pipeline for transforming, filtering, and aggregating data from a Collection **declaratively** without modifying the original Collection.
 
 ```mermaid
 flowchart LR
@@ -6339,37 +7760,780 @@ flowchart LR
     INT --> TERM["Terminal Operation (Triggers Execution)<br/>• collect(Collectors.toList())<br/>• forEach(Consumer)<br/>• count() / reduce()"]
 ```
 
-### Complete Stream API Code Example
+### Complete Stream API Example
 ```java
+package java8;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class StreamApiDemo {
-    public static void main(String[] args) {
-        List<Integer> numbers = Arrays.asList(10, 15, 20, 25, 30, 15, 20);
+	public static void main(String[] args) {
+		List<Integer> numbers = Arrays.asList(10, 15, 20, 25, 30, 15, 20);
 
-        // Find unique even numbers, double them, and collect into a new List
-        List<Integer> result = numbers.stream()
-                .distinct()                      // Removes duplicates: [10, 15, 20, 25, 30]
-                .filter(n -> n % 2 == 0)         // Keeps evens: [10, 20, 30]
-                .map(n -> n * 2)                 // Doubles each: [20, 40, 60]
-                .collect(Collectors.toList());   // Terminal operation
+		// Pipeline: remove duplicates -> keep evens -> double each -> collect into new List
+		List<Integer> result = numbers.stream()
+				.distinct()                    // [10, 15, 20, 25, 30]
+				.filter(n -> n % 2 == 0)       // [10, 20, 30]
+				.map(n -> n * 2)               // [20, 40, 60]
+				.collect(Collectors.toList()); // Terminal operation triggers execution
 
-        result.forEach(System.out::println);     // Method reference output: 20, 40, 60
-    }
+		result.forEach(System.out::println);   // Method reference prints: 20, 40, 60
+	}
+}
+```
+* **Output:**
+```text
+20
+40
+60
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between a `Collection` and a `Stream`?**
+> * A **`Collection`** is an in-memory **data structure** (`ArrayList`, `HashSet`) that stores data and can be traversed multiple times.
+> * A **`Stream`** does **not store data**—it is a functional **pipeline** that computes elements lazily on demand, leaves the original collection unchanged, and **can be consumed only ONCE** (reusing a closed stream throws `IllegalStateException`).
+
+**Q2. What is the difference between Intermediate and Terminal operations in Streams?**
+> * **Intermediate Operations (`filter`, `map`, `sorted`, `distinct`):** Return a new `Stream` and are **lazy** (nothing runs until a terminal operation is called).
+> * **Terminal Operations (`collect`, `forEach`, `count`, `reduce`, `findFirst`):** Trigger the pipeline and produce a final non-stream result or side effect.
+
+**Q3. Can a Functional Interface have `default` or `static` methods?**
+> **Yes!** A Functional Interface can have any number of `default` and `static` methods (plus `Object` class methods like `toString()`), as long as it has **only ONE abstract method**.
+
+# 📌 Topic 56: Control Flow — Decision-Making Statements (`if-else` & `switch`)
+
+## 1. What is Control Flow?
+Normally, Java executes code **sequentially from top to bottom**, one line after another. **Decision-making statements** let your program choose which block of code to execute based on conditions at runtime.
+
+```mermaid
+flowchart TD
+    DEC["Decision-Making Statements"] --> IF["1. if Family<br/>(Boolean conditions / ranges)"]
+    DEC --> SW["2. switch Statement<br/>(Exact value matching)"]
+    IF --> I1["if (condition)"]
+    IF --> I2["if - else"]
+    IF --> I3["if - else if - else ladder"]
+    IF --> I4["Nested if"]
+```
+
+---
+
+## 2. The `if` Statement Family
+
+### A. Simple `if` & `if-else`
+* The condition inside `if (...)` **must strictly evaluate to a `boolean`** (`true` or `false`).
+```java
+if (age >= 18) {
+	System.out.println("You can vote!");
+} else {
+	System.out.println("You are not eligible.");
+}
+```
+
+### B. `if - else if - else` Ladder (`decision/Task1.java`)
+Used when checking **multiple mutually exclusive conditions** from top to bottom. The **first** `true` block runs, and all remaining blocks are skipped.
+
+* **Package:** `decision` *(From your Eclipse project)*
+* **File:** `Task1.java`
+
+```java
+package decision;
+
+public class Task1 {
+
+	public static void checkDivisibility(int num) {
+		// Check combined condition FIRST, before individual 5 or 11 checks!
+		if (num % 5 == 0 && num % 11 == 0) {
+			System.out.println("Number is divisible by 5 and 11");
+		} else if (num % 5 == 0) {
+			System.out.println("Number is divisible by 5.");
+		} else if (num % 11 == 0) {
+			System.out.println("Number is divisible by 11.");
+		} else {
+			System.out.println("Number is not divisible by 5 and 11");
+		}
+	}
+
+	public static void main(String[] args) {
+		checkDivisibility(55); // Output: Number is divisible by 5 and 11
+		checkDivisibility(45); // Output: Number is divisible by 5.
+	}
+}
+```
+
+### C. Classic Condition Example: Leap Year (`problems/LeapYear.java`)
+* **Rule:** A year is a leap year if it is divisible by `400`, **OR** (divisible by `4` AND **not** divisible by `100`).
+  *(For example, `2100` is divisible by `4`, but NOT a leap year because it is divisible by `100` and not `400`!)*
+
+* **Package:** `problems` *(From your Eclipse project)*
+* **File:** `LeapYear.java`
+
+```java
+package problems;
+
+public class LeapYear {
+
+	public static void Leap(int year) {
+		if (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)) {
+			System.out.println(year + " is a Leap year.");
+			return;
+		}
+		System.out.println(year + " is not a Leap year.");
+	}
+
+	public static void main(String[] args) {
+		Leap(2100); // Output: 2100 is not a Leap year.
+		Leap(2024); // Output: 2024 is a Leap year.
+	}
 }
 ```
 
 ---
 
-## 🎯 Topic 55 — Mock Interview Q&A Bank
+## 3. The `switch` Statement
+Used when comparing **one variable/expression** against multiple fixed constant values—much cleaner than a long `if-else-if` ladder.
 
-**Q1. What is the difference between a `Collection` and a `Stream`?**
-> * A **`Collection`** is an in-memory **data structure** focused on storing and accessing elements (`ArrayList`, `HashSet`), and can be traversed multiple times.
-> * A **`Stream`** does **not store data**—it is a functional **processing pipeline** that computes elements lazily on demand, does not modify the original source, and **can be consumed only ONCE** (reusing a closed stream throws `IllegalStateException`).
+```mermaid
+flowchart TD
+    EXP["Evaluate switch(expression)"] --> C1{"Matches case 1?"}
+    C1 -- "Yes" --> B1["Execute Case 1 -> break exits switch"]
+    C1 -- "No" --> C2{"Matches case 2?"}
+    C2 -- "Yes" --> B2["Execute Case 2 -> break exits switch"]
+    C2 -- "No" --> DEF["Execute default block"]
+```
 
-**Q2. What is the difference between Intermediate and Terminal operations in Streams?**
-> * **Intermediate Operations (`filter`, `map`, `sorted`, `distinct`):** Return a new `Stream` and are **lazy** (they do not execute until a terminal operation is invoked).
-> * **Terminal Operations (`collect`, `forEach`, `count`, `reduce`, `findFirst`):** Trigger the entire pipeline execution and produce a final non-stream result or side effect.
-Core_Java_Notes_Topics51_55.md
-Displaying Core_Java_Notes_Topics51_55.md.
+### Rules of `switch`
+1. **Allowed Data Types:** `byte`, `short`, `char`, `int`, **`String`** (Java 7+), **`enum`**, and wrapper types (`Byte`, `Short`, `Character`, `Integer`).
+2. **Disallowed Data Types:** **`long`, `float`, `double`, and `boolean`** are **NOT allowed** in `switch` (Compile-Time Error).
+3. **Constant Cases Only:** Every `case` label must be a compile-time constant (literal or `final` constant) with **no duplicates**.
+4. **The `break` Fall-Through Rule:** Without `break;`, execution **falls through** into the next `case` block automatically even if its label doesn't match!
+5. **`default` Block:** Runs if no `case` matches (optional; usually placed last).
+
+### Practical Example (`decision/Switch.java` Concept)
+```java
+package decision;
+
+public class SwitchDemo {
+
+	public static void task(int choice) {
+		switch (choice) {
+		case 1:
+			System.out.println("Account Balance Check");
+			break;
+		case 2:
+			System.out.println("Cash Withdrawal");
+			break;
+		case 3:
+			System.out.println("Deposit Cash");
+			break;
+		default:
+			System.out.println("Invalid choice.");
+		}
+	}
+
+	public static void main(String[] args) {
+		task(2); // Output: Cash Withdrawal
+	}
+}
+```
+
+*(Modern Java 14+ Switch Expression Tip: Using arrow syntax `case 1 -> System.out.println("Balance");` automatically prevents fall-through without needing `break;`!)*
+
+---
+
+## 4. `if-else-if` vs. `switch` Comparison
+
+| Feature | `if - else if - else` | `switch` |
+| :--- | :--- | :--- |
+| **Conditions Tested** | Relational (`<`, `>`, `<=`), ranges (`10` to `100`), logical (`&&`, `||`) | **Equality (`==` / `.equals()`) against fixed constants only** |
+| **Data Types Supported** | Any `boolean` expression | `byte`, `short`, `char`, `int`, `String`, `enum` |
+| **Fall-Through Behavior** | No fall-through (only matching block runs) | Falls through without `break;` |
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. Which data types are allowed and NOT allowed in a Java `switch` statement?**
+> * **Allowed:** `byte`, `short`, `char`, `int` (plus their Wrapper classes), `String`, and `enum`.
+> * **Not Allowed:** `long`, `float`, `double`, and `boolean` (causes a Compile-Time Error).
+
+**Q2. What happens if you forget `break;` inside a `switch` `case`?**
+> **Fall-through occurs!** Once a matching `case` executes, Java continues running all subsequent `case` statements below it until it hits a `break;` or the closing `}` of the `switch`.
+
+**Q3. What happens if you write `if (x = 5)` in Java?**
+> In C/C++ it compiles, but in **Java** it throws a **Compile-Time Error** (`int cannot be converted to boolean`) because `if` strictly requires a `boolean` result. *(Trap: `if (flag = true)` compiles because assigning a `boolean` returns a `boolean`!)*
+
+**Q4. In `Task1.java`, why must `if (num % 5 == 0 && num % 11 == 0)` come BEFORE `else if (num % 5 == 0)`?**
+> Because `55 % 5 == 0` is also `true`! If `num % 5 == 0` came first, `55` would stop at the first `else if` and never reach the combined check. Always put the **most specific** condition at the top of an `if-else-if` ladder.
+
+# 📌 Topic 57: Control Flow — Looping Statements (`for`, `while`, `do-while`) & Number Programs
+
+## 1. What is a Loop?
+> **Loop:** A control structure that repeatedly executes a block of code as long as a given boolean condition remains `true`.
+
+Every standard loop has **3 core parts**:
+1. **Initialization** *(starting value, e.g., `int i = 1;`)*
+2. **Condition** *(checked every iteration; stops loop when `false`)*
+3. **Update** *(increment/decrement, e.g., `i++`, to move toward termination)*
+
+---
+
+## 2. The 3 Loops Compared
+
+| Feature | `while` Loop | `do-while` Loop | `for` Loop |
+| :--- | :--- | :--- | :--- |
+| **Type** | **Entry-Controlled** (checks condition *before* body) | **Exit-Controlled** (checks condition *after* body) | **Entry-Controlled** (checks condition *before* body) |
+| **Minimum Executions** | **0 times** (if condition is initially `false`) | **At least 1 time** (even if condition is `false`) | **0 times** |
+| **Semicolon `;` After Condition?** | ❌ No | ✅ **Mandatory** (`while (cond);`) | ❌ No |
+| **Best Use Case** | When number of iterations is **unknown** (e.g., digit extraction `while (num > 0)`) | **Menu-driven / repeat-prompt** programs (`Do you want to continue? Y/N`) | When number of iterations is **known** (`1` to `n`, arrays) |
+
+```mermaid
+flowchart LR
+    subgraph W ["while (Entry-Controlled)"]
+        WC{"Condition?"} -- "true" --> WB["Run Body & Update"] --> WC
+        WC -- "false" --> WE["Exit Loop"]
+    end
+    subgraph DW ["do-while (Exit-Controlled)"]
+        DWB["Run Body (At least once)"] --> DWC{"Condition?"}
+        DWC -- "true" --> DWB
+        DWC -- "false" --> DWE["Exit Loop"]
+    end
+```
+
+### `break` vs. `continue`
+* **`break;`:** **Immediately terminates** the entire loop and jumps to the line after the loop.
+* **`continue;`:** **Skips only the current iteration** and jumps directly to the next iteration (update/condition check).
+
+---
+
+## 3. Practical Loops from Your Eclipse Project (`looping/` Package)
+
+### Example 1: `do-while` Repeat Prompt (`looping/ApologySheela.java`)
+* **Package:** `looping`
+* **File:** `ApologySheela.java`
+
+```java
+package looping;
+
+import java.util.Scanner;
+
+public class ApologySheela {
+
+	public static void enhancedsorryprinting() {
+		Scanner sc = new Scanner(System.in);
+		char ch;
+		// Runs at least once, then asks user whether to repeat
+		do {
+			System.out.println("Sorry sheela");
+			System.out.print("Repeat? (Y/N): ");
+			ch = sc.next().charAt(0);
+		} while (ch == 'Y' || ch == 'y');
+
+		System.out.println("Love you.");
+		sc.close();
+	}
+
+	public static void main(String[] args) {
+		enhancedsorryprinting();
+	}
+}
+```
+
+---
+
+### Example 2: Prime Number & Prime Range (`looping/Prime.java`)
+* **Why check only up to $\sqrt{n}$ (`Math.sqrt(n)`)?** Because if $n$ has any factor larger than $\sqrt{n}$, its pair factor must be smaller than or equal to $\sqrt{n}$—saving massive loop iterations!
+* **Important Edge Case:** Numbers `< 2` (`0`, `1`, negatives) are **NOT prime**.
+
+* **Package:** `looping`
+* **File:** `Prime.java`
+
+```java
+package looping;
+
+public class Prime {
+
+	static boolean isPrime(int n) {
+		if (n < 2) {
+			return false;
+		}
+		for (int i = 2; i <= Math.sqrt(n); i++) {
+			if (n % i == 0) {
+				return false; // Found a divisor -> not prime
+			}
+		}
+		return true;
+	}
+
+	static void Range(int start, int end) {
+		for (int n = start; n <= end; n++) {
+			if (isPrime(n)) {
+				System.out.print(n + " ");
+			}
+		}
+	}
+
+	public static void main(String[] args) {
+		Range(1, 20); // Output: 2 3 5 7 11 13 17 19
+	}
+}
+```
+
+---
+
+### Example 3: Factorial (Loop vs. Recursion) & Fibonacci (`looping/`)
+* **Recursion** is when a method calls itself with a smaller input until reaching a **base case** (`n == 0 || n == 1`).
+
+```java
+package looping;
+
+public class FactorialAndFib {
+
+	// Iterative Factorial
+	public static int factLoop(int num) {
+		int fact = 1;
+		for (int i = num; i >= 1; i--) {
+			fact *= i;
+		}
+		return fact;
+	}
+
+	// Recursive Factorial (from Programming/Factorial.java)
+	public static int factRecursive(int n) {
+		if (n == 0 || n == 1) {
+			return 1; // Base case stops recursion
+		}
+		return n * factRecursive(n - 1);
+	}
+
+	// Fibonacci Series: 0, 1, 1, 2, 3, 5, 8...
+	public static void fib(int terms) {
+		int a = 0, b = 1;
+		for (int i = 0; i < terms; i++) {
+			System.out.print(a + " ");
+			int next = a + b;
+			a = b;
+			b = next;
+		}
+	}
+
+	public static void main(String[] args) {
+		System.out.println("5! = " + factLoop(5)); // 120
+		fib(7);                                   // 0 1 1 2 3 5 8
+	}
+}
+```
+
+---
+
+### Example 4: Digit Extraction — Reverse, Palindrome & Armstrong (`Programming/`)
+
+> **Golden Digit Extraction Pattern:**
+> 1. Get last digit: `int digit = n % 10;`
+> 2. Remove last digit: `n /= 10;`
+> 3. **Save `int original = n;`** before the loop if you need to compare against the original number afterward! *(Note: In your Eclipse `Programming/Palindrome.java`, `n` became `0` at the end, so `rev == n` returned `false` for `121`! Saving `original = n` fixes it.)*
+
+```java
+package Programming;
+
+public class NumberLogicDemo {
+
+	// 1. Reverse & Palindrome Check (Fixed by saving original)
+	public static boolean isPalindrome(int n) {
+		int original = n; // Must save original before loop reduces n to 0!
+		int rev = 0;
+		while (n > 0) {
+			int digit = n % 10;
+			rev = rev * 10 + digit;
+			n /= 10;
+		}
+		return rev == original;
+	}
+
+	// 2. Armstrong Number (e.g., 153 = 1^3 + 5^3 + 3^3)
+	public static boolean isArmstrong(int n) {
+		int original = n, temp = n, digits = 0, sum = 0;
+		while (temp > 0) {
+			digits++;
+			temp /= 10;
+		}
+		temp = original;
+		while (temp > 0) {
+			int digit = temp % 10;
+			sum += (int) Math.pow(digit, digits);
+			temp /= 10;
+		}
+		return sum == original;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("121 Palindrome? " + isPalindrome(121)); // true
+		System.out.println("153 Armstrong?  " + isArmstrong(153));  // true
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between `while` and `do-while`?**
+> `while` is **entry-controlled** (checks the condition first, so the body may run `0` times). `do-while` is **exit-controlled** (runs the body first and checks the condition at the end, guaranteeing **at least 1 execution**).
+
+**Q2. What is the difference between `break` and `continue`?**
+> * `break` **exits the loop completely**.
+> * `continue` **skips the rest of the current iteration** and moves straight to the next iteration.
+
+**Q3. How do you write an infinite loop using `for` and `while`?**
+> * `while (true) { ... }`
+> * `for (;;) { ... }` *(both condition and update are optional in a `for` header; an empty condition defaults to `true`)*.
+
+**Q4. Why is `1` NOT a prime number, and why do we loop up to `Math.sqrt(n)` when checking primes?**
+> By definition, a prime number has **exactly two distinct positive divisors** (`1` and itself)—`1` has only one divisor. Looping up to `Math.sqrt(n)` works because if `n` has a factor larger than $\sqrt{n}$, it must pair with a factor smaller than or equal to $\sqrt{n}$.
+
+**Q5. What is a common bug when writing a Palindrome or Armstrong number program?**
+> Forgetting to store `int original = n;` before modifying `n /= 10;` in the `while` loop. By the end of the loop, `n` becomes `0`, causing `rev == n` to fail!
+
+# 📌 Topic 58: The `final` Keyword & Creating Immutable Classes
+
+## 1. The `final` Non-Access Modifier
+> **`final`:** A Java keyword used to restrict modification. Its exact meaning depends on whether you apply it to a **variable**, a **method**, or a **class**.
+
+| Applied To | Effect of `final` | Example |
+| :--- | :--- | :--- |
+| **`final` Variable** | Value **cannot be reassigned** once initialized (**Constant**) | `final double PI = 3.14159;` |
+| **`final` Method** | **Cannot be overridden** by any subclass | `public final void showRules() { }` |
+| **`final` Class** | **Cannot be inherited (extended)** by any subclass | `public final class String { }` |
+
+---
+
+## 2. Deep Dive: `final` Variables & Interview Traps
+
+### A. Blank `final` Variable
+A `final` instance variable declared **without** an initial value is called a **Blank `final` Variable**.
+* **Rule:** Every constructor in the class **must** initialize it (or an instance initializer `{ ... }` block must), otherwise the compiler throws an error (`variable might not have been initialized`).
+* **Static Blank `final`:** Must be initialized inside a `static { ... }` block.
+
+```java
+public class Citizen {
+	// Blank final variable: unique per citizen, cannot be changed once set!
+	final String aadhaarNumber;
+
+	public Citizen(String aadhaarNumber) {
+		this.aadhaarNumber = aadhaarNumber; // Valid: initialized once in constructor
+	}
+}
+```
+
+### B. The `final` Reference Variable Trap (Huge Interview Favorite!)
+If a reference variable is `final`, **you cannot point it to a DIFFERENT object**, **BUT you CAN still modify the internal state of that object** (if the object is mutable)!
+
+```java
+final StringBuilder sb = new StringBuilder("Hello");
+sb.append(" Java");                 // ✅ VALID! Modifies internal content of the same object
+System.out.println(sb);             // Output: Hello Java
+
+// sb = new StringBuilder("New");   // ❌ CTE: cannot assign a value to final variable sb!
+```
+
+---
+
+## 3. `final` Methods & `final` Classes
+* **`final` Method:** Prevents subclasses from changing critical logic (`@Override` fails with CTE). *(Note: `final` methods ARE inherited and CAN be overloaded.)*
+* **`final` Class:** Prevents inheritance completely (`class MyString extends String` fails with CTE). Examples in JDK: **`String`**, **`Integer`**, **`Double`**, **`Math`**, **`System`**.
+* **Illegal Combinations:** `final` + `abstract` is **never allowed** on a class or method because `abstract` demands overriding/inheritance while `final` forbids it.
+
+---
+
+## 4. How to Create a Custom Immutable Class (Top Interview Question!)
+> **Immutable Class:** A class whose object's state **cannot be changed** after creation (just like `java.lang.String`).
+
+### The 5-Step Recipe for an Immutable Class
+1. Declare the **class as `final`** (so subclasses cannot override getters to fake mutability).
+2. Make all fields **`private` and `final`** (data hiding + single initialization).
+3. Provide **NO setter methods**.
+4. Initialize all fields via a **parameterized constructor** (making a **defensive copy** of any mutable object passed in, like `Date` or `List`).
+5. In getter methods, return **defensive copies** for any mutable fields (so callers cannot mutate the internal object).
+
+```java
+package immutability;
+
+// 1. Class is final
+public final class Employee {
+	// 2. Fields are private & final
+	private final int id;
+	private final String name;
+
+	// 3. Initialized once in constructor
+	public Employee(int id, String name) {
+		this.id = id;
+		this.name = name; // String is already immutable
+	}
+
+	// 4. Only getters (NO setters!)
+	public int getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between `final` variable vs. Immutable object?**
+> * Making a reference variable **`final`** (`final StringBuilder sb`) locks the **reference** so it cannot point to another object, but the object's internal data can still change (`sb.append()`).
+> * An **Immutable object** (`String`, `Integer`) ensures the **data inside the object itself** can never be modified after creation.
+
+**Q2. What is a Blank `final` variable, and where can it be initialized?**
+> A `final` variable not initialized at declaration. An instance blank `final` variable must be initialized inside **an instance initializer block `{ }` or every constructor**; a `static` blank `final` variable must be initialized inside a **`static { }` block**.
+
+**Q3. Can a constructor be `final`?**
+> **No.** Constructors are not inherited or overridden, so `final` on a constructor has no meaning and causes a Compile-Time Error.
+
+**Q4. Can a `final` method be inherited or overloaded?**
+> **Yes, both!** A `final` method is inherited by subclasses and can be overloaded—it just **cannot be overridden**.
+
+# 📌 Topic 59: File Handling, I/O Streams & Serialization
+
+## 1. File Handling (`java.io`)
+Java performs file operations using classes in the **`java.io`** package (many throw checked `IOException` / `FileNotFoundException`, so handle them with `try-catch` or `try-with-resources`).
+
+### A. `File` Class (Metadata & Directory Operations)
+* `File f = new File("notes.txt");` represents a file or folder path (it does **not** automatically create the physical file on disk until `f.createNewFile()` or a stream writes to it).
+* Common methods: `exists()`, `createNewFile()`, `mkdir()`, `delete()`, `length()`, `getName()`.
+
+### B. Byte Streams vs. Character Streams
+
+| Stream Category | Base Classes | Reads / Writes | Best Used For |
+| :--- | :--- | :--- | :--- |
+| **Byte Streams** | `InputStream` / `OutputStream`<br/>(`FileInputStream`, `FileOutputStream`) | **8-bit raw bytes** | Images, audio, video, PDFs, serialized objects |
+| **Character Streams** | `Reader` / `Writer`<br/>(`FileReader`, `FileWriter`, `BufferedReader`, `BufferedWriter`) | **16-bit Unicode characters** | Plain text files (`.txt`, `.csv`, `.java`) |
+
+### Clean File Write & Read Example (Using `try-with-resources`)
+```java
+package fileio;
+
+import java.io.*;
+
+public class FileReadWriteDemo {
+	public static void main(String[] args) {
+		String path = "sample.txt";
+
+		// 1. Write text to file (try-with-resources closes writer automatically!)
+		try (BufferedWriter bw = new BufferedWriter(new FileWriter(path))) {
+			bw.write("Hello Core Java!");
+			bw.newLine();
+			bw.write("File I/O with BufferedWriter.");
+		} catch (IOException e) {
+			System.out.println("Write error: " + e.getMessage());
+		}
+
+		// 2. Read text line by line
+		try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+			String line;
+			while ((line = br.readLine()) != null) {
+				System.out.println(line);
+			}
+		} catch (IOException e) {
+			System.out.println("Read error: " + e.getMessage());
+		}
+	}
+}
+```
+
+---
+
+## 2. Serialization & Deserialization
+* **Serialization:** Converting a Java **Object** from RAM into a **byte stream** so it can be saved to a file, stored in a database, or sent across a network (`ObjectOutputStream.writeObject(obj)`).
+* **Deserialization:** Reconstructing the exact Java **Object** back from that byte stream (`ObjectInputStream.readObject()`).
+
+```mermaid
+flowchart LR
+    OBJ["Java Object in Heap"] -- "Serialization<br/>(ObjectOutputStream)" --> BYTES["Byte Stream<br/>(File / Network)"]
+    BYTES -- "Deserialization<br/>(ObjectInputStream)" --> OBJ2["Restored Java Object in Heap"]
+```
+
+### Mandatory Requirements & Keywords
+1. **`java.io.Serializable` (Marker Interface):** The class **must** implement `Serializable` (empty marker interface). Otherwise, `writeObject()` throws **`NotSerializableException`** at runtime!
+2. **`transient` Keyword:** Used on sensitive or temporary fields (like `password` or `otp`) to **skip them during serialization**. Upon deserialization, `transient` fields receive their **default values** (`null`, `0`, `false`).
+3. **`static` Fields:** Are **NOT serialized** either, because `static` belongs to the class, not an individual object!
+4. **`serialVersionUID`:** A version ID (`private static final long serialVersionUID = 1L;`) used to verify that the serialized object and loaded class match—preventing **`InvalidClassException`** if the class changes later.
+
+### Serialization Example
+```java
+package fileio;
+
+import java.io.*;
+
+class User implements Serializable {
+	private static final long serialVersionUID = 1L;
+
+	String username;
+	transient String password; // Excluded from serialization!
+
+	public User(String username, String password) {
+		this.username = username;
+		this.password = password;
+	}
+}
+
+public class SerializationDemo {
+	public static void main(String[] args) throws Exception {
+		User u1 = new User("sahil_dev", "Secret@123");
+
+		// Serialize object to file
+		try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("user.ser"))) {
+			oos.writeObject(u1);
+		}
+
+		// Deserialize object back from file
+		try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("user.ser"))) {
+			User restored = (User) ois.readObject();
+			System.out.println("Username: " + restored.username); // sahil_dev
+			System.out.println("Password: " + restored.password); // null (transient!)
+		}
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between Byte Streams and Character Streams?**
+> Byte streams (`FileInputStream`/`FileOutputStream`) read and write **8-bit bytes** and are used for binary data (images, PDFs, objects). Character streams (`FileReader`/`FileWriter`) read and write **16-bit Unicode characters** and are meant for text files.
+
+**Q2. What happens if you try to serialize an object whose class does NOT implement `Serializable`?**
+> `ObjectOutputStream.writeObject()` throws **`java.io.NotSerializableException`** at runtime.
+
+**Q3. What is the difference between `transient` and `static` during Serialization?**
+> Neither `transient` nor `static` fields are serialized into the object's byte stream. However, **`transient`** skips the field specifically for security/non-serializability (restoring as `null`/`0`), whereas **`static`** isn't serialized simply because it belongs to the class, not the object—so after deserialization it holds whatever current value the class has in memory.
+
+**Q4. Why should you declare `serialVersionUID` in a `Serializable` class?**
+> During deserialization, the JVM compares the saved `serialVersionUID` in the file with the class's `serialVersionUID`. Explicitly declaring `serialVersionUID` prevents **`InvalidClassException`** if minor non-breaking edits are made to the class later.
+
+# 📌 Topic 60: `enum`, Inner Classes & Garbage Collection Essentials
+
+## 1. Enumerations (`enum`)
+> **`enum`:** A special data type (introduced in Java 5) representing a **fixed set of named constants** (such as days of the week, order statuses, or directions), giving type safety over raw integer or string constants.
+
+### Key Rules of `enum`
+1. Every `enum` implicitly extends **`java.lang.Enum`**, so an `enum` **cannot extend any other class**—but it **CAN implement interfaces**.
+2. `enum` constants are implicitly **`public static final`**.
+3. An `enum` can have fields, methods, and constructors—and **`enum` constructors are ALWAYS `private`** (cannot be `public` or `protected`, so nobody can instantiate new enum values with `new`).
+4. Built-in methods: `values()` (returns array of all constants), `valueOf("NAME")`, and `ordinal()` (returns zero-based position index).
+
+```java
+package extras;
+
+enum OrderStatus {
+	PLACED(1), SHIPPED(2), DELIVERED(3);
+
+	private final int step;
+
+	// Implicitly private constructor
+	OrderStatus(int step) {
+		this.step = step;
+	}
+
+	public int getStep() {
+		return step;
+	}
+}
+
+public class EnumDemo {
+	public static void main(String[] args) {
+		OrderStatus status = OrderStatus.SHIPPED;
+		System.out.println(status + " | Step: " + status.getStep() + " | Ordinal: " + status.ordinal());
+	}
+}
+```
+* **Output:**
+```text
+SHIPPED | Step: 2 | Ordinal: 1
+```
+
+---
+
+## 2. Nested & Inner Classes (4 Types)
+A class declared inside another class helps logically group helper classes and improve encapsulation.
+
+| Type | Where Declared | Key Characteristics |
+| :--- | :--- | :--- |
+| **1. Static Nested Class** | Inside class body **with `static`** | Does not need an outer object (`new Outer.Nested()`); can only access `static` members of outer class directly |
+| **2. Member Inner Class** | Inside class body **without `static`** | Needs an outer object (`outerObj.new Inner()`); can access **all** outer members (even `private`!) |
+| **3. Local Inner Class** | Inside a method body | Scoped strictly to that method |
+| **4. Anonymous Inner Class** | Inline during `new Interface() { ... }` | Nameless one-time subclass/implementation (largely replaced by **Lambdas** for Functional Interfaces in Java 8+) |
+
+```java
+package extras;
+
+interface Greeting {
+	void sayHello();
+}
+
+public class InnerClassDemo {
+	public static void main(String[] args) {
+		// Anonymous Inner Class: quick one-time implementation of an interface
+		Greeting g = new Greeting() {
+			@Override
+			public void sayHello() {
+				System.out.println("Hello from Anonymous Inner Class!");
+			}
+		};
+		g.sayHello();
+	}
+}
+```
+
+---
+
+## 3. Memory Management & Garbage Collection (GC) Essentials
+Java manages Heap memory automatically using the **Garbage Collector (GC)**—a background daemon thread that identifies and deletes **unreachable objects** to free RAM.
+
+### Conceptual Heap Regions
+* **Young Generation (Eden + Survivor spaces `S0`, `S1`):** Newly created objects start here. Short-lived objects are cleaned up fast via **Minor GC**.
+* **Old (Tenured) Generation:** Long-lived objects that survive multiple Minor GCs move here, cleaned via **Major / Full GC**.
+* **Metaspace (Java 8+):** Native memory outside Heap holding class bytecode metadata (replaced PermGen).
+
+### 4 Ways an Object Becomes Eligible for Garbage Collection
+1. **Nullifying the reference:** `Book b = new Book(); b = null;`
+2. **Reassigning the reference:** `Book b1 = new Book(); b1 = new Book();` *(first object is unreachable)*
+3. **Local object going out of scope:** Method finishes executing and its Stack Frame pops.
+4. **Island of Isolation:** Two objects point to each other (`a.ref = b; b.ref = a;`), but no external active variable points to either of them (`a = null; b = null;`).
+
+```java
+public class GCDemo {
+	public static void main(String[] args) {
+		String s1 = new String("Temp");
+		s1 = null;    // Object is now eligible for Garbage Collection
+
+		System.gc();  // Requests JVM to run GC (NOT guaranteed to run immediately!)
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. Can an `enum` extend a class or implement an interface?**
+> An `enum` **cannot extend any class** because it already implicitly extends `java.lang.Enum` (and Java has single class inheritance). However, an `enum` **can implement one or more interfaces**.
+
+**Q2. Why are `enum` constructors always `private`?**
+> Because an `enum` represents a fixed, closed set of constants created once when the enum loads. Allowing a `public` constructor would let code create new arbitrary instances via `new`, breaking enum type safety.
+
+**Q3. What is an Anonymous Inner Class, and how is it related to Java 8 Lambdas?**
+> An **Anonymous Inner Class** is a nameless one-time class declared and instantiated inline (`new Runnable() { ... }`). For Functional Interfaces (1 abstract method), Java 8 Lambda Expressions (`() -> ...`) provide a cleaner, lighter alternative without generating extra `.class` files.
+
+**Q4. Can Java still suffer from Memory Leaks even with automatic Garbage Collection?**
+> **Yes!** A memory leak in Java happens when objects are **no longer needed logically**, yet still stay **referenced** (for example, adding objects forever into a `static` `ArrayList` or `HashMap` without removing them, or forgetting to close streams/connections). Since the reference stays alive, GC cannot free them, eventually causing **`OutOfMemoryError`**.
+
