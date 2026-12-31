@@ -6278,6 +6278,112 @@ public class StringVsBuilderDemo {
 
 **Q4. When should you use `String` vs. `StringBuilder` vs. `StringBuffer`?**
 > Use **`String`** for fixed text that rarely changes; **`StringBuilder`** for heavy string building in single-threaded code (fastest); and **`StringBuffer`** only when multiple threads modify the same buffer concurrently.
+
+
+# 📌 Topic 44.1: The `final` Keyword & Creating Immutable Classes
+
+## 1. The `final` Non-Access Modifier
+> **`final`:** A Java keyword used to restrict modification. Its exact meaning depends on whether you apply it to a **variable**, a **method**, or a **class**.
+
+| Applied To | Effect of `final` | Example |
+| :--- | :--- | :--- |
+| **`final` Variable** | Value **cannot be reassigned** once initialized (**Constant**) | `final double PI = 3.14159;` |
+| **`final` Method** | **Cannot be overridden** by any subclass | `public final void showRules() { }` |
+| **`final` Class** | **Cannot be inherited (extended)** by any subclass | `public final class String { }` |
+
+---
+
+## 2. Deep Dive: `final` Variables & Interview Traps
+
+### A. Blank `final` Variable
+A `final` instance variable declared **without** an initial value is called a **Blank `final` Variable**.
+* **Rule:** Every constructor in the class **must** initialize it (or an instance initializer `{ ... }` block must), otherwise the compiler throws an error (`variable might not have been initialized`).
+* **Static Blank `final`:** Must be initialized inside a `static { ... }` block.
+
+```java
+public class Citizen {
+	// Blank final variable: unique per citizen, cannot be changed once set!
+	final String aadhaarNumber;
+
+	public Citizen(String aadhaarNumber) {
+		this.aadhaarNumber = aadhaarNumber; // Valid: initialized once in constructor
+	}
+}
+```
+
+### B. The `final` Reference Variable Trap (Huge Interview Favorite!)
+If a reference variable is `final`, **you cannot point it to a DIFFERENT object**, **BUT you CAN still modify the internal state of that object** (if the object is mutable)!
+
+```java
+final StringBuilder sb = new StringBuilder("Hello");
+sb.append(" Java");                 // ✅ VALID! Modifies internal content of the same object
+System.out.println(sb);             // Output: Hello Java
+
+// sb = new StringBuilder("New");   // ❌ CTE: cannot assign a value to final variable sb!
+```
+
+---
+
+## 3. `final` Methods & `final` Classes
+* **`final` Method:** Prevents subclasses from changing critical logic (`@Override` fails with CTE). *(Note: `final` methods ARE inherited and CAN be overloaded.)*
+* **`final` Class:** Prevents inheritance completely (`class MyString extends String` fails with CTE). Examples in JDK: **`String`**, **`Integer`**, **`Double`**, **`Math`**, **`System`**.
+* **Illegal Combinations:** `final` + `abstract` is **never allowed** on a class or method because `abstract` demands overriding/inheritance while `final` forbids it.
+
+---
+
+## 4. How to Create a Custom Immutable Class (Top Interview Question!)
+> **Immutable Class:** A class whose object's state **cannot be changed** after creation (just like `java.lang.String`).
+
+### The 5-Step Recipe for an Immutable Class
+1. Declare the **class as `final`** (so subclasses cannot override getters to fake mutability).
+2. Make all fields **`private` and `final`** (data hiding + single initialization).
+3. Provide **NO setter methods**.
+4. Initialize all fields via a **parameterized constructor** (making a **defensive copy** of any mutable object passed in, like `Date` or `List`).
+5. In getter methods, return **defensive copies** for any mutable fields (so callers cannot mutate the internal object).
+
+```java
+package immutability;
+
+// 1. Class is final
+public final class Employee {
+	// 2. Fields are private & final
+	private final int id;
+	private final String name;
+
+	// 3. Initialized once in constructor
+	public Employee(int id, String name) {
+		this.id = id;
+		this.name = name; // String is already immutable
+	}
+
+	// 4. Only getters (NO setters!)
+	public int getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+}
+```
+
+---
+
+## 🎯 Interview Questions & Answers
+
+**Q1. What is the difference between `final` variable vs. Immutable object?**
+> * Making a reference variable **`final`** (`final StringBuilder sb`) locks the **reference** so it cannot point to another object, but the object's internal data can still change (`sb.append()`).
+> * An **Immutable object** (`String`, `Integer`) ensures the **data inside the object itself** can never be modified after creation.
+
+**Q2. What is a Blank `final` variable, and where can it be initialized?**
+> A `final` variable not initialized at declaration. An instance blank `final` variable must be initialized inside **an instance initializer block `{ }` or every constructor**; a `static` blank `final` variable must be initialized inside a **`static { }` block**.
+
+**Q3. Can a constructor be `final`?**
+> **No.** Constructors are not inherited or overridden, so `final` on a constructor has no meaning and causes a Compile-Time Error.
+
+**Q4. Can a `final` method be inherited or overloaded?**
+> **Yes, both!** A `final` method is inherited by subclasses and can be overloaded—it just **cannot be overridden**.
+
 # 📌 Topic 45: Exception Handling — Hierarchy, Keywords & Custom Exceptions
 
 ## 1. Core Concept & `Exception` vs. `Error`
@@ -6993,7 +7099,7 @@ public class Driver {
 
 **Q3. When should you choose `Comparable` vs. `Comparator`?**
 > Use **`Comparable`** when an entity has one obvious natural order (e.g., `Student` by `rollNo`) and you control its source code. Use **`Comparator`** when you need **multiple sorting choices** (e.g., Amazon sorting products by price, rating, or name) or when you cannot modify the original class.
-# 📌 Topic 50: Complete Java Collections Framework (`List`, `Set`, `Queue`, `Map`)
+# 📌 Topic 47.1: Complete Java Collections Framework (`List`, `Set`, `Queue`, `Map`)
 
 ## 1. Arrays vs. Collections
 
@@ -7147,7 +7253,7 @@ public class CollectionsQuickDemo {
 > * **`HashSet`:** Fast $O(1)$ uniqueness checks (no order needed).
 > * **`TreeSet`:** Unique elements kept automatically **sorted**.
 > * **`HashMap`:** Fast $O(1)$ **Key $\rightarrow$ Value** lookups.
-# 📌 Topic 51: Abstraction (`abstract` Classes & `abstract` Methods)
+# 📌 Topic 42.1: Abstraction (`abstract` Classes & `abstract` Methods)
 
 ## 1. Core Concept
 > **Abstraction:** Hiding complex internal implementation details and showing only the **essential functionality (method overview / signature)** to the user.
@@ -7295,7 +7401,7 @@ classDiagram
 
 **Q4. Why can't we instantiate an `abstract` class directly with `new Cab()`?**
 > Because an `abstract` class is an incomplete blueprint (its abstract methods have no body). If `new Cab()` were allowed, calling `c.Book()` would have no code to execute.
-# 📌 Topic 52: Interfaces (`interface` & `implements`) & Abstract Class vs. Interface
+# 📌 Topic 42.2: Interfaces (`interface` & `implements`) & Abstract Class vs. Interface
 
 ## 1. Core Concept
 > **Interface:** A pure blueprint / behavioral contract declared with the **`interface`** keyword that specifies **what a class must do** without dictating **how it does it**—achieving **$100\%$ abstraction** and **Multiple Inheritance** in Java.
@@ -7427,7 +7533,7 @@ public class UPI implements Payment {
 **Q4. Can an interface extend a class, or can an interface implement another interface?**
 > **No** to both! An interface can **only `extend` one or more interfaces** (`interface C extends A, B`), and a class **`implements`** interfaces (`class Impl implements A, B`).
 
-# 📌 Topic 53: Arrays in Java (`1D`, `2D` & Heap Memory Model)
+# 📌 Topic 25.3: Arrays in Java (`1D`, `2D` & Heap Memory Model)
 
 ## 1. Core Concept & Characteristics
 > **Array:** A **fixed-size, indexed container object** in Java that stores a collection of **homogeneous (same data type)** elements in contiguous memory inside the **Heap Area**.
@@ -7804,7 +7910,7 @@ public class StreamApiDemo {
 **Q3. Can a Functional Interface have `default` or `static` methods?**
 > **Yes!** A Functional Interface can have any number of `default` and `static` methods (plus `Object` class methods like `toString()`), as long as it has **only ONE abstract method**.
 
-# 📌 Topic 56: Control Flow — Decision-Making Statements (`if-else` & `switch`)
+# 📌 Topic 25.1: Control Flow — Decision-Making Statements (`if-else` & `switch`)
 
 ## 1. What is Control Flow?
 Normally, Java executes code **sequentially from top to bottom**, one line after another. **Decision-making statements** let your program choose which block of code to execute based on conditions at runtime.
@@ -7969,7 +8075,7 @@ public class SwitchDemo {
 **Q4. In `Task1.java`, why must `if (num % 5 == 0 && num % 11 == 0)` come BEFORE `else if (num % 5 == 0)`?**
 > Because `55 % 5 == 0` is also `true`! If `num % 5 == 0` came first, `55` would stop at the first `else if` and never reach the combined check. Always put the **most specific** condition at the top of an `if-else-if` ladder.
 
-# 📌 Topic 57: Control Flow — Looping Statements (`for`, `while`, `do-while`) & Number Programs
+# 📌 Topic 25.2: Control Flow — Looping Statements (`for`, `while`, `do-while`) & Number Programs
 
 ## 1. What is a Loop?
 > **Loop:** A control structure that repeatedly executes a block of code as long as a given boolean condition remains `true`.
@@ -8197,111 +8303,8 @@ public class NumberLogicDemo {
 **Q5. What is a common bug when writing a Palindrome or Armstrong number program?**
 > Forgetting to store `int original = n;` before modifying `n /= 10;` in the `while` loop. By the end of the loop, `n` becomes `0`, causing `rev == n` to fail!
 
-# 📌 Topic 58: The `final` Keyword & Creating Immutable Classes
 
-## 1. The `final` Non-Access Modifier
-> **`final`:** A Java keyword used to restrict modification. Its exact meaning depends on whether you apply it to a **variable**, a **method**, or a **class**.
-
-| Applied To | Effect of `final` | Example |
-| :--- | :--- | :--- |
-| **`final` Variable** | Value **cannot be reassigned** once initialized (**Constant**) | `final double PI = 3.14159;` |
-| **`final` Method** | **Cannot be overridden** by any subclass | `public final void showRules() { }` |
-| **`final` Class** | **Cannot be inherited (extended)** by any subclass | `public final class String { }` |
-
----
-
-## 2. Deep Dive: `final` Variables & Interview Traps
-
-### A. Blank `final` Variable
-A `final` instance variable declared **without** an initial value is called a **Blank `final` Variable**.
-* **Rule:** Every constructor in the class **must** initialize it (or an instance initializer `{ ... }` block must), otherwise the compiler throws an error (`variable might not have been initialized`).
-* **Static Blank `final`:** Must be initialized inside a `static { ... }` block.
-
-```java
-public class Citizen {
-	// Blank final variable: unique per citizen, cannot be changed once set!
-	final String aadhaarNumber;
-
-	public Citizen(String aadhaarNumber) {
-		this.aadhaarNumber = aadhaarNumber; // Valid: initialized once in constructor
-	}
-}
-```
-
-### B. The `final` Reference Variable Trap (Huge Interview Favorite!)
-If a reference variable is `final`, **you cannot point it to a DIFFERENT object**, **BUT you CAN still modify the internal state of that object** (if the object is mutable)!
-
-```java
-final StringBuilder sb = new StringBuilder("Hello");
-sb.append(" Java");                 // ✅ VALID! Modifies internal content of the same object
-System.out.println(sb);             // Output: Hello Java
-
-// sb = new StringBuilder("New");   // ❌ CTE: cannot assign a value to final variable sb!
-```
-
----
-
-## 3. `final` Methods & `final` Classes
-* **`final` Method:** Prevents subclasses from changing critical logic (`@Override` fails with CTE). *(Note: `final` methods ARE inherited and CAN be overloaded.)*
-* **`final` Class:** Prevents inheritance completely (`class MyString extends String` fails with CTE). Examples in JDK: **`String`**, **`Integer`**, **`Double`**, **`Math`**, **`System`**.
-* **Illegal Combinations:** `final` + `abstract` is **never allowed** on a class or method because `abstract` demands overriding/inheritance while `final` forbids it.
-
----
-
-## 4. How to Create a Custom Immutable Class (Top Interview Question!)
-> **Immutable Class:** A class whose object's state **cannot be changed** after creation (just like `java.lang.String`).
-
-### The 5-Step Recipe for an Immutable Class
-1. Declare the **class as `final`** (so subclasses cannot override getters to fake mutability).
-2. Make all fields **`private` and `final`** (data hiding + single initialization).
-3. Provide **NO setter methods**.
-4. Initialize all fields via a **parameterized constructor** (making a **defensive copy** of any mutable object passed in, like `Date` or `List`).
-5. In getter methods, return **defensive copies** for any mutable fields (so callers cannot mutate the internal object).
-
-```java
-package immutability;
-
-// 1. Class is final
-public final class Employee {
-	// 2. Fields are private & final
-	private final int id;
-	private final String name;
-
-	// 3. Initialized once in constructor
-	public Employee(int id, String name) {
-		this.id = id;
-		this.name = name; // String is already immutable
-	}
-
-	// 4. Only getters (NO setters!)
-	public int getId() {
-		return id;
-	}
-
-	public String getName() {
-		return name;
-	}
-}
-```
-
----
-
-## 🎯 Interview Questions & Answers
-
-**Q1. What is the difference between `final` variable vs. Immutable object?**
-> * Making a reference variable **`final`** (`final StringBuilder sb`) locks the **reference** so it cannot point to another object, but the object's internal data can still change (`sb.append()`).
-> * An **Immutable object** (`String`, `Integer`) ensures the **data inside the object itself** can never be modified after creation.
-
-**Q2. What is a Blank `final` variable, and where can it be initialized?**
-> A `final` variable not initialized at declaration. An instance blank `final` variable must be initialized inside **an instance initializer block `{ }` or every constructor**; a `static` blank `final` variable must be initialized inside a **`static { }` block**.
-
-**Q3. Can a constructor be `final`?**
-> **No.** Constructors are not inherited or overridden, so `final` on a constructor has no meaning and causes a Compile-Time Error.
-
-**Q4. Can a `final` method be inherited or overloaded?**
-> **Yes, both!** A `final` method is inherited by subclasses and can be overloaded—it just **cannot be overridden**.
-
-# 📌 Topic 59: File Handling, I/O Streams & Serialization
+# 📌 Topic 45.1: File Handling, I/O Streams & Serialization
 
 ## 1. File Handling (`java.io`)
 Java performs file operations using classes in the **`java.io`** package (many throw checked `IOException` / `FileNotFoundException`, so handle them with `try-catch` or `try-with-resources`).
