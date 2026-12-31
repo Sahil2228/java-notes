@@ -9996,3 +9996,2748 @@ D) Compile-Time Error
 > **Answer:** **B**
 > **Explanation:** `10 + 120 = 130`. Casting `130` to `byte` wraps past `127`: `128 -> -128`, `129 -> -127`, `130 ->` **`-126`**.
 
+# 🧠 Core Java Exam Prep — Master Pseudo-Code & Output Tracing Bank (36 Traces)
+
+> **How This Note Solves Code-Tracing Confusion:**
+> Stop trying to hold changing variables in your head. Use the **4-Step Dry-Run Box Method** below, try picking an option (`A/B/C/D`) for each question, and check the **Visual Trace Tables & Memory Diagrams** right underneath.
+
+---
+
+## 🛠️ The 4-Step Method to Trace ANY Java Pseudo-Code Without Confusion
+
+1. **Draw a Dry-Run Table on Rough Paper:** Make columns for every variable + Condition + Output.
+   ```text
+   Step / Line |  a  |  b  | Condition | Output
+   ```
+2. **Track Memory (Stack vs. Heap) for Objects & Arrays:**
+   * **Primitives (`int`, `boolean`)** $\rightarrow$ store values directly; methods receive a **copy** (original stays untouched).
+   * **Objects & Arrays** $\rightarrow$ variables hold **addresses (`0x1`)**; changing `obj.field` or `arr[0]` changes the shared Heap object, whereas `obj = new ...` only moves the local pointer.
+3. **Evaluate Expressions Strictly Using Precedence + Left-to-Right:**
+   * `++a` (change **first**, then use value) vs. `a++` (use **old** value, then change `a`).
+   * `10 + 20 + "Hi"` = `"30Hi"` (adds first), whereas `"Hi" + 10 + 20` = `"Hi1020"` (concatenates left-to-right).
+4. **Watch the Execution Flow Order:**
+   * **Static blocks** run once at class load $\rightarrow$ **`main()`** $\rightarrow$ **Instance blocks `{ }`** $\rightarrow$ **Constructor**.
+   * **`finally`** runs even when `try`/`catch` hits `return`.
+
+---
+
+## 📚 Section 1: Operators, `++`/`--`, Short-Circuiting & Bitwise
+
+### 🟢 Normal
+
+**P1. What will be the output of the following Java code?**
+```java
+public class Trace1 {
+    public static void main(String[] args) {
+        int a = 5;
+        int b = a++ + ++a;
+        System.out.println(a + " " + b);
+    }
+}
+```
+A) `6 11`
+B) `7 11`
+C) `7 12`
+D) `6 12`
+> **Answer:** **C**
+> **Step-by-Step Dry Run:**
+> | Term Evaluated | Action on `a` | Value Returned to `+` | `a` After Step |
+> | :--- | :--- | :---: | :---: |
+> | `a++` (Post) | Use `5`, then increment `a` | `5` | `6` |
+> | `++a` (Pre) | Increment `a` to `7`, then use `7` | `7` | `7` |
+> * `b = 5 + 7 = 12`, final `a = 7`.
+> * **Output:** `7 12`
+
+---
+
+**P2. What will be printed by the following two `println` statements?**
+```java
+public class Trace2 {
+    public static void main(String[] args) {
+        System.out.println(1 + 2 + "3" + 4 + 5);
+        System.out.println('a' + 1 + "b");
+    }
+}
+```
+A) `339` and `a1b`
+B) `3345` and `98b`
+C) `12345` and `ab`
+D) `3345` and `a1b`
+> **Answer:** **B**
+> **Step-by-Step Dry Run (Left-to-Right):**
+> * **Line 1:** `1 + 2` (`3`) $\rightarrow$ `3 + "3"` (`"33"`, now a `String`!) $\rightarrow$ `"33" + 4` (`"334"`) $\rightarrow$ `"334" + 5` = **`"3345"`**.
+> * **Line 2:** `'a'` ASCII is `97`. `97 + 1` = `98` $\rightarrow$ `98 + "b"` = **`"98b"`**.
+> * **Output:**
+> ```text
+> 3345
+> 98b
+> ```
+
+---
+
+### 🟡 Important & Most-Asked
+
+**P3. Predict the output of the following increment/decrement expression:** *(From Eclipse `Operator/IncrementDecrement.java`)*
+```java
+public class Trace3 {
+    public static void main(String[] args) {
+        int p = 7;
+        int q = p-- - --p + p++;
+        System.out.println(p + " " + q);
+    }
+}
+```
+A) `6 7`
+B) `5 7`
+C) `6 8`
+D) `7 6`
+> **Answer:** **A**
+> **Step-by-Step Dry Run:**
+> | Step | Expression Part | Returned Value | `p` After Step |
+> | :---: | :--- | :---: | :---: |
+> | 1 | `p--` (use old `7`, then `-1`) | `7` | `6` |
+> | 2 | `--p` (`-1` to `5`, then use `5`) | `5` | `5` |
+> | 3 | `p++` (use old `5`, then `+1`) | `5` | `6` |
+> * `q = 7 - 5 + 5 = 7`, final `p = 6`.
+> * **Output:** `6 7`
+
+---
+
+**P4. What will be the output of the following code using short-circuit operators?**
+```java
+public class Trace4 {
+    public static void main(String[] args) {
+        int x = 5, y = 10;
+        boolean b1 = (x > 10) && (++y > 5);
+        boolean b2 = (x < 10) || (++x > 10);
+        System.out.println(x + " " + y + " " + b1 + " " + b2);
+    }
+}
+```
+A) `6 11 false true`
+B) `5 11 false true`
+C) `5 10 false true`
+D) `6 10 false true`
+> **Answer:** **C**
+> **Flow Breakdown:**
+> ```text
+> b1: (5 > 10) is FALSE ──▶ && short-circuits! (++y > 5) is SKIPPED -> y stays 10, b1 = false
+> b2: (5 < 10) is TRUE  ──▶ || short-circuits! (++x > 10) is SKIPPED -> x stays 5, b2 = true
+> ```
+> * **Output:** `5 10 false true`
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P5. What is the result of compiling and running this expression?** *(From Eclipse `Operator/IncrementDecrement.java`)*
+```java
+public class Trace5 {
+    public static void main(String[] args) {
+        int m = 4, n = 2;
+        int res = m++ * --n + ++m / n--;
+        System.out.println(m + " " + n + " " + res);
+    }
+}
+```
+A) Throws `ArithmeticException: / by zero`
+B) `6 0 10`
+C) `6 1 10`
+D) `5 0 8`
+> **Answer:** **B**
+> **Step-by-Step Dry Run (`*` and `/` execute before `+`):**
+> | Step | Sub-expression | Returned Value | `m` | `n` |
+> | :---: | :--- | :---: | :---: | :---: |
+> | 1 | `m++` (use `4`, then `m=5`) | `4` | `5` | `2` |
+> | 2 | `--n` (`n=1`, use `1`) | `1` | `5` | `1` |
+> | 3 | `++m` (`m=6`, use `6`) | `6` | `6` | `1` |
+> | 4 | `n--` (use `1`, then `n=0`) | `1` | `6` | `0` |
+> * Notice `n--` passes **`1`** to `/`, and drops `n` to `0` **afterward**—so NO divide-by-zero occurs!
+> * `res = (4 * 1) + (6 / 1) = 4 + 6 = 10`.
+> * **Output:** `6 0 10`
+
+---
+
+**P6. What will be the output of the following bitwise and shift operations?**
+```java
+public class Trace6 {
+    public static void main(String[] args) {
+        int a = 6, b = 3;
+        int c = (a & b) << 1;
+        int d = (a ^ b) >> 1;
+        System.out.println(c + " " + d);
+    }
+}
+```
+A) `4 2`
+B) `2 5`
+C) `14 2`
+D) `4 3`
+> **Answer:** **A**
+> **Binary Breakdown (`6 = 0110`, `3 = 0011`):**
+> * `a & b` (1 only if both bits are 1): `0110 & 0011` = `0010` (`2`) $\rightarrow$ `2 << 1` (left shift 1 = $\times 2$) = **`4`**.
+> * `a ^ b` (1 if bits differ): `0110 ^ 0011` = `0101` (`5`) $\rightarrow$ `5 >> 1` (right shift 1 = $/ 2$) = **`2`**.
+> * **Output:** `4 2`
+
+---
+
+## 📚 Section 2: Decision-Making (`if-else`, `switch`, Ternary) & Type Casting
+
+### 🟢 Normal
+
+**P7. What will the following `switch` block print?**
+```java
+public class Trace7 {
+    public static void main(String[] args) {
+        int n = 2;
+        switch (n) {
+            case 1: System.out.print("A");
+            case 2: System.out.print("B");
+            case 3: System.out.print("C"); break;
+            default: System.out.print("D");
+        }
+    }
+}
+```
+A) `B`
+B) `BC`
+C) `BCD`
+D) `ABC`
+> **Answer:** **B**
+> **Execution Flow:**
+> ```text
+> n = 2 ─▶ Jumps to case 2 ─▶ Prints "B" (no break!) ─▶ Falls into case 3 ─▶ Prints "C" ─▶ Hits break ─▶ Exits switch
+> ```
+> * **Output:** `BC`
+
+---
+
+### 🟡 Important & Most-Asked
+
+**P8. Predict the output of the following nested ternary statement:**
+```java
+public class Trace8 {
+    public static void main(String[] args) {
+        int a = 5, b = 10, c = 15;
+        int res = (a > b) ? (a++ + c) : (b < c ? --c : ++b);
+        System.out.println(a + " " + b + " " + c + " " + res);
+    }
+}
+```
+A) `6 10 14 14`
+B) `5 11 14 14`
+C) `5 10 14 14`
+D) `5 10 15 15`
+> **Answer:** **C**
+> **Flow Breakdown:**
+> 1. `(a > b)` $\rightarrow$ `5 > 10` is `false` $\rightarrow$ `(a++ + c)` is **skipped**.
+> 2. Enters false branch: `(b < c ? --c : ++b)` $\rightarrow$ `10 < 15` is `true` $\rightarrow$ `++b` is **skipped**!
+> 3. Executes `--c`: `c` drops to `14`, returns `14` into `res`.
+> * **Output:** `5 10 14 14`
+
+---
+
+**P9. What is the output when `default` is placed at the top of a `switch` statement?**
+```java
+public class Trace9 {
+    public static void main(String[] args) {
+        int x = 5;
+        switch (x) {
+            default: System.out.print("Def ");
+            case 1: System.out.print("One ");
+            case 2: System.out.print("Two");
+        }
+    }
+}
+```
+A) `Def `
+B) `Def One Two`
+C) Compile-Time Error (`default must be at the end`)
+D) Prints nothing
+> **Answer:** **B**
+> **Flow Breakdown:**
+> * `default` can appear anywhere in a `switch`. Since `x = 5` matches no `case`, Java jumps to `default`, prints `"Def "`, and because there is **no `break`**, falls straight through `case 1` and `case 2`!
+> * **Output:** `Def One Two`
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P10. What will be printed by this nested `if-else` without curly braces?**
+```java
+public class Trace10 {
+    public static void main(String[] args) {
+        int a = 10, b = 20;
+        if (a > 15)
+            if (b > 15)
+                System.out.println("One");
+        else
+            System.out.println("Two");
+    }
+}
+```
+A) `One`
+B) `Two`
+C) Nothing prints (empty output)
+D) Compile-Time Error
+> **Answer:** **C**
+> **Visual Indentation Trap vs. Real Java Grouping:**
+> In Java, an `else` **ALWAYS** belongs to the **nearest unmatched `if`**, regardless of how it is indented!
+> ```java
+> if (a > 15) {           // 10 > 15 is FALSE -> entire block skipped!
+>     if (b > 15)
+>         System.out.println("One");
+>     else                // This else belongs to (b > 15), NOT (a > 15)!
+>         System.out.println("Two");
+> }
+> ```
+> * **Output:** *(Nothing prints)*
+
+---
+
+**P11. What is the output of the following octal literal and narrowing cast code?**
+```java
+public class Trace11 {
+    public static void main(String[] args) {
+        byte b = 50;
+        int x = 012;
+        b = (byte) (b + x * 8);
+        System.out.println(b);
+    }
+}
+```
+A) `146`
+B) `130`
+C) `-126`
+D) `-110`
+> **Answer:** **C**
+> **Step-by-Step Dry Run:**
+> 1. `012` starts with `0`, so it is **Octal (base 8)**: $(1 \times 8) + 2 = \mathbf{10}$.
+> 2. `b + x * 8` = `50 + (10 * 8)` = `50 + 80` = `130`.
+> 3. `(byte) 130` wraps past `127`: `128 -> -128`, `129 -> -127`, `130 ->` **`-126`**.
+> * **Output:** `-126`
+
+---
+
+## 📚 Section 3: Loops (`for`, `while`, `do-while`, Nested Loops & Digit Logic)
+
+### 🟢 Normal
+
+**P12. What will the following `for` loop print?**
+```java
+public class Trace12 {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 6; i++) {
+            if (i % 2 == 0) continue;
+            if (i == 5) break;
+            System.out.print(i + " ");
+        }
+    }
+}
+```
+A) `1 3 5`
+B) `1 3`
+C) `1 2 3 4`
+D) `2 4`
+> **Answer:** **B**
+> **Dry-Run Table:**
+> | `i` | `i % 2 == 0` | `i == 5` | Action | Output |
+> | :---: | :---: | :---: | :--- | :--- |
+> | `1` | `false` | `false` | Print `1 ` | `1 ` |
+> | `2` | `true` | — | `continue` (skip print, go to `i++`) | `1 ` |
+> | `3` | `false` | `false` | Print `3 ` | `1 3 ` |
+> | `4` | `true` | — | `continue` (skip print, go to `i++`) | `1 3 ` |
+> | `5` | `false` | `true` | `break` (exit loop immediately!) | `1 3 ` |
+> * **Output:** `1 3`
+
+---
+
+**P13. Predict the output of this `do-while` loop:**
+```java
+public class Trace13 {
+    public static void main(String[] args) {
+        int count = 3;
+        do {
+            System.out.print(count + " ");
+            count -= 2;
+        } while (count > 0);
+        System.out.print("End:" + count);
+    }
+}
+```
+A) `3 1 End:0`
+B) `3 1 End:-1`
+C) `3 End:1`
+D) Infinite loop
+> **Answer:** **B**
+> **Dry-Run Table:**
+> | Pass | Print | `count` after `-= 2` | `count > 0`? |
+> | :---: | :--- | :---: | :---: |
+> | 1 | `3 ` | `1` | `true` (repeat) |
+> | 2 | `1 ` | `-1` | `false` (exit!) |
+> * **Output:** `3 1 End:-1`
+
+---
+
+### 🟡 Important & Most-Asked
+
+**P14. What value is printed by this digit-extraction loop?**
+```java
+public class Trace14 {
+    public static void main(String[] args) {
+        int n = 4521, res = 0;
+        while (n > 0) {
+            int d = n % 10;
+            if (d % 2 == 0) {
+                res = res * 10 + d;
+            }
+            n /= 10;
+        }
+        System.out.println(res);
+    }
+}
+```
+A) `42`
+B) `24`
+C) `6`
+D) `1254`
+> **Answer:** **B**
+> **Dry-Run Table:**
+> | Iteration | `n` (start) | `d = n % 10` | `d % 2 == 0`? | `res` | `n /= 10` |
+> | :---: | :---: | :---: | :---: | :---: | :---: |
+> | 1 | `4521` | `1` | `false` | `0` | `452` |
+> | 2 | `452` | `2` | `true` | `0 * 10 + 2 = 2` | `45` |
+> | 3 | `45` | `5` | `false` | `2` | `4` |
+> | 4 | `4` | `4` | `true` | `2 * 10 + 4 = 24` | `0` (stop) |
+> * **Output:** `24`
+
+---
+
+**P15. What pattern is printed by the following nested loop?**
+```java
+public class Trace15 {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= i; j++) {
+                System.out.print((i * j) + " ");
+            }
+            System.out.println();
+        }
+    }
+}
+```
+A)
+```text
+1
+2 2
+3 3 3
+```
+B)
+```text
+1
+1 2
+1 2 3
+```
+C)
+```text
+1
+2 4
+3 6 9
+```
+D)
+```text
+1 2 3
+2 4 6
+3 6 9
+```
+> **Answer:** **C**
+> **Dry-Run Table:**
+> * `i = 1` $\rightarrow$ `j` runs `1..1` $\rightarrow$ prints `1 `
+> * `i = 2` $\rightarrow$ `j` runs `1..2` $\rightarrow$ prints `2 4 `
+> * `i = 3` $\rightarrow$ `j` runs `1..3` $\rightarrow$ prints `3 6 9 `
+> * **Output:**
+> ```text
+> 1 
+> 2 4 
+> 3 6 9 
+> ```
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P16. What is the output of the following `for` loop with a trailing semicolon?**
+```java
+public class Trace16 {
+    public static void main(String[] args) {
+        int i;
+        for (i = 0; i < 5; i++);
+        {
+            System.out.println(i);
+        }
+    }
+}
+```
+A) `0 1 2 3 4`
+B) `4`
+C) `5`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Flow Breakdown:**
+> * The **semicolon `;`** right after `for (i = 0; i < 5; i++);` acts as an **empty loop body**, so the loop runs `i` from `0` up to `5` (`5 < 5` is `false`) and exits with `i = 5`.
+> * Afterward, the standalone `{ System.out.println(i); }` block runs **once** and prints `5`!
+> * **Output:** `5`
+
+---
+
+**P17. What does this labeled `continue outer;` nested loop print?**
+```java
+public class Trace17 {
+    public static void main(String[] args) {
+        outer:
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 3; j++) {
+                if (j == 2) continue outer;
+                System.out.print(i + "" + j + " ");
+            }
+        }
+    }
+}
+```
+A) `11 13 21 23 31 33`
+B) `11 21 31`
+C) `11`
+D) `11 12 21 22 31 32`
+> **Answer:** **B**
+> **Dry-Run Table:**
+> * `i = 1`: `j = 1` prints `11 `; `j = 2` hits `continue outer` $\rightarrow$ **aborts inner loop and jumps straight to `i++` (`i = 2`)**!
+> * `i = 2`: `j = 1` prints `21 `; `j = 2` jumps to `i = 3`!
+> * `i = 3`: `j = 1` prints `31 `; `j = 2` jumps to `i = 4` (outer ends)!
+> * **Output:** `11 21 31`
+
+---
+
+## 📚 Section 4: Arrays (`1D`, `2D`, Aliasing & In-Place Tracing)
+
+### 🟢 Normal
+
+**P18. What will be printed after running this array accumulation loop?**
+```java
+public class Trace18 {
+    public static void main(String[] args) {
+        int[] a = {2, 4, 6, 8};
+        for (int i = 1; i < a.length; i++) {
+            a[i] = a[i] + a[i - 1];
+        }
+        for (int x : a) {
+            System.out.print(x + " ");
+        }
+    }
+}
+```
+A) `2 4 6 8`
+B) `2 6 10 14`
+C) `2 6 12 20`
+D) `6 10 14 8`
+> **Answer:** **C**
+> **Dry-Run Table:**
+> | `i` | Calculation | Array State |
+> | :---: | :--- | :--- |
+> | Start | — | `[2, 4, 6, 8]` |
+> | `1` | `a[1] = 4 + 2 = 6` | `[2, 6, 6, 8]` |
+> | `2` | `a[2] = 6 + 6 = 12` | `[2, 6, 12, 8]` |
+> | `3` | `a[3] = 8 + 12 = 20` | `[2, 6, 12, 20]` |
+> * **Output:** `2 6 12 20`
+
+---
+
+**P19. What is the output of this 2D array loop?**
+```java
+public class Trace19 {
+    public static void main(String[] args) {
+        int[][] m = { {1, 2, 3}, {4, 5, 6}, {7, 8, 9} };
+        int sum = 0;
+        for (int i = 0; i < m.length; i++) {
+            sum += m[i][i];
+        }
+        System.out.println(sum);
+    }
+}
+```
+A) `45`
+B) `15`
+C) `12`
+D) `18`
+> **Answer:** **B**
+> **Dry-Run:** Adds the main diagonal elements: `m[0][0] (1)` + `m[1][1] (5)` + `m[2][2] (9)` = **`15`**.
+> * **Output:** `15`
+
+---
+
+### 🟡 Important & Most-Asked
+
+**P20. What does the following two-pointer swap print?** *(From Eclipse `array/ReverseArray.java`)*
+```java
+public class Trace20 {
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 3, 4, 5};
+        int i = 0, j = arr.length - 1;
+        while (i < j) {
+            int t = arr[i];
+            arr[i] = arr[j];
+            arr[j] = t;
+            i++;
+            j--;
+        }
+        System.out.println(arr[1] + " " + arr[3]);
+    }
+}
+```
+A) `2 4`
+B) `4 2`
+C) `5 1`
+D) `3 3`
+> **Answer:** **B**
+> **Dry-Run Table:**
+> | Pass | `i` | `j` | Swaps | Array State |
+> | :---: | :---: | :---: | :--- | :--- |
+> | 1 | `0` | `4` | `arr[0] <-> arr[4]` (`1 <-> 5`) | `[5, 2, 3, 4, 1]` |
+> | 2 | `1` | `3` | `arr[1] <-> arr[3]` (`2 <-> 4`) | `[5, 4, 3, 2, 1]` |
+> | 3 | `2` | `2` | `2 < 2` false $\rightarrow$ stop | `[5, 4, 3, 2, 1]` |
+> * `arr[1] = 4`, `arr[3] = 2`.
+> * **Output:** `4 2`
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P21. What will `arr[0]` and `arr[1]` print after calling `modify(arr)`?**
+```java
+public class Trace21 {
+    static void modify(int[] a) {
+        a[1] = 99;
+        a = new int[] {1, 2, 3};
+        a[0] = 50;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {10, 20, 30};
+        modify(arr);
+        System.out.println(arr[0] + " " + arr[1]);
+    }
+}
+```
+A) `50 2`
+B) `1 2`
+C) `10 20`
+D) `10 99`
+> **Answer:** **D**
+> **Memory Visualization:**
+> ```text
+> Step 1: arr ──▶ [10, 20, 30] (0x1)  <── a receives copy of 0x1
+> Step 2: a[1] = 99 mutates 0x1       ──▶ [10, 99, 30]
+> Step 3: a = new int[]{1, 2, 3}      ──▶ ONLY local 'a' moves to 0x2! 'arr' STILL points to 0x1!
+> ```
+> * **Output:** `10 99`
+
+---
+
+## 📚 Section 5: Methods, Pass-by-Value, Overloading, `static` & Recursion
+
+### 🟢 Normal
+
+**P22. What is the output of this primitive Pass-by-Value code?**
+```java
+public class Trace22 {
+    static int change(int x) {
+        x = x * 2;
+        return x + 5;
+    }
+
+    public static void main(String[] args) {
+        int a = 10;
+        int b = change(a);
+        System.out.println(a + " " + b);
+    }
+}
+```
+A) `20 25`
+B) `10 25`
+C) `25 25`
+D) `10 15`
+> **Answer:** **B**
+> **Dry Run:** `a` passes a copy (`10`) into `x`. Changing `x = 20` never modifies `a` (`a` stays `10`). `change(10)` returns `20 + 5 = 25` into `b`.
+> * **Output:** `10 25`
+
+---
+
+### 🟡 Important & Most-Asked
+
+**P23. Which overloaded methods are invoked by `show(5)` and `show(5, 6)`?**
+```java
+public class Trace23 {
+    static void show(long x)    { System.out.print("L "); }
+    static void show(Integer x) { System.out.print("I "); }
+    static void show(int... x)  { System.out.print("V "); }
+
+    public static void main(String[] args) {
+        show(5);
+        show(5, 6);
+    }
+}
+```
+A) `I V`
+B) `V V`
+C) `L V`
+D) Compile-Time Error (ambiguous)
+> **Answer:** **C**
+> **Resolution Trace:**
+> * `show(5)`: Priority is **Exact Match > Widening > Autoboxing > Varargs**. Widening (`int` $\rightarrow$ `long`) beats `Integer` and `int...` $\rightarrow$ prints **`L `**.
+> * `show(5, 6)`: Only `int...` accepts 2 arguments $\rightarrow$ prints **`V `**.
+> * **Output:** `L V`
+
+---
+
+**P24. What is the output of this `static` vs. instance counter class?**
+```java
+class Counter {
+    static int s = 1;
+    int i = 1;
+    static { s += 2; }
+    Counter() {
+        s++;
+        i++;
+    }
+}
+
+public class Trace24 {
+    public static void main(String[] args) {
+        Counter c1 = new Counter();
+        Counter c2 = new Counter();
+        System.out.println(Counter.s + " " + c1.i + " " + c2.i);
+    }
+}
+```
+A) `5 2 2`
+B) `3 2 2`
+C) `5 3 3`
+D) `7 2 2`
+> **Answer:** **A**
+> **Dry-Run Table:**
+> | Event | `Counter.s` (Shared) | `c1.i` (Own) | `c2.i` (Own) |
+> | :--- | :---: | :---: | :---: |
+> | Class loads (`static` + block) | `1 + 2 = 3` | — | — |
+> | `c1 = new Counter()` | `4` | `2` | — |
+> | `c2 = new Counter()` | `5` | `2` | `2` |
+> * **Output:** `5 2 2`
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P25. What will be printed by this recursive method `fun(3)`?**
+```java
+public class Trace25 {
+    static void fun(int n) {
+        if (n == 0) return;
+        System.out.print(n + " ");
+        fun(n - 1);
+        System.out.print(n + " ");
+    }
+
+    public static void main(String[] args) {
+        fun(3);
+    }
+}
+```
+A) `3 2 1`
+B) `1 2 3`
+C) `3 2 1 1 2 3`
+D) `3 2 1 3 2 1`
+> **Answer:** **C**
+> **Visual Stack Frame Flow:**
+> ```text
+> fun(3) prints "3 " ──▶ calls fun(2)
+>   fun(2) prints "2 " ──▶ calls fun(1)
+>     fun(1) prints "1 " ──▶ calls fun(0) [hits return!]
+>     fun(1) resumes   ──▶ prints "1 "
+>   fun(2) resumes   ──▶ prints "2 "
+> fun(3) resumes   ──▶ prints "3 "
+> ```
+> * **Output:** `3 2 1 1 2 3`
+
+---
+
+## 📚 Section 6: OOP Execution Order, `this()`, `super()`, Overriding & Casting
+
+### 🟢 Normal
+
+**P26. What is the output of this `this()` constructor chaining program?**
+```java
+public class Box {
+    int w;
+    Box() {
+        this(10);
+        System.out.print("A ");
+    }
+    Box(int w) {
+        this.w = w;
+        System.out.print("B ");
+    }
+    public static void main(String[] args) {
+        Box b = new Box();
+        System.out.print(b.w);
+    }
+}
+```
+A) `A B 10`
+B) `B A 10`
+C) `B A 0`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Execution Sequence:**
+> `Box()` $\xrightarrow{\text{this(10)}}$ `Box(10)` sets `w = 10` & prints **`B `** $\rightarrow$ returns to `Box()` & prints **`A `** $\rightarrow$ `main` prints **`10`**.
+> * **Output:** `B A 10`
+
+---
+
+### 🟡 Important & Most-Asked
+
+**P27. In what order are the static blocks, instance blocks, and constructors printed?**
+```java
+class P {
+    static { System.out.print("P1 "); }
+    { System.out.print("P2 "); }
+    P() { System.out.print("P3 "); }
+}
+
+public class C extends P {
+    static { System.out.print("C1 "); }
+    { System.out.print("C2 "); }
+    C() { System.out.print("C3 "); }
+
+    public static void main(String[] args) {
+        new C();
+    }
+}
+```
+A) `P1 P2 P3 C1 C2 C3`
+B) `C1 P1 P2 P3 C2 C3`
+C) `P1 C1 P2 P3 C2 C3`
+D) `P1 C1 C2 C3 P2 P3`
+> **Answer:** **C**
+> **Execution Flow:**
+> 1. Load classes top-down (`static` blocks): **`P1 `** $\rightarrow$ **`C1 `**
+> 2. `new C()` runs `super()` (`P` first): Parent `{ }` **`P2 `** $\rightarrow$ Parent `P()` **`P3 `**
+> 3. Control returns to `C`: Child `{ }` **`C2 `** $\rightarrow$ Child `C()` **`C3 `**
+> * **Output:** `P1 C1 P2 P3 C2 C3`
+
+---
+
+**P28. Predict the output when calling a variable, a `static` method, and an overridden method via an upcasted reference:**
+```java
+class A {
+    int x = 10;
+    static void s() { System.out.print("As "); }
+    void m() { System.out.print("Am "); }
+}
+
+class B extends A {
+    int x = 20;
+    static void s() { System.out.print("Bs "); }
+    @Override
+    void m() { System.out.print("Bm "); }
+}
+
+public class Trace28 {
+    public static void main(String[] args) {
+        A obj = new B();
+        System.out.print(obj.x + " ");
+        obj.s();
+        obj.m();
+    }
+}
+```
+A) `20 Bs Bm`
+B) `10 As Am`
+C) `10 As Bm`
+D) `20 As Bm`
+> **Answer:** **C**
+> **Binding Breakdown (`A obj = new B();`):**
+> * `obj.x` (Variable) $\rightarrow$ Compile-time bound to reference `A` $\rightarrow$ **`10 `**
+> * `obj.s()` (`static` method) $\rightarrow$ Method Hiding (reference `A`) $\rightarrow$ **`As `**
+> * `obj.m()` (non-static overridden) $\rightarrow$ Runtime bound to Heap object `B` $\rightarrow$ **`Bm`**
+> * **Output:** `10 As Bm`
+
+---
+
+**P29. What will be printed by the `instanceof` checks below?**
+```java
+class Animal {}
+class Dog extends Animal {}
+class Cat extends Animal {}
+
+public class Trace29 {
+    public static void main(String[] args) {
+        Animal a = new Dog();
+        if (a instanceof Cat)    System.out.print("Cat ");
+        if (a instanceof Dog)    System.out.print("Dog ");
+        if (a instanceof Animal) System.out.print("Animal");
+    }
+}
+```
+A) `Dog`
+B) `Dog Animal`
+C) `Cat Dog Animal`
+D) `Animal`
+> **Answer:** **B**
+> **Evaluation:** Heap object is `Dog` (which `IS-A` `Dog` and `IS-A` `Animal`, NOT `Cat`).
+> * **Output:** `Dog Animal`
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P30. What is the output when a Parent constructor calls a method that is overridden in the Child?**
+```java
+class Base {
+    int val = 5;
+    Base() {
+        show();
+    }
+    void show() {
+        System.out.print("Base:" + val + " ");
+    }
+}
+
+public class Sub extends Base {
+    int val = 10;
+    Sub() {
+        show();
+    }
+    @Override
+    void show() {
+        System.out.print("Sub:" + val + " ");
+    }
+    public static void main(String[] args) {
+        new Sub();
+    }
+}
+```
+A) `Base:5 Sub:10`
+B) `Sub:10 Sub:10`
+C) `Sub:0 Sub:10`
+D) `Base:0 Sub:10`
+> **Answer:** **C**
+> **Step-by-Step Memory Trace:**
+> 1. `new Sub()` allocates Heap memory with `Sub.val = 0`, then enters `Sub()` and calls `super()` (`Base()`).
+> 2. `Base` initializes `Base.val = 5`, then calls `show()`.
+> 3. Because the actual Heap object is `Sub`, Dynamic Dispatch calls **`Sub.show()`**! At this moment, **`Sub`'s `val = 10` initializer has NOT run yet**—so `Sub.val` is still **`0`**! Prints **`Sub:0 `**.
+> 4. `Base()` finishes $\rightarrow$ now `Sub` initializes `Sub.val = 10`!
+> 5. `Sub()` body runs `show()` $\rightarrow$ prints **`Sub:10 `**.
+> * **Output:** `Sub:0 Sub:10`
+
+---
+
+## 📚 Section 7: `String`, `StringBuilder`, Exceptions, Wrappers, Collections & Java 8
+
+### 🟢 Normal
+
+**P31. What is the output of this `StringBuilder` reference sharing snippet?**
+```java
+public class Trace31 {
+    public static void main(String[] args) {
+        StringBuilder sb1 = new StringBuilder("Hi");
+        StringBuilder sb2 = sb1;
+        sb1.append("!");
+        System.out.println(sb1 + " " + sb2 + " " + (sb1 == sb2));
+    }
+}
+```
+A) `Hi! Hi false`
+B) `Hi! Hi! false`
+C) `Hi! Hi! true`
+D) `Hi Hi true`
+> **Answer:** **C**
+> **Dry Run:** `sb1` and `sb2` point to the **same** mutable `StringBuilder` object in Heap. `sb1.append("!")` modifies it in-place to `"Hi!"`.
+> * **Output:** `Hi! Hi! true`
+
+---
+
+### 🟡 Important & Most-Asked
+
+**P32. Predict the output of these `String` pool vs. runtime concatenation comparisons:**
+```java
+public class Trace32 {
+    public static void main(String[] args) {
+        String s1 = "Java";
+        String s2 = "Ja" + "va";
+        String s3 = "Ja";
+        String s4 = s3 + "va";
+        System.out.println((s1 == s2) + " " + (s1 == s4) + " " + s1.equals(s4));
+    }
+}
+```
+A) `true true true`
+B) `true false true`
+C) `false false true`
+D) `true false false`
+> **Answer:** **B**
+> **Memory Breakdown:**
+> * `s2 = "Ja" + "va"`: Both are literals, so `javac` folds them into `"Java"` at compile time $\rightarrow$ `s1 == s2` is **`true`** (same SCP object).
+> * `s4 = s3 + "va"`: Uses variable `s3` at runtime, creating a **new Heap `String`** $\rightarrow$ `s1 == s4` is **`false`**, while `s1.equals(s4)` is **`true`**.
+> * **Output:** `true false true`
+
+---
+
+**P33. What is the exact output of this `try-catch-finally` method?**
+```java
+public class Trace33 {
+    static int calc() {
+        try {
+            System.out.print("1 ");
+            int x = 10 / 0;
+            System.out.print("2 ");
+            return 100;
+        } catch (ArithmeticException e) {
+            System.out.print("3 ");
+            return 200;
+        } finally {
+            System.out.print("4 ");
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.print(calc());
+    }
+}
+```
+A) `1 3 200`
+B) `1 2 3 4 200`
+C) `1 3 4 200`
+D) `1 3 200 4`
+> **Answer:** **C**
+> **Step-by-Step Execution Flow:**
+> ```text
+> Prints "1 " ──▶ 10/0 throws ArithmeticException ("2 " skipped!)
+> ──▶ catch prints "3 " ──▶ return 200 PAUSES so finally can run!
+> ──▶ finally prints "4 " ──▶ method returns 200 to main ──▶ prints "200"
+> ```
+> * **Output:** `1 3 4 200`
+
+---
+
+**P34. What will be printed by the following Collections operations?**
+```java
+import java.util.*;
+
+public class Trace34 {
+    public static void main(String[] args) {
+        List<String> list = new ArrayList<>();
+        list.add("A"); list.add("B"); list.add("A");
+
+        Set<String> set = new HashSet<>(list);
+
+        Map<Integer, String> map = new HashMap<>();
+        map.put(1, "X");
+
+        System.out.println(list.size() + " " + set.size() + " " + map.put(1, "Y") + " " + map.get(1));
+    }
+}
+```
+A) `3 2 Y Y`
+B) `3 2 X Y`
+C) `2 2 X Y`
+D) `3 3 true Y`
+> **Answer:** **B**
+> **Dry Run:**
+> * `list.size()` = **`3`** (duplicates allowed).
+> * `set.size()` = **`2`** (`HashSet` removes duplicate `"A"`).
+> * `map.put(1, "Y")` overwrites `"X"` with `"Y"` and **returns the previous value `"X"`**!
+> * `map.get(1)` = **`"Y"`**.
+> * **Output:** `3 2 X Y`
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P35. What is the output of these `Integer` wrapper comparisons?**
+```java
+public class Trace35 {
+    public static void main(String[] args) {
+        Integer a = 127, b = 127;
+        Integer c = 128, d = 128;
+        System.out.println((a == b) + " " + (c == d) + " " + (c + 1 == d + 1));
+    }
+}
+```
+A) `true false false`
+B) `true false true`
+C) `true true true`
+D) `false false true`
+> **Answer:** **B**
+> **Dry Run:**
+> * `a == b`: `127` is inside `-128..127` cache $\rightarrow$ **`true`**.
+> * `c == d`: `128` is outside cache (two distinct Heap objects) $\rightarrow$ **`false`**.
+> * `c + 1 == d + 1`: `+` triggers **auto-unboxing to primitive `int`**, so `129 == 129` compares primitives $\rightarrow$ **`true`**!
+> * **Output:** `true false true`
+
+---
+
+**P36. What is the output of this Java 8 Stream pipeline?**
+```java
+import java.util.*;
+
+public class Trace36 {
+    public static void main(String[] args) {
+        List<Integer> nums = Arrays.asList(1, 2, 3, 4, 5);
+        int sum = nums.stream()
+                      .filter(n -> n % 2 != 0)
+                      .map(n -> n * 10)
+                      .reduce(0, Integer::sum);
+        System.out.println(sum);
+    }
+}
+```
+A) `60`
+B) `90`
+C) `150`
+D) `9`
+> **Answer:** **B**
+> **Pipeline Trace:**
+> ```text
+> [1, 2, 3, 4, 5] ──[filter odd]──▶ [1, 3, 5] ──[map * 10]──▶ [10, 30, 50] ──[reduce sum]──▶ 90
+> ```
+> * **Output:** `90`
+
+---
+
+## 📚 Section 8 (Bonus): Full-Marks Pseudo-Code Traps (P37–P48)
+
+> **Why Section 8 Matters:** These **12 bonus traces** cover the final subtle edge cases (`while (--i)` vs `while (i--)`, `finally` primitive modification, `List.remove(index)` vs `Object`, `HashSet` without `hashCode`/`equals`, `enum`, `Thread.run()`, interface `default` diamond, and compile-time initialization traps) so nothing can surprise you in the 30-question exam.
+
+### 🟢 Normal & 🟡 Important Exam Traces
+
+**P37. What will be the output of these two `while` loops?**
+```java
+public class Trace37 {
+    public static void main(String[] args) {
+        int a = 3, b = 3;
+        while (--a > 0) System.out.print(a + " ");
+        while (b-- > 0) System.out.print(b + " ");
+    }
+}
+```
+A) `2 1 3 2 1`
+B) `2 1 2 1 0`
+C) `3 2 1 2 1 0`
+D) `2 1 0 2 1 0`
+> **Answer:** **B**
+> **Dry-Run Table:**
+> * **Loop 1 (`--a > 0`):** Decrements `a` *before* checking:
+>   * `a = 2` (`2 > 0` true) $\rightarrow$ prints `2 `
+>   * `a = 1` (`1 > 0` true) $\rightarrow$ prints `1 `
+>   * `a = 0` (`0 > 0` false) $\rightarrow$ stops!
+> * **Loop 2 (`b-- > 0`):** Checks *old* `b`, then decrements *before* printing:
+>   * `3 > 0` true (`b` becomes `2`) $\rightarrow$ prints `2 `
+>   * `2 > 0` true (`b` becomes `1`) $\rightarrow$ prints `1 `
+>   * `1 > 0` true (`b` becomes `0`) $\rightarrow$ prints `0 `
+>   * `0 > 0` false (`b` becomes `-1`) $\rightarrow$ stops!
+> * **Output:** `2 1 2 1 0`
+
+---
+
+**P38. What is the output of this `String` method-chaining snippet?**
+```java
+public class Trace38 {
+    public static void main(String[] args) {
+        String s = "  java  ";
+        s.trim();
+        String res = s.trim().toUpperCase().substring(1, 3);
+        System.out.println(s.length() + " " + res);
+    }
+}
+```
+A) `4 AV`
+B) `8 JAV`
+C) `8 AV`
+D) `4 JAV`
+> **Answer:** **C**
+> **Step-by-Step Breakdown:**
+> 1. `s.trim();` is NOT reassigned, so `s` stays `"  java  "` (2 spaces + 4 letters + 2 spaces = length **`8`**).
+> 2. `s.trim()` $\rightarrow$ `"java"` $\rightarrow$ `.toUpperCase()` $\rightarrow$ `"JAVA"` $\rightarrow$ `.substring(1, 3)` (indices `1` and `2`, excluding `3`) $\rightarrow$ **`"AV"`**.
+> * **Output:** `8 AV`
+
+---
+
+**P39. Predict the output of calling `super.show()` inside an overridden method:**
+```java
+class P {
+    int x = 10;
+    void show() {
+        System.out.print("P:" + x + " ");
+    }
+}
+
+public class C extends P {
+    int x = 20;
+
+    @Override
+    void show() {
+        super.show();
+        System.out.print("C:" + x + ":" + super.x);
+    }
+
+    public static void main(String[] args) {
+        P obj = new C();
+        obj.show();
+    }
+}
+```
+A) `P:20 C:20:10`
+B) `P:10 C:20:10`
+C) `P:10 C:10:10`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Execution Flow:**
+> 1. `obj.show()` resolves at runtime to `C.show()`.
+> 2. `super.show()` runs `P.show()` (inside `P`, `x` is `10`) $\rightarrow$ prints **`P:10 `**.
+> 3. Next line prints `C`'s `x` (`20`) and `super.x` (`10`) $\rightarrow$ **`C:20:10`**.
+> * **Output:** `P:10 C:20:10`
+
+---
+
+**P40. What does this 2D jagged array `for-each` loop print?**
+```java
+public class Trace40 {
+    public static void main(String[] args) {
+        int[][] arr = { {1, 2}, {3, 4, 5} };
+        int total = 0;
+        for (int[] row : arr) {
+            total += row.length;
+        }
+        System.out.println(total + " " + arr[1][2]);
+    }
+}
+```
+A) `4 5`
+B) `5 5`
+C) `5 4`
+D) Throws `ArrayIndexOutOfBoundsException`
+> **Answer:** **B**
+> **Dry Run:**
+> * Row `0` (`{1, 2}`) has length `2`; Row `1` (`{3, 4, 5}`) has length `3` $\rightarrow$ `total = 2 + 3 = 5`.
+> * `arr[1][2]` = Row `1`, Index `2` = **`5`**.
+> * **Output:** `5 5`
+
+---
+
+**P41. What is the output of this `enum` constructor and `ordinal()` snippet?**
+```java
+enum Level {
+    LOW(10), MED(20), HIGH(30);
+    int val;
+    Level(int val) { this.val = val; }
+}
+
+public class Trace41 {
+    public static void main(String[] args) {
+        Level l = Level.MED;
+        System.out.println(l.val + " " + l.ordinal());
+    }
+}
+```
+A) `20 2`
+B) `20 1`
+C) `10 1`
+D) Compile-Time Error (`enum constructor must be private`)
+> **Answer:** **B**
+> **Dry Run:**
+> * Inside an `enum`, constructors without an access keyword are **implicitly `private`** (so it compiles cleanly!).
+> * `Level.MED.val` = **`20`**, and `ordinal()` is 0-based (`LOW=0, MED=1, HIGH=2`) $\rightarrow$ **`1`**.
+> * **Output:** `20 1`
+
+---
+
+**P42. What will this Java 8 Interface `default` method resolution print?**
+```java
+interface X {
+    default void greet() { System.out.print("X "); }
+}
+interface Y {
+    default void greet() { System.out.print("Y "); }
+}
+
+public class Trace42 implements X, Y {
+    @Override
+    public void greet() {
+        X.super.greet();
+        System.out.print("Z");
+    }
+
+    public static void main(String[] args) {
+        new Trace42().greet();
+    }
+}
+```
+A) `X Y Z`
+B) `Y Z`
+C) `X Z`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Flow:** `Trace42` resolves the diamond conflict by overriding `greet()` and explicitly calling `X.super.greet()` (`"X "`), then printing `"Z"`.
+> * **Output:** `X Z`
+
+---
+
+### 🔴 Tricky & AI-Exam Traps
+
+**P43. What does this `try-finally` method return when `finally` modifies the primitive return variable?**
+```java
+public class Trace43 {
+    static int getValue() {
+        int x = 10;
+        try {
+            return x;
+        } finally {
+            x = 50;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(getValue());
+    }
+}
+```
+A) `50`
+B) `10`
+C) `0`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Why `10` and NOT `50`?**
+> 1. `return x;` inside `try` evaluates `x` (`10`) and **locks in `10`** as the pending return value.
+> 2. `finally` runs `x = 50;`, which updates the local variable `x`—**NOT** the already-captured return value `10`!
+> 3. Since `finally` itself has no `return` statement, the method returns **`10`**.
+> * **Output:** `10`
+
+---
+
+**P44. What is the output of calling `list.remove(1)` on an `ArrayList<Integer>`?** *(From Eclipse `list11/ListEx.java` concept)*
+```java
+import java.util.*;
+
+public class Trace44 {
+    public static void main(String[] args) {
+        List<Integer> list = new ArrayList<>();
+        list.add(20);
+        list.add(10);
+        list.add(1);
+        list.remove(1);
+        System.out.println(list);
+    }
+}
+```
+A) `[20, 10]`
+B) `[20, 1]`
+C) `[10, 1]`
+D) Throws `IndexOutOfBoundsException`
+> **Answer:** **B**
+> **Why?** `List` has two overloaded `remove` methods: `remove(int index)` and `remove(Object o)`. Passing primitive `1` matches **`remove(int index)`**, removing the element at **index `1` (`10`)**—NOT the value `1`! *(To remove the number `1`, you must pass `Integer.valueOf(1)`.)*
+> * **Output:** `[20, 1]`
+
+---
+
+**P45. What is the `size()` of a `HashSet` storing custom objects WITHOUT overridden `equals()` and `hashCode()`?**
+```java
+import java.util.*;
+
+class Stu {
+    int id;
+    Stu(int id) { this.id = id; }
+}
+
+public class Trace45 {
+    public static void main(String[] args) {
+        Set<Stu> set = new HashSet<>();
+        set.add(new Stu(1));
+        set.add(new Stu(1));
+        System.out.println(set.size());
+    }
+}
+```
+A) `1`
+B) `2`
+C) `0`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Memory Breakdown:** Because `Stu` does NOT override `hashCode()` and `equals()`, `HashSet` falls back to `Object`'s reference equality. Two `new Stu(1)` objects have different memory addresses, so `HashSet` treats them as distinct and adds **both**!
+> * **Output:** `2`
+
+---
+
+**P46. What will `Thread.currentThread().getName()` print here?**
+```java
+class MyTask implements Runnable {
+    @Override
+    public void run() {
+        System.out.print(Thread.currentThread().getName() + " ");
+    }
+}
+
+public class Trace46 {
+    public static void main(String[] args) {
+        Thread t = new Thread(new MyTask(), "Worker");
+        t.run();
+        System.out.print("End");
+    }
+}
+```
+A) `Worker End`
+B) `End Worker`
+C) `main End`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Trap:** Calling **`t.run()`** instead of **`t.start()`** does **NOT** launch the `"Worker"` thread! It executes `run()` synchronously like a normal method on the **`main`** thread.
+> * **Output:** `main End`
+
+---
+
+**P47. What is the output of this Blank `final` variable program?**
+```java
+public class Trace47 {
+    final int x;
+
+    Trace47() {
+        x = 10;
+    }
+
+    Trace47(int val) {
+        x = val;
+    }
+
+    public static void main(String[] args) {
+        Trace47 t1 = new Trace47();
+        Trace47 t2 = new Trace47(25);
+        System.out.println(t1.x + " " + t2.x);
+    }
+}
+```
+A) Compile-Time Error (`x might already have been assigned`)
+B) `10 25`
+C) `0 25`
+D) `10 10`
+> **Answer:** **B**
+> **Explanation:** A blank `final` instance variable can be initialized **once per object** inside every constructor. Since `t1` runs `Trace47()` (`10`) and `t2` runs `Trace47(25)` (`25`), each object initializes its own `x` cleanly.
+> * **Output:** `10 25`
+
+---
+
+**P48. What happens when compiling and running this code?**
+```java
+public class Trace48 {
+    public static void main(String[] args) {
+        int x;
+        if (10 > 20) {
+            x = 5;
+        }
+        System.out.println(x);
+    }
+}
+```
+A) Prints `0`
+B) Prints `5`
+C) Compile-Time Error (`variable x might not have been initialized`)
+D) Runtime Error
+> **Answer:** **C**
+> **Explanation:** The compiler does **not** evaluate runtime `if` conditions (even `10 > 20`) to verify local variable initialization. Since `x` is initialized only inside the `if` branch (with no `else`), `javac` rejects `System.out.println(x)` with a **Compile-Time Error**.
+
+# 💻 Core Java Exam Prep — Coding Question Mastery Bank (2 Number + 3 Array Ready)
+
+> **Exam Strategy:**
+> Your coding round has **2 Number Programming** + **3 Array** questions. Almost every exam question is a direct variation of the **24 core patterns** below.
+> For every question, you get: **Problem Statement**, **Core Logic**, **Visual Dry-Run Table**, **Bug-Free Java Code** (connecting & fixing your Eclipse `Programming/`, `looping/`, and `array/` files), and **Edge Cases**.
+
+---
+
+## ⚡ 5-Minute Coding Toolkit (Memorize These Templates!)
+
+### 1. Number Programming Core Template
+```java
+int original = n; // ALWAYS save 'n' before modifying it inside a while loop!
+int rev = 0, sum = 0, count = 0;
+
+while (n > 0) {
+    int digit = n % 10;       // 1. Extract last digit
+    // Use 'digit' here (sum += digit, rev = rev * 10 + digit, count++, etc.)
+    n /= 10;                  // 2. Remove last digit
+}
+```
+
+### 2. Array Programming Core Templates
+* **Two-Pointer (Reverse / Palindrome Array):** `int i = 0, j = arr.length - 1; while (i < j) { swap(arr, i, j); i++; j--; }`
+* **Running Max/Min:** Start with `int max = Integer.MIN_VALUE;` (or `arr[0]`), never `0` (fails on negative arrays!).
+* **3-Step Rotation by `k` (Right):** `reverse(0, n-1)` $\rightarrow$ `reverse(0, k-1)` $\rightarrow$ `reverse(k, n-1)`.
+
+---
+
+# 🔢 PART A: Number Programming Mastery (12 Programs)
+
+---
+
+### 🟢 Normal / Foundational
+
+#### N1. Check Prime Number & Print Primes in Range *(Eclipse: `looping/Prime.java`)*
+* **Problem:** Check if a given integer `n` is Prime, and print all prime numbers between `start` and `end`.
+* **Sample:** `start = 1, end = 20` $\rightarrow$ `2 3 5 7 11 13 17 19`
+* **Core Logic:** Numbers `< 2` (`0`, `1`, negatives) are NOT prime. Loop `i` from `2` up to `Math.sqrt(n)` (or `i * i <= n`)—if `n % i == 0`, return `false`.
+
+```java
+package looping;
+
+public class Prime {
+
+	public static boolean isPrime(int n) {
+		if (n < 2) {
+			return false; // 0, 1, and negatives are not prime
+		}
+		for (int i = 2; i * i <= n; i++) {
+			if (n % i == 0) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public static void printPrimesInRange(int start, int end) {
+		for (int n = start; n <= end; n++) {
+			if (isPrime(n)) {
+				System.out.print(n + " ");
+			}
+		}
+	}
+
+	public static void main(String[] args) {
+		printPrimesInRange(1, 20);
+	}
+}
+```
+> **Dry Run (`n = 11`):** `i` checks `2, 3` ($3^2 = 9 \le 11$; $4^2 = 16 > 11$ stops). Neither `11 % 2` nor `11 % 3` is `0` $\rightarrow$ **`true`**.
+> **Edge Cases:** `n <= 1` $\rightarrow$ `false`; `n = 2` $\rightarrow$ loop `2 * 2 <= 2` doesn't run, returns `true`.
+
+---
+
+#### N2. Reverse a Number & Palindrome Check *(Fixes Eclipse `Programming/Palindrome.java`)*
+* **Problem:** Reverse digits of `n` and check whether `n` reads the same backward and forward.
+* **Sample:** `n = 121` $\rightarrow$ `Reverse = 121`, `Palindrome = true` | `n = 145` $\rightarrow$ `Reverse = 541`, `Palindrome = false`
+* **Bug Fixed from Eclipse:** Your original `Palindrome.java` checked `return rev == n;` after the loop, when `n` had already become `0`! Always save `int original = n;`.
+
+```java
+package Programming;
+
+public class Palindrome {
+
+	public static int reverse(int n) {
+		int rev = 0;
+		while (n > 0) {
+			int digit = n % 10;
+			rev = rev * 10 + digit;
+			n /= 10;
+		}
+		return rev;
+	}
+
+	public static boolean isPalindrome(int n) {
+		if (n < 0) return false; // Negative numbers are not palindromes
+		return n == reverse(n);
+	}
+
+	public static void main(String[] args) {
+		System.out.println("Reverse of 145: " + reverse(145));
+		System.out.println("Is 121 Palindrome? " + isPalindrome(121));
+	}
+}
+```
+> **Dry Run (`n = 121`):**
+> | Pass | `n` | `digit = n % 10` | `rev = rev * 10 + digit` | `n /= 10` |
+> | :---: | :---: | :---: | :---: | :---: |
+> | 1 | `121` | `1` | `1` | `12` |
+> | 2 | `12` | `2` | `12` | `1` |
+> | 3 | `1` | `1` | `121` | `0` |
+> `121 == 121` $\rightarrow$ **`true`**.
+
+---
+
+#### N3. Factorial & Fibonacci Series *(Eclipse: `looping/Factorial.java` & `Fibonacci.java`)*
+* **Problem:** Compute `n!` and print the first `n` Fibonacci terms (`0 1 1 2 3 5 8 ...`).
+
+```java
+package looping;
+
+public class FactorialAndFibonacci {
+
+	public static long factorial(int n) {
+		long fact = 1;
+		for (int i = 2; i <= n; i++) {
+			fact *= i;
+		}
+		return fact; // Returns 1 cleanly for n = 0 or 1
+	}
+
+	public static void printFibonacci(int terms) {
+		int a = 0, b = 1;
+		for (int i = 1; i <= terms; i++) {
+			System.out.print(a + " ");
+			int next = a + b;
+			a = b;
+			b = next;
+		}
+	}
+
+	public static void main(String[] args) {
+		System.out.println("5! = " + factorial(5)); // 120
+		System.out.print("Fibonacci(7): ");
+		printFibonacci(7);                          // 0 1 1 2 3 5 8
+	}
+}
+```
+> **Edge Case:** Use `long` for factorial because `13!` (`6,227,020,800`) already overflows `int`!
+
+---
+
+#### N4. Neon Number *(Fixes Eclipse `Programming/NeonNumber.java`)*
+* **Problem:** A number `n` is a **Neon Number** if the **sum of digits of its square ($n^2$)** equals `n`.
+* **Sample:** `n = 9` $\rightarrow$ $9^2 = 81$ $\rightarrow$ $8 + 1 = 9$ $\rightarrow$ **Neon Number!**
+* **Bug Fixed from Eclipse:** Your original `NeonNumber.java` wrote `num /= 10;` instead of `sqr /= 10;` inside `while (sqr > 0)`, causing an infinite loop!
+
+```java
+package Programming;
+
+public class NeonNumber {
+
+	public static boolean isNeon(int num) {
+		int sqr = num * num;
+		int sum = 0;
+		while (sqr > 0) {
+			sum += sqr % 10;
+			sqr /= 10; // Must divide 'sqr', NOT 'num'!
+		}
+		return sum == num;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("Is 9 Neon? " + isNeon(9));   // true
+		System.out.println("Is 12 Neon? " + isNeon(12)); // false (144 -> 1+4+4 = 9 != 12)
+	}
+}
+```
+
+---
+
+### 🟡 Important & Most-Asked
+
+#### N5. Armstrong Number *(Eclipse: `Programming/ArmstrongNumber.java`)*
+* **Problem:** A number is an **Armstrong Number** if the sum of each digit raised to the **total number of digits** equals the original number.
+* **Sample:** `153` ($1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153$) | `9474` ($9^4 + 4^4 + 7^4 + 4^4 = 9474$)
+
+```java
+package Programming;
+
+public class ArmstrongNumber {
+
+	public static int countDigits(int num) {
+		if (num == 0) return 1;
+		int count = 0;
+		while (num > 0) {
+			count++;
+			num /= 10;
+		}
+		return count;
+	}
+
+	public static int power(int base, int exp) {
+		int res = 1;
+		for (int i = 1; i <= exp; i++) {
+			res *= base;
+		}
+		return res;
+	}
+
+	public static boolean isArmstrong(int n) {
+		if (n < 0) return false;
+		int original = n;
+		int digits = countDigits(n);
+		int sum = 0;
+
+		while (n > 0) {
+			int digit = n % 10;
+			sum += power(digit, digits);
+			n /= 10;
+		}
+		return sum == original;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("153  : " + isArmstrong(153));  // true
+		System.out.println("9474 : " + isArmstrong(9474)); // true
+		System.out.println("123  : " + isArmstrong(123));  // false
+	}
+}
+```
+> **Dry Run (`n = 153`, `digits = 3`):**
+> `3^3 (27)` + `5^3 (125)` + `1^3 (1)` = `153 == 153` $\rightarrow$ **`true`**.
+
+---
+
+#### N6. Strong Number (Krishnamurthy Number) *(Eclipse: `Programming/StrongNumber.java`)*
+* **Problem:** A number where the **sum of factorials of its digits** equals the original number.
+* **Sample:** `145` $\rightarrow$ $1! + 4! + 5! = 1 + 24 + 120 = 145$ $\rightarrow$ **Strong Number!**
+
+```java
+package Programming;
+
+public class StrongNumber {
+
+	public static int fact(int n) {
+		int f = 1;
+		for (int i = 2; i <= n; i++) {
+			f *= i;
+		}
+		return f;
+	}
+
+	public static boolean isStrong(int n) {
+		if (n <= 0) return false;
+		int original = n, sum = 0;
+		while (n > 0) {
+			int digit = n % 10;
+			sum += fact(digit);
+			n /= 10;
+		}
+		return sum == original;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("Is 145 Strong? " + isStrong(145)); // true
+		System.out.println("Is 123 Strong? " + isStrong(123)); // false
+	}
+}
+```
+
+---
+
+#### N7. Perfect Number & GCD / LCM (Euclidean Algorithm) *(Top Exam Classics)*
+* **Problem 1 (Perfect):** Sum of proper divisors (excluding `n` itself) equals `n` (e.g., `6` = `1 + 2 + 3`, `28` = `1 + 2 + 4 + 7 + 14`).
+* **Problem 2 (GCD & LCM):** Find HCF/GCD and LCM of two numbers `a` and `b`.
+  * **Formula:** $\text{LCM}(a, b) = \frac{a \times b}{\text{GCD}(a, b)}$
+
+```java
+package Programming;
+
+public class PerfectAndGcd {
+
+	public static boolean isPerfect(int n) {
+		if (n <= 1) return false;
+		int sum = 1; // 1 is always a proper divisor for n > 1
+		for (int i = 2; i * i <= n; i++) {
+			if (n % i == 0) {
+				sum += i;
+				if (i != n / i) { // Add pair divisor (avoid double-counting square root)
+					sum += n / i;
+				}
+			}
+		}
+		return sum == n;
+	}
+
+	public static int gcd(int a, int b) {
+		while (b != 0) {
+			int temp = b;
+			b = a % b;
+			a = temp;
+		}
+		return a;
+	}
+
+	public static int lcm(int a, int b) {
+		return (a / gcd(a, b)) * b; // Divide first to avoid overflow
+	}
+
+	public static void main(String[] args) {
+		System.out.println("Is 28 Perfect? " + isPerfect(28)); // true
+		System.out.println("GCD(12, 18) = " + gcd(12, 18));    // 6
+		System.out.println("LCM(12, 18) = " + lcm(12, 18));    // 36
+	}
+}
+```
+> **Dry Run `gcd(12, 18)`:** `(12, 18)` $\rightarrow$ `(18, 12)` $\rightarrow$ `(12, 6)` $\rightarrow$ `(6, 0)` $\rightarrow$ returns **`6`**.
+
+---
+
+#### N8. Xylem vs. Phloem Number *(Eclipse: `Programming/Xylem.java`)*
+* **Problem:** A number is **Xylem** if **(Sum of First & Last digits) == (Sum of all Middle digits)**; otherwise it is **Phloem**.
+* **Sample:** `21021` $\rightarrow$ Extreme: $2 + 1 = 3$; Middle: $1 + 0 + 2 = 3$ $\rightarrow$ **Xylem!**
+
+```java
+package Programming;
+
+public class Xylem {
+
+	public static boolean isXylem(int n) {
+		int lastDigit = n % 10;
+		n /= 10;
+
+		int middleSum = 0;
+		while (n >= 10) { // Stops when only the FIRST digit remains!
+			middleSum += n % 10;
+			n /= 10;
+		}
+		int firstDigit = n;
+		int extremeSum = firstDigit + lastDigit;
+
+		return extremeSum == middleSum;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("21021 is Xylem? " + isXylem(21021)); // true
+		System.out.println("1234  is Xylem? " + isXylem(1234));  // false (1+4=5 != 2+3=5 -> wait: 5==5 is true! 1235 -> 6!=5 false)
+	}
+}
+```
+> **Why `while (n >= 10)` is so clean:** You don't even need a separate digit-counting loop! Taking `n % 10` first strips the last digit, `while (n >= 10)` sums every middle digit, and whatever single digit remains in `n` is automatically `firstDigit`!
+
+---
+
+### 🔴 Tricky & Class/AI Favorites
+
+#### N9. Disarium Number *(Eclipse: `Programming/disarium.java`)*
+* **Problem:** Sum of its digits powered with their respective **1-based position from left** equals the number itself.
+* **Sample:** `175` $\rightarrow$ $1^1 + 7^2 + 5^3 = 1 + 49 + 125 = 175$ $\rightarrow$ **Disarium!**
+
+```java
+package Programming;
+
+public class DisariumNumber {
+
+	public static boolean isDisarium(int num) {
+		int temp = num, pos = 0;
+		while (temp > 0) {
+			pos++;
+			temp /= 10;
+		}
+
+		int sum = 0;
+		temp = num;
+		while (temp > 0) {
+			int digit = temp % 10;
+			sum += (int) Math.pow(digit, pos); // Rightmost digit has highest position!
+			pos--;
+			temp /= 10;
+		}
+		return sum == num;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("175 Disarium? " + isDisarium(175)); // true
+		System.out.println("135 Disarium? " + isDisarium(135)); // true (1^1 + 3^2 + 5^3 = 1+9+125)
+	}
+}
+```
+
+---
+
+#### N10. Automorphic Number *(Eclipse: `Programming/automrophic_sqaure_number.java`)*
+* **Problem:** A number whose **square ends with the number itself**.
+* **Sample:** `25` ($25^2 = 6\mathbf{25}$) | `76` ($76^2 = 57\mathbf{76}$) | `90625` ($90625^2 = 82128\mathbf{90625}$)
+
+```java
+package Programming;
+
+public class AutomorphicNumber {
+
+	public static boolean isAutomorphic(int num) {
+		if (num < 0) return false;
+		long sqr = (long) num * num; // 'long' prevents int overflow for large inputs like 90625!
+		int temp = num;
+
+		// Compare digit by digit from the right! (Simpler & overflow-safe than Math.pow)
+		while (temp > 0) {
+			if (temp % 10 != sqr % 10) {
+				return false;
+			}
+			temp /= 10;
+			sqr /= 10;
+		}
+		return true;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("25    : " + isAutomorphic(25));    // true
+		System.out.println("90625 : " + isAutomorphic(90625)); // true
+		System.out.println("7     : " + isAutomorphic(7));     // false (49 ends in 9)
+	}
+}
+```
+
+---
+
+#### N11. Happy Number *(Eclipse: `Programming/HappyNumber.java`)*
+* **Problem:** Replace a number by the sum of the squares of its digits repeatedly. If it reaches **`1`**, it is a **Happy Number**; if it loops endlessly (hits **`4`**), it is a **Sad Number**.
+* **Sample:** `19` $\rightarrow$ $1^2 + 9^2 = 82$ $\rightarrow$ $8^2 + 2^2 = 68$ $\rightarrow$ $6^2 + 8^2 = 100$ $\rightarrow$ $1^2 + 0 + 0 = \mathbf{1}$ $\rightarrow$ **Happy!**
+
+```java
+package Programming;
+
+public class HappyNumber {
+
+	public static boolean isHappy(int num) {
+		if (num <= 0) return false;
+		while (num != 1 && num != 4) { // Every non-happy positive integer enters the cycle containing 4!
+			int sum = 0;
+			while (num > 0) {
+				int digit = num % 10;
+				sum += digit * digit;
+				num /= 10;
+			}
+			num = sum;
+		}
+		return num == 1;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("19 Happy? " + isHappy(19)); // true
+		System.out.println("20 Happy? " + isHappy(20)); // false
+	}
+}
+```
+
+---
+
+#### N12. Spy Number *(Bonus Exam Classic)*
+* **Problem:** Sum of digits equals Product of digits (e.g., `1124`: $1+1+2+4 = 8$ and $1 \times 1 \times 2 \times 4 = 8$).
+
+```java
+package Programming;
+
+public class SpyNumber {
+	public static boolean isSpy(int n) {
+		int sum = 0, prod = 1;
+		while (n > 0) {
+			int d = n % 10;
+			sum += d;
+			prod *= d;
+			n /= 10;
+		}
+		return sum == prod;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("1124 Spy? " + isSpy(1124)); // true
+	}
+}
+```
+
+---
+---
+
+# 📊 PART B: Array Programming Mastery (12 Programs)
+
+---
+
+### 🟢 Normal / Foundational
+
+#### A1. Min, Max & Even/Odd Indexed Sums *(Eclipse: `array/sum.java` & `AllInOne.java`)*
+* **Problem:** Find the minimum, maximum, sum of even-indexed elements, and sum of odd-indexed elements in an array.
+
+```java
+package array;
+
+public class ArrayBasics {
+
+	public static void analyze(int[] arr) {
+		if (arr.length == 0) return;
+		int min = arr[0], max = arr[0];
+		int evenIdxSum = 0, oddIdxSum = 0;
+
+		for (int i = 0; i < arr.length; i++) {
+			if (arr[i] < min) min = arr[i];
+			if (arr[i] > max) max = arr[i];
+			if (i % 2 == 0) evenIdxSum += arr[i];
+			else oddIdxSum += arr[i];
+		}
+
+		System.out.println("Min: " + min + " | Max: " + max);
+		System.out.println("Even-Index Sum: " + evenIdxSum + " | Odd-Index Sum: " + oddIdxSum);
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 5, 3, 10, 12, 1, 5 };
+		analyze(arr);
+	}
+}
+```
+* **Output:**
+```text
+Min: 1 | Max: 12
+Even-Index Sum: 16 | Odd-Index Sum: 20
+```
+
+---
+
+#### A2. Linear Search (Find Index of Target Element) *(Eclipse: `array/AllInOne.java`)*
+* **Problem:** Return the first index where `target` appears in `arr`, or `-1` if not found.
+
+```java
+package array;
+
+public class LinearSearch {
+
+	public static int findIndex(int[] arr, int target) {
+		for (int i = 0; i < arr.length; i++) {
+			if (arr[i] == target) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 10, 25, 30, 45, 50 };
+		System.out.println("Index of 30: " + findIndex(arr, 30)); // 2
+		System.out.println("Index of 99: " + findIndex(arr, 99)); // -1
+	}
+}
+```
+
+---
+
+#### A3. Reverse Array In-Place & Half-Reverse *(Eclipse: `array/ReverseArray.java` & `AllInOne.java`)*
+* **Problem:** Reverse an entire array in-place ($O(1)$ extra space), and also reverse only the first half of an array.
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class ReverseVariations {
+
+	public static void reverseRange(int[] arr, int start, int end) {
+		while (start < end) {
+			int temp = arr[start];
+			arr[start] = arr[end];
+			arr[end] = temp;
+			start++;
+			end--;
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] a1 = { 1, 2, 3, 4, 5, 6 };
+		reverseRange(a1, 0, a1.length - 1);
+		System.out.println("Full Reverse      : " + Arrays.toString(a1)); // [6, 5, 4, 3, 2, 1]
+
+		int[] a2 = { 1, 2, 3, 4, 5, 6 };
+		reverseRange(a2, 0, (a2.length / 2) - 1);
+		System.out.println("First-Half Reverse: " + Arrays.toString(a2)); // [3, 2, 1, 4, 5, 6]
+	}
+}
+```
+
+---
+
+#### A4. Replace Every Element with Sum of Its Digits *(Eclipse: `array/AllInOne.java`)*
+* **Problem:** Replace each number in the array with the sum of its digits.
+* **Sample:** `{ 12, 45, 9, 108 }` $\rightarrow$ `{ 3, 9, 9, 9 }`
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class ReplaceSumOfDigits {
+
+	public static void replaceWithDigitSum(int[] arr) {
+		for (int i = 0; i < arr.length; i++) {
+			int n = Math.abs(arr[i]);
+			int sum = 0;
+			while (n > 0) {
+				sum += n % 10;
+				n /= 10;
+			}
+			arr[i] = sum;
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 12, 45, 9, 108 };
+		replaceWithDigitSum(arr);
+		System.out.println(Arrays.toString(arr)); // [3, 9, 9, 9]
+	}
+}
+```
+
+---
+
+### 🟡 Important & Most-Asked
+
+#### A5. Second Largest Element in Array (Single Pass, Handles Duplicates!) *(Top Exam Question)*
+* **Problem:** Find the **second largest distinct** element in an array **without sorting**.
+* **Sample:** `{ 10, 20, 20, 5, 15 }` $\rightarrow$ Largest = `20`, Second Largest = `15`!
+* **Core Logic:** Keep `max` and `secondMax` at `Integer.MIN_VALUE`. When `num > max`, demote `max` to `secondMax` and update `max = num`. When `num > secondMax && num != max`, update `secondMax = num`.
+
+```java
+package array;
+
+public class SecondLargest {
+
+	public static int findSecondLargest(int[] arr) {
+		if (arr.length < 2) return -1;
+
+		int max = Integer.MIN_VALUE;
+		int secondMax = Integer.MIN_VALUE;
+
+		for (int num : arr) {
+			if (num > max) {
+				secondMax = max;
+				max = num;
+			} else if (num > secondMax && num != max) { // 'num != max' handles duplicate max values!
+				secondMax = num;
+			}
+		}
+		return (secondMax == Integer.MIN_VALUE) ? -1 : secondMax;
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 10, 20, 20, 5, 15 };
+		System.out.println("Second Largest: " + findSecondLargest(arr)); // 15
+	}
+}
+```
+> **Dry Run (`{10, 20, 20, 5, 15}`):**
+> | `num` | Condition | `max` | `secondMax` |
+> | :---: | :--- | :---: | :---: |
+> | `10` | `10 > MIN` | `10` | `MIN` |
+> | `20` | `20 > 10` | `20` | `10` |
+> | `20` | `20 != 20` false (skipped!) | `20` | `10` |
+> | `5` | `5 > 10` false | `20` | `10` |
+> | `15` | `15 > 10 && 15 != 20` | `20` | **`15`** |
+
+---
+
+#### A6. Move All Zeros to End (Preserving Order) *(Top Exam Question)*
+* **Problem:** Move all `0`s in an array to the right end while keeping the relative order of non-zero elements unchanged.
+* **Sample:** `{ 0, 1, 0, 3, 12 }` $\rightarrow$ `{ 1, 3, 12, 0, 0 }`
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class MoveZeros {
+
+	public static void moveZerosToEnd(int[] arr) {
+		int pos = 0; // Next index to place a non-zero element
+
+		for (int i = 0; i < arr.length; i++) {
+			if (arr[i] != 0) {
+				int temp = arr[pos];
+				arr[pos] = arr[i];
+				arr[i] = temp;
+				pos++;
+			}
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 0, 1, 0, 3, 12 };
+		moveZerosToEnd(arr);
+		System.out.println(Arrays.toString(arr)); // [1, 3, 12, 0, 0]
+	}
+}
+```
+> **Dry Run:** `pos` tracks the left boundary:
+> `i=0` (`0`) skip | `i=1` (`1`) swap `0<->1` (`pos=1`) | `i=2` (`0`) skip | `i=3` (`3`) swap `1<->3` (`pos=2`) | `i=4` (`12`) swap `2<->4` (`pos=3`) $\rightarrow$ `[1, 3, 12, 0, 0]`.
+
+---
+
+#### A7. Rotate Array Right by `k` Positions *(Eclipse: `array/AllInOne.java`)*
+* **Problem:** Rotate elements to the right by `k` steps in-place ($O(1)$ space).
+* **Sample:** `{ 1, 2, 3, 4, 5 }`, `k = 2` $\rightarrow$ `{ 4, 5, 1, 2, 3 }`
+* **3-Step Reversal Visual:**
+  ```text
+  Original      : [1, 2, 3, 4, 5]
+  1. Reverse All: [5, 4, 3, 2, 1]
+  2. Rev 0..k-1 : [4, 5, 3, 2, 1]
+  3. Rev k..n-1 : [4, 5, 1, 2, 3]  <-- Done!
+  ```
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class RotateArray {
+
+	public static void reverse(int[] arr, int start, int end) {
+		while (start < end) {
+			int temp = arr[start];
+			arr[start] = arr[end];
+			arr[end] = temp;
+			start++;
+			end--;
+		}
+	}
+
+	public static void rotateRight(int[] arr, int k) {
+		int n = arr.length;
+		if (n == 0) return;
+		k = k % n;          // Handle k >= n
+		if (k < 0) k += n;  // Handle negative k
+		if (k == 0) return;
+
+		reverse(arr, 0, n - 1);
+		reverse(arr, 0, k - 1);
+		reverse(arr, k, n - 1);
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 1, 2, 3, 4, 5 };
+		rotateRight(arr, 2);
+		System.out.println(Arrays.toString(arr)); // [4, 5, 1, 2, 3]
+	}
+}
+```
+*(Tip: To rotate **LEFT** by `k` steps instead, replace `k = k % n` with `k = n - (k % n)` and run the exact same 3 reverses!)*
+
+---
+
+#### A8. Frequency of Each Element & Remove Duplicates *(Top Exam Question)*
+* **Problem:** Count how many times each element appears in an array, and also print unique elements.
+
+```java
+package array;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class FrequencyAndDuplicates {
+
+	public static void printFrequency(int[] arr) {
+		// LinkedHashMap preserves original array order
+		Map<Integer, Integer> freq = new LinkedHashMap<>();
+
+		for (int num : arr) {
+			freq.put(num, freq.getOrDefault(num, 0) + 1);
+		}
+
+		System.out.println("Frequencies:");
+		for (Map.Entry<Integer, Integer> entry : freq.entrySet()) {
+			System.out.println(entry.getKey() + " -> " + entry.getValue() + " time(s)");
+		}
+
+		System.out.println("Unique Elements: " + freq.keySet());
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 4, 2, 4, 5, 2, 3, 1 };
+		printFrequency(arr);
+	}
+}
+```
+* **Output:**
+```text
+Frequencies:
+4 -> 2 time(s)
+2 -> 2 time(s)
+5 -> 1 time(s)
+3 -> 1 time(s)
+1 -> 1 time(s)
+Unique Elements: [4, 2, 5, 3, 1]
+```
+*(No-Map Variant Tip: If your exam says "without Collections", sort the array or use a `boolean[] visited = new boolean[arr.length];` array with nested loops to count and skip already-counted elements!)*
+
+---
+
+### 🔴 Tricky & AI/Interview Favorites
+
+#### A9. Bubble Sort (Without `Arrays.sort()`) *(Classic Exam Question)*
+* **Problem:** Sort an integer array in ascending order manually.
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class BubbleSort {
+
+	public static void sort(int[] arr) {
+		for (int i = 0; i < arr.length - 1; i++) {
+			boolean swapped = false;
+			for (int j = 0; j < arr.length - 1 - i; j++) {
+				if (arr[j] > arr[j + 1]) {
+					int temp = arr[j];
+					arr[j] = arr[j + 1];
+					arr[j + 1] = temp;
+					swapped = true;
+				}
+			}
+			if (!swapped) break; // Optimization: already sorted!
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 64, 25, 12, 22, 11 };
+		sort(arr);
+		System.out.println(Arrays.toString(arr)); // [11, 12, 22, 25, 64]
+	}
+}
+```
+
+---
+
+#### A10. Missing Number in `1` to `N` *(Top AI / Placement Question)*
+* **Problem:** Given an array of `N - 1` distinct numbers from `1` to `N`, find the single missing number.
+* **Sample:** `{ 1, 2, 4, 5, 6 }` (`N = 6`) $\rightarrow$ Missing = `3`
+* **Formula:** $\text{Expected Sum} = \frac{N \times (N + 1)}{2}$, then $\text{Missing} = \text{Expected Sum} - \text{Actual Sum}$.
+
+```java
+package array;
+
+public class MissingNumber {
+
+	public static int findMissing(int[] arr, int n) {
+		long expectedSum = (long) n * (n + 1) / 2;
+		long actualSum = 0;
+		for (int num : arr) {
+			actualSum += num;
+		}
+		return (int) (expectedSum - actualSum);
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 1, 2, 4, 5, 6 };
+		System.out.println("Missing Number: " + findMissing(arr, 6)); // 3
+	}
+}
+```
+
+---
+
+#### A11. Two Sum — Find Pair with Target Sum *(Top AI / Placement Question)*
+* **Problem:** Find indices (or values) of two elements in an array that add up to `target`.
+* **Sample:** `{ 2, 7, 11, 15 }`, `target = 9` $\rightarrow$ Indices `[0, 1]` (`2 + 7 = 9`)
+
+```java
+package array;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class TwoSum {
+
+	// Optimal O(n) HashMap approach
+	public static void findPair(int[] arr, int target) {
+		Map<Integer, Integer> seen = new HashMap<>(); // Value -> Index
+
+		for (int i = 0; i < arr.length; i++) {
+			int needed = target - arr[i];
+			if (seen.containsKey(needed)) {
+				System.out.println("Pair indices: [" + seen.get(needed) + ", " + i + "] (" + needed + " + " + arr[i] + ")");
+				return;
+			}
+			seen.put(arr[i], i);
+		}
+		System.out.println("No pair found.");
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 2, 7, 11, 15 };
+		findPair(arr, 9);
+	}
+}
+```
+
+---
+
+#### A12. Majority Element (`> n / 2` times — Boyer–Moore Voting) *(Eclipse: `array/AllInOne.java`)*
+* **Problem:** Find the element that appears **strictly more than `n / 2` times** in an array, or return `-1` if none exists.
+* **Sample:** `{ 2, 2, 1, 1, 1, 2, 2 }` (`n = 7`, `7/2 = 3`) $\rightarrow$ `2` (appears `4` times)
+
+```java
+package array;
+
+public class MajorityElement {
+
+	public static int findMajority(int[] arr) {
+		int candidate = 0, count = 0;
+
+		// Phase 1: Find potential majority candidate
+		for (int num : arr) {
+			if (count == 0) {
+				candidate = num;
+				count = 1;
+			} else if (num == candidate) {
+				count++;
+			} else {
+				count--;
+			}
+		}
+
+		// Phase 2: Verify candidate actually occurs > n / 2 times!
+		int verifyCount = 0;
+		for (int num : arr) {
+			if (num == candidate) verifyCount++;
+		}
+		return (verifyCount > arr.length / 2) ? candidate : -1;
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 2, 2, 1, 1, 1, 2, 2 };
+		System.out.println("Majority Element: " + findMajority(arr)); // 2
+	}
+}
+```
+> **Dry Run (`{2, 2, 1, 1, 1, 2, 2}`):**
+> `2`(cand=2,c=1) $\rightarrow$ `2`(c=2) $\rightarrow$ `1`(c=1) $\rightarrow$ `1`(c=0) $\rightarrow$ `1`(cand=1,c=1) $\rightarrow$ `2`(c=0) $\rightarrow$ `2`(cand=2,c=1). Phase 2 counts `2` $\rightarrow$ `4 > 3` $\rightarrow$ **`2`**.
+
+---
+
+# 🚀 PART C (Bonus): Remaining Full-Marks Exam Programs (N13–N15 & A13–A18)
+
+---
+
+## 🔢 Bonus Number Programs
+
+#### N13. Harshad (Niven) Number & Tech Number *(Common AI/Placement Favorites)*
+* **Harshad Number:** A number divisible by the **sum of its digits** (e.g., `18` $\rightarrow$ $1 + 8 = 9$, and $18 \% 9 == 0$).
+* **Tech Number:** A number with an **even count of digits** that, when split into two equal halves, has $(\text{left} + \text{right})^2 == \text{number}$ (e.g., `2025` $\rightarrow$ $(20 + 25)^2 = 45^2 = 2025$).
+
+```java
+package Programming;
+
+public class HarshadAndTech {
+
+	public static boolean isHarshad(int n) {
+		if (n <= 0) return false;
+		int temp = n, sum = 0;
+		while (temp > 0) {
+			sum += temp % 10;
+			temp /= 10;
+		}
+		return n % sum == 0;
+	}
+
+	public static boolean isTechNumber(int n) {
+		int temp = n, digits = 0;
+		while (temp > 0) {
+			digits++;
+			temp /= 10;
+		}
+		if (digits == 0 || digits % 2 != 0) return false;
+
+		int divisor = (int) Math.pow(10, digits / 2);
+		int left = n / divisor;
+		int right = n % divisor;
+		int sum = left + right;
+
+		return (sum * sum) == n;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("18 Harshad?   " + isHarshad(18));       // true
+		System.out.println("2025 Tech?    " + isTechNumber(2025));  // true
+	}
+}
+```
+
+---
+
+#### N14. Decimal to Binary & Binary to Decimal Conversion *(Without Built-in Helpers)*
+* **Decimal $\rightarrow$ Binary:** Repeatedly divide by `2` and collect remainders from bottom to top (`13` $\rightarrow$ `"1101"`).
+* **Binary $\rightarrow$ Decimal:** Multiply each bit from right to left by powers of `2` ($1, 2, 4, 8 \dots$).
+
+```java
+package Programming;
+
+public class NumberConversion {
+
+	public static String decimalToBinary(int n) {
+		if (n == 0) return "0";
+		StringBuilder sb = new StringBuilder();
+		while (n > 0) {
+			sb.append(n % 2);
+			n /= 2;
+		}
+		return sb.reverse().toString();
+	}
+
+	public static int binaryToDecimal(long bin) {
+		int dec = 0, base = 1; // base = 2^0, 2^1, 2^2...
+		while (bin > 0) {
+			int lastBit = (int) (bin % 10);
+			dec += lastBit * base;
+			base *= 2;
+			bin /= 10;
+		}
+		return dec;
+	}
+
+	public static void main(String[] args) {
+		System.out.println("13 in Binary : " + decimalToBinary(13));   // 1101
+		System.out.println("1101 in Dec  : " + binaryToDecimal(1101)); // 13
+	}
+}
+```
+
+---
+
+#### N15. Sunny Number & Duck Number
+* **Sunny Number:** `n` is Sunny if `n + 1` is a **perfect square** (e.g., `8` $\rightarrow$ $8 + 1 = 9 = 3^2$).
+* **Duck Number:** Contains at least one `'0'`, and does **not** start with `'0'` (e.g., `"3210"` is Duck; `"0123"` is NOT Duck).
+
+```java
+package Programming;
+
+public class SunnyAndDuck {
+
+	public static boolean isSunny(int n) {
+		if (n < 0) return false;
+		int next = n + 1;
+		int root = (int) Math.sqrt(next);
+		return root * root == next;
+	}
+
+	public static boolean isDuck(String num) {
+		if (num == null || num.isEmpty() || num.charAt(0) == '0') {
+			return false;
+		}
+		return num.contains("0");
+	}
+
+	public static void main(String[] args) {
+		System.out.println("8 Sunny?      " + isSunny(8));        // true
+		System.out.println("3210 Duck?    " + isDuck("3210"));    // true
+		System.out.println("0123 Duck?    " + isDuck("0123"));    // false
+	}
+}
+```
+
+---
+
+## 📊 Bonus Array Programs
+
+#### A13. Remove Duplicates Without Using Collections (`HashSet`/`HashMap`)
+* **Problem:** Remove duplicate elements from an unsorted `int[]` using **only plain arrays and loops** (often restricted in college/core Java tests).
+* **Sample:** `{ 4, 2, 4, 5, 2, 3 }` $\rightarrow$ `[4, 2, 5, 3]`
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class RemoveDuplicatesPlain {
+
+	public static int[] removeDuplicates(int[] arr) {
+		int[] temp = new int[arr.length];
+		int k = 0; // Count of unique elements added to temp
+
+		for (int i = 0; i < arr.length; i++) {
+			boolean alreadyExists = false;
+			for (int j = 0; j < k; j++) {
+				if (arr[i] == temp[j]) {
+					alreadyExists = true;
+					break;
+				}
+			}
+			if (!alreadyExists) {
+				temp[k++] = arr[i];
+			}
+		}
+		return Arrays.copyOf(temp, k);
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 4, 2, 4, 5, 2, 3 };
+		System.out.println(Arrays.toString(removeDuplicates(arr))); // [4, 2, 5, 3]
+	}
+}
+```
+
+---
+
+#### A14. Merge Two Sorted Arrays Into One Sorted Array *(Top Exam Question)*
+* **Sample:** `a = {1, 3, 5}`, `b = {2, 4, 6, 8}` $\rightarrow$ `[1, 2, 3, 4, 5, 6, 8]`
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class MergeSortedArrays {
+
+	public static int[] merge(int[] a, int[] b) {
+		int[] res = new int[a.length + b.length];
+		int i = 0, j = 0, k = 0;
+
+		while (i < a.length && j < b.length) {
+			if (a[i] <= b[j]) {
+				res[k++] = a[i++];
+			} else {
+				res[k++] = b[j++];
+			}
+		}
+		while (i < a.length) res[k++] = a[i++]; // Copy leftovers from a
+		while (j < b.length) res[k++] = b[j++]; // Copy leftovers from b
+
+		return res;
+	}
+
+	public static void main(String[] args) {
+		int[] a = { 1, 3, 5 };
+		int[] b = { 2, 4, 6, 8 };
+		System.out.println(Arrays.toString(merge(a, b))); // [1, 2, 3, 4, 5, 6, 8]
+	}
+}
+```
+
+---
+
+#### A15. Common Elements (Intersection) of Two Arrays
+* **Sample:** `a = {1, 2, 3, 4, 2}`, `b = {2, 4, 4, 6}` $\rightarrow$ Common: `2 4`
+
+```java
+package array;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class ArrayIntersection {
+
+	public static void printCommon(int[] a, int[] b) {
+		Set<Integer> set = new HashSet<>();
+		for (int num : a) set.add(num);
+
+		System.out.print("Common Elements: ");
+		for (int num : b) {
+			if (set.contains(num)) {
+				System.out.print(num + " ");
+				set.remove(num); // Prevents printing the same common number twice!
+			}
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] a = { 1, 2, 3, 4, 2 };
+		int[] b = { 2, 4, 4, 6 };
+		printCommon(a, b); // Common Elements: 2 4
+	}
+}
+```
+
+---
+
+#### A16. Binary Search on a Sorted Array ($O(\log n)$)
+* **Prerequisite:** Array **must be sorted** in ascending order.
+
+```java
+package array;
+
+public class BinarySearch {
+
+	public static int search(int[] arr, int target) {
+		int low = 0, high = arr.length - 1;
+
+		while (low <= high) {
+			int mid = low + (high - low) / 2; // Overflow-safe midpoint
+			if (arr[mid] == target) {
+				return mid;
+			} else if (arr[mid] < target) {
+				low = mid + 1;
+			} else {
+				high = mid - 1;
+			}
+		}
+		return -1;
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { 10, 20, 30, 40, 50, 60 };
+		System.out.println("Index of 40: " + search(arr, 40)); // 3
+	}
+}
+```
+
+---
+
+#### A17. Swap Odd-Even Indexed & Reverse Even-Indexed *(From Eclipse `array/AllInOne.java`)*
+* **Problem 1:** Swap every odd-indexed element with the next even-indexed element (`1<->2`, `3<->4`, ...).
+* **Problem 2:** Reverse **only the even-indexed** elements (`0, 2, 4...`) in-place without touching odd indices.
+
+```java
+package array;
+
+import java.util.Arrays;
+
+public class IndexSpecificOps {
+
+	public static void swapOddWithNextEven(int[] arr) {
+		for (int i = 1; i < arr.length - 1; i += 2) {
+			int temp = arr[i];
+			arr[i] = arr[i + 1];
+			arr[i + 1] = temp;
+		}
+	}
+
+	public static void reverseEvenIndices(int[] arr) {
+		if (arr.length < 2) return;
+		int i = 0;
+		int j = ((arr.length - 1) % 2 == 0) ? arr.length - 1 : arr.length - 2;
+
+		while (i < j) {
+			int temp = arr[i];
+			arr[i] = arr[j];
+			arr[j] = temp;
+			i += 2;
+			j -= 2;
+		}
+	}
+
+	public static void main(String[] args) {
+		int[] a1 = { 1, 2, 3, 4, 5, 6 };
+		swapOddWithNextEven(a1);
+		System.out.println("Swap Odd-Even : " + Arrays.toString(a1)); // [1, 3, 2, 5, 4, 6]
+
+		int[] a2 = { 10, 20, 30, 40, 50 };
+		reverseEvenIndices(a2);
+		System.out.println("Rev Even Idx  : " + Arrays.toString(a2)); // [50, 20, 30, 40, 10]
+	}
+}
+```
+
+---
+
+#### A18. Maximum Subarray Sum (Kadane's Algorithm) *(Classic AI/Placement Favorite)*
+* **Problem:** Find the contiguous subarray with the **largest sum** (works even with negative numbers).
+* **Sample:** `{ -2, 1, -3, 4, -1, 2, 1, -5, 4 }` $\rightarrow$ Max Sum = **`6`** (subarray `[4, -1, 2, 1]`)
+
+```java
+package array;
+
+public class MaxSubarraySum {
+
+	public static int kadane(int[] arr) {
+		int currSum = arr[0];
+		int maxSum = arr[0];
+
+		for (int i = 1; i < arr.length; i++) {
+			currSum = Math.max(arr[i], currSum + arr[i]); // Either extend subarray OR start fresh at arr[i]
+			maxSum = Math.max(maxSum, currSum);
+		}
+		return maxSum;
+	}
+
+	public static void main(String[] args) {
+		int[] arr = { -2, 1, -3, 4, -1, 2, 1, -5, 4 };
+		System.out.println("Max Subarray Sum: " + kadane(arr)); // 6
+	}
+}
+```
