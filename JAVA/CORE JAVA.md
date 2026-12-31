@@ -4813,3 +4813,516 @@ public class HashMapDemo {
 > * **`HashSet`:** When you need **zero duplicates** and fast $O(1)$ membership checks (`contains()`).
 > * **`HashMap`:** When you need fast $O(1)$ **Key $
 ightarrow$ Value lookups** (like looking up a Student by Roll Number).
+
+
+# 📌 Topic 51: Abstraction (`abstract` Classes & `abstract` Methods)
+
+## 1. Core Concept
+> **Abstraction:** The process of **hiding internal implementation details** and exposing only the **essential functionality (method signature / overview)** to the end user.
+> * *Real-World Examples:* Pressing the brake pedal in a car (you know it stops the car, not the hydraulic mechanics inside); clicking "Send" on an email; pressing buttons on a TV remote.
+> * **2 Ways to Achieve Abstraction in Java:**
+>   1. **Abstract Class** $
+ightarrow$ Achieves **Partial Abstraction ($0\%$ to $100\%$)**
+>   2. **Interface** $
+ightarrow$ Achieves **Complete Abstraction ($100\%$)**
+
+---
+
+## 2. Concrete vs. Abstract Methods & Abstract Classes
+
+| Feature | Concrete (Complete) Method | Abstract (Incomplete) Method |
+| :--- | :--- | :--- |
+| **Structure** | Has **both** method declaration (header) and implementation body `{ ... }` | Has **only** method declaration ending with a semicolon `;` (no `{ }` body) |
+| **`abstract` Keyword** | Not used | **Mandatory** (`abstract public void run();`) |
+| **Where Allowed** | Inside both normal classes and `abstract` classes | **Strictly inside `abstract` classes** (or interfaces) |
+
+### Rules of an `abstract` Class
+1. **Keyword Mandatory:** If a class contains **even one `abstract` method**, the class **must** be declared with the `abstract` keyword (otherwise Compile-Time Error). *(Note: An `abstract` class can also have zero abstract methods to prevent direct instantiation.)*
+2. **No Direct Instantiation:** We **cannot create an object** of an `abstract` class using `new` (`Vehicles v = new Vehicles();` $
+ightarrow$ **CTE**), because it is incomplete. However, we **can create a reference variable** (`Vehicles v;`) for **Upcasting / Run-Time Polymorphism**.
+3. **Subclass Responsibility (The 2 Rules):** When a concrete child class `extends` an `abstract` parent class, it **must** either:
+   * **Rule 1:** Override and implement **ALL** inherited `abstract` methods, **OR**
+   * **Rule 2:** Declare the child class itself as **`abstract`** (passing the responsibility down to a grandchild class).
+4. **Allowed Members Inside an `abstract` Class:**
+   * Concrete methods + Abstract methods
+   * `static`, `non-static`, and `final` variables
+   * **Constructors** *(invoked via `super()` from subclass constructors to initialize parent variables!)*
+   * `static` and `non-static` initializer blocks
+5. **Illegal Combinations with `abstract`:**
+   * `abstract` + `final` $
+ightarrow$ ❌ CTE (`final` prevents overriding/inheritance; `abstract` demands it)
+   * `abstract` + `static` $
+ightarrow$ ❌ CTE (`static` methods cannot be overridden)
+   * `abstract` + `private` $
+ightarrow$ ❌ CTE (`private` methods are invisible to subclasses and cannot be overridden)
+
+---
+
+## 3. Multilevel Abstraction Code & Execution Flow (From Syllabus)
+
+```java
+// Level 1: Abstract Base Class (Partial Abstraction)
+abstract class Vehicles {
+    // Concrete Method (Shared across all vehicles)
+    public void price() {
+        System.out.println("Starting at 1.6 Lakhs");
+    }
+
+    // Abstract Method (Must be implemented by subclasses)
+    abstract public void noOfWheels();
+}
+
+// Level 2: Abstract Subclass (Implements 1 method, adds 1 new abstract method)
+abstract class RoyalEnfield extends Vehicles {
+    @Override
+    public void noOfWheels() {
+        System.out.println("Two wheels");
+    }
+
+    abstract public void models();
+}
+
+// Level 3: Concrete Subclass (Completes all remaining abstract methods)
+class EnfieldModels extends RoyalEnfield {
+    @Override
+    public void models() {
+        System.out.println("Classic 350, Interceptor 600, Himalayan");
+    }
+}
+
+public class AbstractionDriver {
+    public static void main(String[] args) {
+        // Vehicles v = new Vehicles();         // ❌ CTE: Cannot instantiate abstract class
+        // RoyalEnfield r = new RoyalEnfield(); // ❌ CTE: Cannot instantiate abstract class
+
+        // Upcasting to Abstract Reference (Generalization + Run-Time Polymorphism)
+        Vehicles v = new EnfieldModels();
+        v.noOfWheels(); // Output: Two wheels
+        v.price();      // Output: Starting at 1.6 Lakhs
+
+        RoyalEnfield re = new EnfieldModels();
+        re.models();    // Output: Classic 350, Interceptor 600, Himalayan
+    }
+}
+```
+
+---
+
+## 🎯 Topic 51 — Mock Interview Q&A Bank
+
+**Q1. If we cannot create an object of an `abstract` class using `new`, why does Java allow constructors inside an `abstract` class?**
+> Even though you cannot instantiate an `abstract` class directly, whenever a concrete child class is instantiated (`new EnfieldModels()`), its constructor implicitly or explicitly calls **`super()`**, which executes the `abstract` parent class constructor to initialize the parent's non-static variables!
+
+**Q2. Can an `abstract` class have zero `abstract` methods?**
+> **Yes!** Marking a class with only concrete methods as `abstract` is a valid design pattern used when you want to **prevent developers from creating standalone objects** of that base class while still allowing subclasses to inherit its concrete methods (for example, `javax.servlet.http.HttpServlet`).
+
+**Q3. Can we declare an `abstract` method as `static`, `final`, or `private`?**
+> **No, never.** An `abstract` method exists solely to be **overridden** in a subclass—and `static` (compile-time bound), `final` (cannot be overridden), and `private` (not visible to subclasses) all prevent overriding, causing a Compile-Time Error.
+
+---
+---
+
+# 📌 Topic 52: Interfaces (`interface` & `implements`) & Abstract Class vs. Interface
+
+## 1. Core Concept
+> **Interface:** A pure blueprint / contract block declared using the **`interface`** keyword that defines **what a class must do** (method specifications) without dictating **how it does it**, achieving **$100\%$ abstraction** and **Multiple Inheritance** in Java.
+
+### Implicit Modifiers Added by the Java Compiler (`javac`)
+1. **Variables:** Every variable declared inside an interface is **implicitly `public static final`** (a global constant) whether you write those keywords or not—so **it must be initialized at declaration**.
+   ```java
+   interface Config {
+       int MAX_USERS = 100; // Compiler reads: public static final int MAX_USERS = 100;
+   }
+   ```
+2. **Methods (Pre-Java 8):** Every regular method inside an interface is **implicitly `public abstract`** whether you write those keywords or not.
+   ```java
+   interface Animal {
+       void eat();          // Compiler reads: public abstract void eat();
+       void makeSound();    // Compiler reads: public abstract void makeSound();
+   }
+   ```
+   *(Crucial Trap: Because interface methods are implicitly `public`, when a class implements an interface, the overriding method **MUST explicitly specify `public`**—omitting `public` makes it `default` package-private, causing a Compile-Time Error for attempting to assign weaker access privileges!)*
+
+### Java 8 & Java 9 Interface Enhancements
+* **Java 8 `default` Methods (`default void log() { ... }`):** Concrete instance methods inside interfaces so new features can be added to existing interfaces without breaking all implementing classes.
+* **Java 8 `static` Methods (`static void helper() { ... }`):** Utility methods belonging to the interface itself, invoked strictly via `InterfaceName.helper()` (not inherited by implementing classes).
+* **Java 9 `private` Methods (`private void common() { ... }`):** Helper methods used internally to share code between multiple `default` methods inside the same interface.
+
+---
+
+## 2. Inheritance Keywords & Multiple Inheritance via Interfaces
+
+```mermaid
+flowchart LR
+    C1["class A"] -- "extends (Single)" --> C2["class B"]
+    I1["interface X"] -- "extends (Multiple Allowed!)" --> I2["interface Y, Z"]
+    C3["class Impl"] -- "implements (Multiple Allowed!)" --> I3["interface X, Y"]
+    I4["interface X"] -. "❌ NEVER" .-> C4["class A"]
+```
+
+### Achieving Multiple Inheritance Without the Diamond Problem
+```java
+interface Camera {
+    void capture();
+}
+
+interface MusicPlayer {
+    void play();
+}
+
+// Multiple Inheritance achieved cleanly using 'implements'
+class SmartPhone implements Camera, MusicPlayer {
+    @Override
+    public void capture() {
+        System.out.println("Capturing 4K photo");
+    }
+
+    @Override
+    public void play() {
+        System.out.println("Playing lossless audio");
+    }
+}
+
+public class PhoneDriver {
+    public static void main(String[] args) {
+        // Interface Reference (Generalization / Loose Coupling)
+        Camera cam = new SmartPhone();
+        cam.capture();
+
+        MusicPlayer mp = new SmartPhone();
+        mp.play();
+    }
+}
+```
+* **Why Multiple Inheritance Works Here:**
+  1. **No Constructor Chaining Ambiguity:** Interfaces **do not have constructors**, so `super()` never faces two parent constructors.
+  2. **No Method Ambiguity:** Even if both `Camera` and `MusicPlayer` declare `void start();`, `SmartPhone` provides **only one unified implementation** of `public void start()`.
+
+---
+
+## 3. Master Comparison: `abstract` Class vs. `interface`
+
+| Feature | `abstract` Class | `interface` |
+| :--- | :--- | :--- |
+| **Keyword** | `abstract class ClassName` | `interface InterfaceName` |
+| **Abstraction Level** | **Partial ($0\%$ to $100\%$)** | **Complete ($100\%$)** *(before Java 8 `default`/`static` methods)* |
+| **Methods Allowed** | Both **concrete** and **`abstract`** methods | Implicitly **`public abstract`** *(plus `default`, `static`, `private` in Java 8/9+)* |
+| **Variables Allowed** | `public`, `protected`, `default`, `private`, `static`, `non-static`, `final`, non-final | Implicitly **`public static final` constants ONLY** |
+| **Constructors** | ✅ **Allowed** (called via `super()`) | ❌ **Not Allowed** |
+| **Initializer Blocks** | ✅ Static and Non-Static blocks allowed | ❌ Not Allowed |
+| **Inheritance Keyword** | Subclass uses **`extends`** | Class uses **`implements`**; Interface uses **`extends`** |
+| **Multiple Inheritance** | ❌ **Not supported** (a class can `extend` only 1 class) | ✅ **Supported** (a class can `implement` multiple interfaces) |
+| **When to Choose** | When related classes share **common code/state** (partial implementation) | When unrelated classes must follow a **common behavioral contract** (specification only) |
+
+---
+
+## 🎯 Topic 52 — Mock Interview Q&A Bank
+
+**Q1. Why do you get a Compile-Time Error if you write `void eat() { }` without `public` inside a class implementing `interface Animal`?**
+> Because every method in an `interface` is **implicitly `public abstract`**. When you omit `public` in the implementing class, Java assigns `default` (package-private) visibility, which violates the overriding rule that subclass visibility cannot be weaker than superclass/interface visibility.
+
+**Q2. What is a Marker Interface? Give 2 examples.**
+> A **Marker Interface** (or Tagging Interface) is an empty interface containing **zero methods and zero constants**, used to signal special metadata/capabilities to the JVM at runtime. Examples: **`java.io.Serializable`** and **`java.lang.Cloneable`**.
+
+**Q3. What is a Functional Interface?**
+> An interface containing **strictly ONE abstract method** (SAM — Single Abstract Method), annotated with **`@FunctionalInterface`**, which serves as the target type for **Java 8 Lambda Expressions** (e.g., `Runnable`, `Comparable`, `Comparator`, `Predicate`).
+
+---
+---
+
+# 📌 Topic 53: Arrays in Java (`1D`, `2D` & Heap Memory Model)
+
+## 1. Core Concept & Characteristics
+> **Array:** A **fixed-size, indexed container object** in Java that stores a collection of **homogeneous (same data type)** elements in contiguous memory locations inside the **Heap Area**.
+
+### Key Characteristics of Java Arrays
+1. **Arrays Are Objects:** Every array in Java (`int[]`, `String[]`) is dynamically created on the **Heap** using `new` and implicitly inherits **`java.lang.Object`**.
+2. **Homogeneous Elements Only:** An `int[]` can hold only `int` values (or types that implicitly widen to `int` like `byte`, `short`, `char`). Adding a `double` or `boolean` causes a Compile-Time Error.
+3. **Fixed Size:** Once instantiated (`new int[5]`), an array's size **cannot grow or shrink**.
+4. **Zero-Based Indexing:** Valid indices range from **`0` to `arr.length - 1`**. Accessing `arr[-1]` or `arr[arr.length]` throws **`ArrayIndexOutOfBoundsException`** at runtime.
+5. **Automatic Default Values:** Upon creation with `new`, all slots are automatically initialized (`0` for numeric, `0.0` for floating-point, `' '` for `char`, `false` for `boolean`, `null` for objects).
+6. **`length` Property vs. `length()` Method:**
+   * Arrays use a `final` instance **variable** (`arr.length`) — *no parentheses*.
+   * `String` uses a **method** (`str.length()`) — *with parentheses*.
+
+---
+
+## 2. 1D & 2D Array Syntax, Memory Layout & Code Examples
+
+### Heap Memory Visualization (`int[] a = new int[3];`)
+```mermaid
+flowchart LR
+    STACK["Stack Memory<br/>int[] a = 0x100"] --> HEAP["Heap Array Object (0x100)<br/>length = 3<br/>[ index 0: 10 | index 1: 20 | index 2: 30 ]"]
+```
+
+### A. 1-Dimensional (1D) Array Operations (From Syllabus)
+```java
+import java.util.Arrays;
+
+public class Array1DDemo {
+    public static void main(String[] args) {
+        // Way 1: Declaration + Instantiation + Index Assignment
+        int[] marks = new int[4];
+        marks[0] = 85;
+        marks[1] = 92;
+        marks[2] = 78;
+        marks[3] = 95;
+
+        // Way 2: Array Literal Initialization
+        int[] nums = {22, 5, 88, 9, 14};
+
+        // 1. Finding Maximum & Minimum Element
+        int max = nums[0], min = nums[0];
+        for (int val : nums) {
+            if (val > max) max = val;
+            if (val < min) min = val;
+        }
+        System.out.println("Max: " + max + " | Min: " + min);
+
+        // 2. Bubble Sort (Ascending Order)
+        for (int i = 0; i < nums.length - 1; i++) {
+            for (int j = 0; j < nums.length - 1 - i; j++) {
+                if (nums[j] > nums[j + 1]) {
+                    int temp = nums[j];
+                    nums[j] = nums[j + 1];
+                    nums[j + 1] = temp;
+                }
+            }
+        }
+        System.out.println("Sorted Array: " + Arrays.toString(nums));
+    }
+}
+```
+
+### B. 2-Dimensional (2D) & Jagged Arrays
+* A 2D array in Java is technically an **array of 1D arrays** (`int[][] matrix = new int[rows][cols];`).
+* **Jagged Array:** A 2D array where each row can have a **different column length** (`int[][] jagged = new int[3][]; jagged[0] = new int[2]; jagged[1] = new int[4];`).
+
+```java
+public class Array2DDemo {
+    public static void main(String[] args) {
+        int[][] matrix = {
+            {10, 20, 30},
+            {40, 50, 60},
+            {70, 80, 90}
+        };
+
+        for (int row = 0; row < matrix.length; row++) {
+            for (int col = 0; col < matrix[row].length; col++) {
+                System.out.print(matrix[row][col] + " ");
+            }
+            System.out.println();
+        }
+    }
+}
+```
+
+---
+
+## 🎯 Topic 53 — Mock Interview Q&A Bank
+
+**Q1. What happens if you write `int[] arr = new int[-3];`?**
+> It compiles cleanly (`-3` is a valid `int`), but at runtime the JVM throws **`java.lang.NegativeArraySizeException`**.
+
+**Q2. What happens if you print an array reference directly (`System.out.println(arr);`)?**
+> Because arrays do not override `Object.toString()`, it prints the internal class type signature + `@` + hex hashCode—for example, **`[I@2f92e0f4`** (`[I` stands for 1D `int` array). Use **`Arrays.toString(arr)`** to print readable elements!
+
+**Q3. Can an array store heterogeneous objects in Java?**
+> **Yes, if you declare an `Object[]` array!** Because every class extends `Object`, `Object[] data = {"Java", 101, 99.5, true};` is completely valid via Upcasting.
+
+---
+---
+
+# 📌 Topic 54: Multithreading & Synchronization
+
+## 1. Core Concept: Multitasking vs. Multithreading
+* **Multitasking:** Executing multiple independent tasks simultaneously.
+  * **Process-Based Multitasking (Multiprocessing):** Running multiple separate programs at the OS level (e.g., Chrome + VS Code + Spotify), each with its own separate memory space.
+  * **Thread-Based Multitasking (Multithreading):** Executing **multiple independent sub-parts (Threads)** of a **single program** concurrently, sharing the **same Heap memory** while each thread gets its own private **Call Stack**.
+* **Thread:** The smallest, lightweight independent unit of execution inside a process. Every Java program starts with at least one default thread: the **`main` thread**.
+
+---
+
+## 2. Two Ways to Create a Thread in Java
+
+### Way 1: Extending the `java.lang.Thread` Class
+```java
+class MyThread extends Thread {
+    @Override
+    public void run() { // Defines the job of the thread
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Child Thread: " + i);
+        }
+    }
+}
+
+public class ThreadClassDemo {
+    public static void main(String[] args) {
+        MyThread t1 = new MyThread();
+        t1.start(); // Registers thread with Thread Scheduler & invokes run() concurrently!
+
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Main Thread: " + i);
+        }
+    }
+}
+```
+
+### Way 2: Implementing the `java.lang.Runnable` Interface *(Preferred!)*
+```java
+class MyTask implements Runnable {
+    @Override
+    public void run() {
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Runnable Worker: " + i);
+        }
+    }
+}
+
+public class RunnableDemo {
+    public static void main(String[] args) {
+        MyTask task = new MyTask();
+        Thread t1 = new Thread(task); // Pass Runnable target to Thread constructor
+        t1.start();
+    }
+}
+```
+
+> **Why is `implements Runnable` preferred over `extends Thread`?**
+> Because Java does **not** support multiple class inheritance! If your class `extends Thread`, it cannot `extend` any other domain class (like `Person` or `BankAccount`). Implementing `Runnable` leaves your class free to `extend` another class while cleanly separating the **task (`Runnable`)** from the **worker (`Thread`)**.
+
+---
+
+## 3. Thread Life Cycle (States of a Thread)
+
+```mermaid
+flowchart LR
+    NEW["1. NEW (Born)<br/>Thread t = new Thread()"] -- "t.start()" --> RUNNABLE["2. RUNNABLE (Ready)<br/>Waiting in Thread Scheduler queue"]
+    RUNNABLE -- "Thread Scheduler<br/>allocates CPU" --> RUNNING["3. RUNNING<br/>Executing run() method"]
+    RUNNING -- "Thread.yield() /<br/>Time-slice expires" --> RUNNABLE
+    RUNNING -- "sleep(), wait(),<br/>join(), I/O lock" --> BLOCKED["4. BLOCKED / WAITING /<br/>TIMED_WAITING"]
+    BLOCKED -- "Sleep ends / notify() /<br/>Lock acquired" --> RUNNABLE
+    RUNNING -- "run() completes or<br/>uncaught exception" --> TERM["5. TERMINATED (Dead)<br/>Execution finished"]
+```
+
+---
+
+## 4. Thread Synchronization (`synchronized` Keyword)
+* **Race Condition Problem:** When multiple threads access and modify a **shared mutable resource** (like a single bank account balance or ticket counter) simultaneously, their operations interleave and corrupt data.
+* **`synchronized` Solution:** Acquires an **intrinsic object lock (Monitor Lock)** so **only ONE thread at a time** can execute the synchronized method or block on that object while other threads wait in line.
+
+```java
+class BankAccount {
+    private int balance = 1000;
+
+    // Only one thread can enter withdraw() at a time for this account object
+    public synchronized void withdraw(int amount, String user) {
+        if (balance >= amount) {
+            System.out.println(user + " is withdrawing " + amount);
+            balance -= amount;
+            System.out.println("Remaining balance: " + balance);
+        } else {
+            System.out.println("Insufficient funds for " + user);
+        }
+    }
+}
+```
+
+---
+
+## 🎯 Topic 54 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between calling `t.start()` vs. `t.run()` directly?**
+> * **`t.start()`** allocates a **brand-new Call Stack**, registers the thread with the JVM **Thread Scheduler**, and executes `run()` **concurrently** as a separate thread.
+> * **`t.run()`** does **NOT** create a new thread—it executes `run()` like a normal synchronous method call on the existing **`main` thread stack**!
+
+**Q2. What happens if you call `t.start()` twice on the same `Thread` object?**
+> It throws **`java.lang.IllegalThreadStateException`** at runtime—a thread that has already started or terminated cannot be restarted.
+
+**Q3. What is the difference between `Thread.sleep(long ms)` and `Object.wait()`?**
+> * **`Thread.sleep(ms)`** is a `static` method of `Thread` that pauses the current thread for a fixed time **WITHOUT releasing any `synchronized` lock** it holds.
+> * **`wait()`** is a `final` method of `Object` (must be called inside a `synchronized` context) that pauses the thread **AND immediately releases the object lock** so other threads can enter and call `notify()`.
+
+---
+---
+
+# 📌 Topic 55: Java 8 Essentials (Lambdas, Functional Interfaces & Streams)
+
+## 1. Functional Interfaces & Lambda Expressions (`->`)
+* **Functional Interface:** An interface with **exactly ONE abstract method** (`@FunctionalInterface`), though it can have any number of `default` or `static` methods.
+  * *Built-in `java.util.function` Interfaces:*
+    1. **`Predicate<T>`:** `boolean test(T t)` *(takes 1 input, returns `boolean` — used in `filter`)*
+    2. **`Function<T, R>`:** `R apply(T t)` *(takes `T`, transforms & returns `R` — used in `map`)*
+    3. **`Consumer<T>`:** `void accept(T t)` *(takes 1 input, returns nothing — used in `forEach`)*
+    4. **`Supplier<T>`:** `T get()` *(takes no input, produces `T`)*
+* **Lambda Expression (`->`):** An anonymous function (no name, no return type, no access modifier) that provides a concise implementation of a Functional Interface without writing boilerplate anonymous inner classes.
+
+```java
+@FunctionalInterface
+interface MathOperation {
+    int operate(int a, int b);
+}
+
+public class LambdaDemo {
+    public static void main(String[] args) {
+        // Concise Lambda Implementations
+        MathOperation add = (a, b) -> a + b;
+        MathOperation multiply = (a, b) -> a * b;
+
+        System.out.println("Sum: " + add.operate(10, 20));        // 30
+        System.out.println("Product: " + multiply.operate(10, 20)); // 200
+    }
+}
+```
+
+---
+
+## 2. Method References (`::`) & `Optional<T>`
+* **Method Reference (`::`):** Shorthand syntax when a Lambda expression simply calls an existing method directly (`System.out::println` instead of `x -> System.out.println(x)`).
+* **`Optional<T>` (`java.util.Optional`):** A container object introduced in Java 8 to represent an optional value cleanly and **prevent `NullPointerException`** (`orElse()`, `ifPresent()`, `isPresent()`).
+
+---
+
+## 3. Java 8 Stream API Pipeline (`filter`, `map`, `collect`)
+> **Stream (`java.util.stream.Stream`):** A functional pipeline for processing sequences of elements from a Collection **declaratively** without mutating the original source collection.
+
+```mermaid
+flowchart LR
+    SRC["Source Collection<br/>List&lt;Integer&gt; nums"] --> INT["Intermediate Operations (Lazy)<br/>• filter(Predicate)<br/>• map(Function)<br/>• sorted() / distinct()"]
+    INT --> TERM["Terminal Operation (Triggers Execution)<br/>• collect(Collectors.toList())<br/>• forEach(Consumer)<br/>• count() / reduce()"]
+```
+
+### Complete Stream API Code Example
+```java
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class StreamApiDemo {
+    public static void main(String[] args) {
+        List<Integer> numbers = Arrays.asList(10, 15, 20, 25, 30, 15, 20);
+
+        // Find unique even numbers, double them, and collect into a new List
+        List<Integer> result = numbers.stream()
+                .distinct()                      // Removes duplicates: [10, 15, 20, 25, 30]
+                .filter(n -> n % 2 == 0)         // Keeps evens: [10, 20, 30]
+                .map(n -> n * 2)                 // Doubles each: [20, 40, 60]
+                .collect(Collectors.toList());   // Terminal operation
+
+        result.forEach(System.out::println);     // Method reference output: 20, 40, 60
+    }
+}
+```
+
+---
+
+## 🎯 Topic 55 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between a `Collection` and a `Stream`?**
+> * A **`Collection`** is an in-memory **data structure** focused on storing and accessing elements (`ArrayList`, `HashSet`), and can be traversed multiple times.
+> * A **`Stream`** does **not store data**—it is a functional **processing pipeline** that computes elements lazily on demand, does not modify the original source, and **can be consumed only ONCE** (reusing a closed stream throws `IllegalStateException`).
+
+**Q2. What is the difference between Intermediate and Terminal operations in Streams?**
+> * **Intermediate Operations (`filter`, `map`, `sorted`, `distinct`):** Return a new `Stream` and are **lazy** (they do not execute until a terminal operation is invoked).
+> * **Terminal Operations (`collect`, `forEach`, `count`, `reduce`, `findFirst`):** Trigger the entire pipeline execution and produce a final non-stream result or side effect.
+Core_Java_Notes_Topics51_55.md
+Displaying Core_Java_Notes_Topics51_55.md.
