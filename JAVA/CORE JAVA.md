@@ -3593,3 +3593,776 @@ class B extends A {
 
 **Q3. Can we use `super.super.age` in Multilevel Inheritance (`C extends B extends A`) to reach grandparent `A`?**
 > **No!** Java strictly forbids `super.super` (`<identifier> expected` Compile-Time Error) because bypassing an immediate parent class breaks encapsulation.
+
+# 📌 Topic 39: Types of Inheritance & The Diamond Problem
+
+## 1. The 5 Types of Inheritance in Java
+*(Note: Every class in Java implicitly inherits `java.lang.Object` as its root superclass.)*
+
+```mermaid
+flowchart TD
+    INH["Types of Inheritance"] --> SL["1. Single-Level<br/>(Supported via classes)"]
+    INH --> ML["2. Multilevel<br/>(Supported via classes)"]
+    INH --> HR["3. Hierarchical<br/>(Supported via classes)"]
+    INH --> MP["4. Multiple<br/>(❌ Classes / ✅ Interfaces)"]
+    INH --> HY["5. Hybrid<br/>(❌ Classes / ✅ Interfaces)"]
+```
+
+### 1. Single-Level Inheritance
+* **One Superclass** and **One Subclass**.
+```java
+class A { }
+class B extends A { }
+```
+
+### 2. Multilevel Inheritance
+* A chain of inheritance where a subclass acts as a superclass for another subclass (`A` $
+ightarrow$ `B` $
+ightarrow$ `C` $
+ightarrow$ `D`).
+```java
+class A { }
+class B extends A { }
+class C extends B { }
+class D extends C { }
+```
+
+### 3. Hierarchical Inheritance
+* **One Superclass** inherited by **two or more Subclasses** (`B extends A` and `C extends A`).
+```java
+class A { }
+class B extends A { }
+class C extends A { }
+```
+
+---
+
+## 2. Multiple & Hybrid Inheritance — Why Classes Fail (The Diamond Problem)
+* **Multiple Inheritance:** One subclass inheriting from **two or more immediate superclasses** at the same time.
+* **Hybrid Inheritance:** Any combination of two or more types of inheritance (such as Hierarchical + Multiple).
+
+```mermaid
+flowchart TD
+    subgraph DIAMOND ["The Diamond Problem (Multiple Inheritance via Classes)"]
+        OBJ["Object / Root Class<br/>m1()"]
+        P1["Parent Class A<br/>overrides m1()"]
+        P2["Parent Class B<br/>overrides m1()"]
+        CH["Child Class C extends A, B ❌<br/>Which m1() & which super() to call?"]
+        OBJ --> P1
+        OBJ --> P2
+        P1 --> CH
+        P2 --> CH
+    end
+```
+
+### Why Java Does NOT Support Multiple / Hybrid Inheritance Using Classes
+1. **The Diamond Problem (Method Ambiguity):** If both parent classes (`A` and `B`) define a method with the same signature (e.g., `m1()`), and child class `C` calls `m1()`, the compiler/JVM faces **ambiguity** over which parent's implementation to execute.
+2. **Constructor Chaining Ambiguity:** When `super();` executes inside `C()`'s constructor, the JVM wouldn't know which immediate parent constructor (`A()` or `B()`) to invoke first.
+3. **Java's Solution:** Java achieves **Multiple Inheritance** and **Hybrid Inheritance** cleanly using **Interfaces** (`class C implements InterfaceA, InterfaceB`) because interfaces do not have constructors and methods only provide specifications (or explicit `InterfaceName.super.method()` resolution for default methods).
+
+---
+
+## 🎯 Topic 39 — Mock Interview Q&A Bank
+
+**Q1. If `class B extends A`, does `B` inherit directly from `Object` as well? Isn't that Multiple Inheritance?**
+> **No!** When `class B extends A`, `class A` implicitly extends `Object`, making it **Multilevel Inheritance** (`Object` $
+ightarrow$ `A` $
+ightarrow$ `B`), NOT Multiple Inheritance. A class only inherits directly from `Object` when it does not explicitly `extend` any other class.
+
+**Q2. Since Java 8 introduced `default` methods with bodies inside Interfaces, can the Diamond Problem happen with Interfaces now?**
+> **Yes**, if a class implements two interfaces that both define the exact same `default` method signature. However, Java forces the implementing class to **explicitly override that method** and resolve the conflict using `InterfaceA.super.methodName();`, preventing any silent ambiguity.
+
+---
+---
+
+# 📌 Topic 40: Non-Primitive Type Casting (Upcasting & Downcasting)
+
+## 1. Core Concept & Requirement
+> **Non-Primitive Type Casting (Derived / Object Casting):** The process of converting a reference variable from one non-primitive type into another non-primitive type.
+> * **Mandatory Prerequisite:** Non-primitive type casting is possible **ONLY when there is an `IS-A` (Inheritance) relationship** between the two types! (Casting between unrelated classes causes a Compile-Time Error.)
+
+```mermaid
+flowchart TD
+    NPTC["Non-Primitive Type Casting<br/>(Requires IS-A Relationship)"] --> UP["1. Upcasting<br/>(Child Reference -> Parent Reference)<br/>• Implicit & Explicit<br/>• Always Safe (No ClassCastException)"]
+    NPTC --> DOWN["2. Downcasting<br/>(Parent Reference -> Child Reference)<br/>• Explicit ONLY via (ChildType)<br/>• Risk of ClassCastException at Runtime"]
+```
+
+---
+
+## 2. Upcasting (Generalization)
+> **Upcasting:** Storing the memory reference of a **Subclass (Child) object** inside a **Superclass (Parent) reference variable**.
+> * **Ways to Achieve:** Can be done **Implicitly** (`Person p = s;` or `Person p = new Student();`) or **Explicitly** (`Person p = (Person) s;`).
+
+### Crucial Rule of Upcasting (Member Visibility)
+* **Once upcasted, you CANNOT access child-specific members** using the parent reference variable—only members declared in the **parent class** (and its superclasses like `Object`) are accessible!
+
+### Code & Memory Trace (From Notebook)
+
+#### Example 1: `Person` & `Student` Upcasting
+```java
+class Person {
+    String name;
+}
+
+class Student extends Person {
+    int id;
+}
+
+public class UpcastDemo {
+    public static void main(String[] args) {
+        Student s = new Student();          // s holds 0x1
+        Person p = s;                       // Upcasting (Implicit): p also holds 0x1
+
+        System.out.println(p.name);         // ✅ Accessible (member of Person)
+        // System.out.println(p.id);        // ❌ CTE: cannot find symbol 'id' in Person!
+    }
+}
+```
+
+#### Example 2: Multilevel Upcasting (`Object` $
+ightarrow$ `Animal` $
+ightarrow$ `Dog` $
+ightarrow$ `GermanShepherd`)
+```java
+public class Animal {
+    int a = 100;
+}
+
+public class Dog extends Animal {
+    int d = 200;
+}
+
+public class GermanShepherd extends Dog {
+    int g = 300;
+}
+
+public class Test {
+    public static void main(String[] args) {
+        // 1. Subclass Reference (Full visibility)
+        GermanShepherd g1 = new GermanShepherd();
+        System.out.println(g1.toString());  // ✅ Object
+        System.out.println(g1.a);           // ✅ Animal (100)
+        System.out.println(g1.d);           // ✅ Dog (200)
+        System.out.println(g1.g);           // ✅ GermanShepherd (300)
+
+        // 2. Upcasted to Animal (Only Object & Animal members visible)
+        Animal a1 = g1;
+        System.out.println(a1.toString());  // ✅ Object
+        System.out.println(a1.a);           // ✅ Animal (100)
+        // System.out.println(a1.d);        // ❌ CTE
+        // System.out.println(a1.g);        // ❌ CTE
+
+        // 3. Upcasted to Object (Only Object members visible)
+        Object o1 = new Dog();
+        System.out.println(o1.toString());  // ✅ Object
+        // System.out.println(o1.a);        // ❌ CTE
+        // System.out.println(o1.d);        // ❌ CTE
+        // System.out.println(o1.g);        // ❌ CTE
+    }
+}
+```
+
+### Purpose of Upcasting: Creating a Generalized Container (From Notebook)
+Upcasting allows a **single parent-type reference variable** (or method parameter/array) to hold **any subclass object** dynamically!
+```mermaid
+flowchart LR
+    M["Mini@123"] --> C["Cab c;<br/>(Generalized Container)"]
+    S["Sedan@123"] --> C
+    U["SUV@123"] --> C
+```
+*(For example, `Cab c;` in an Ola/Uber app can hold `new Mini()`, `new Sedan()`, or `new SUV()` depending on what the rider books!)*
+
+---
+
+## 3. Downcasting, `ClassCastException` & `instanceof` Operator
+
+### A. What is Downcasting?
+> **Downcasting:** Converting an upcasted **Parent reference variable** back into a **Child reference type** so we can regain access to child-specific members.
+* **Mandatory Syntax:** Downcasting **cannot** be done implicitly by the compiler; it **must be performed explicitly** using the type cast operator:
+  ```java
+  A a1 = new B();       // Upcasting
+  // System.out.println(a1.b); // ❌ CTE (child member hidden)
+
+  B b1 = (B) a1;        // Explicit Downcasting
+  System.out.println(b1.b);    // ✅ CTS & Executes!
+  ```
+
+### B. `ClassCastException` (Runtime Trap)
+> **`ClassCastException`:** An unchecked runtime exception (`java.lang.ClassCastException`) thrown by the JVM when we try to downcast a reference to a subclass type, **but the actual Heap object does NOT contain an instance of that target subclass**.
+
+```java
+class A { }
+class B extends A { }
+class C extends B { }
+
+public class CastTrap {
+    public static void main(String[] args) {
+        A a = new B();          // Heap object 0x1 contains ONLY [Object, A, B] — NO C!
+        C c = (C) a;            // ✅ Compiles (CTS) because C IS-A A,
+                                // ❌ THROWS ClassCastException at Runtime!
+    }
+}
+```
+
+### C. Avoiding `ClassCastException` with `instanceof` Operator
+> **`instanceof` Operator:** A binary relational operator that checks at runtime whether an object reference points to an instance of a specified class/interface (or its subclasses), returning a `boolean` (`true` or `false`).
+
+* **Syntax:** `object_reference instanceof ClassName`
+
+```java
+A a = new B();
+System.out.println(a instanceof Object); // true
+System.out.println(a instanceof A);      // true
+System.out.println(a instanceof B);      // true
+System.out.println(a instanceof C);      // false (Heap object does not have C!)
+
+// Safe Downcasting Pattern:
+if (a instanceof C) {
+    C c = (C) a; // Safely skipped because condition is false!
+}
+```
+
+---
+
+## 🎯 Topic 40 — Mock Interview Q&A Bank
+
+**Q1. If `A a = new B();`, does upcasting create a new object or modify the existing Heap object?**
+> **Neither!** Upcasting only changes the **type of the reference variable** (`A`) in Stack memory. The physical object in Heap memory remains untouched as a `B` instance (`0x1`).
+
+**Q2. Why does `C c = (C) a;` compile without errors when `A a = new B();`, yet crash at runtime?**
+> At **compile time**, the compiler only checks the declared reference types (`A` and `C`)—since `C` is a subclass of `A`, downcasting `A` to `C` is legally possible. At **runtime**, the JVM inspects the actual Heap object (`new B()`) and throws `ClassCastException` when it sees `B` is not a `C`.
+
+**Q3. What does `null instanceof Object` return?**
+> It always returns **`false`** (never throws `NullPointerException`).
+
+---
+---
+
+# 📌 Topic 41: Polymorphism, Method Overriding & Runtime Binding
+
+## 1. Polymorphism Overview
+> **Polymorphism:** Derived from two Greek words—**Poly** (*Many*) and **Morphs** (*Forms*). It is the ability of an entity (method or object) to exhibit **multiple behaviors** under the same name.
+
+```mermaid
+flowchart TD
+    POLY["Polymorphism"] --> CTP["1. Compile-Time Polymorphism<br/>(Static / Early Binding)"]
+    POLY --> RTP["2. Run-Time Polymorphism<br/>(Dynamic / Late Binding / Dynamic Method Dispatch)"]
+    CTP --> CTP1["Achieved via: Method Overloading<br/>Resolved by: Compiler (javac)"]
+    RTP --> RTP1["Achieved via: Inheritance + Upcasting + Method Overriding<br/>Resolved by: JVM at Runtime"]
+```
+
+---
+
+## 2. Method Overriding & Rules
+> **Method Overriding:** The process of inheriting a non-static method from a superclass and **providing a new implementation (body)** for it inside the subclass while keeping the method declaration the same.
+
+### Rules to Achieve Method Overriding
+1. **Inheritance (`IS-A`) is mandatory.**
+2. **Same Declaration / Signature:** Method name, formal parameter list, and return type *(or covariant return type)* must match the parent method.
+3. **Visibility Rule:** The access modifier of the overriding method (in the subclass) must have **equal or higher visibility** than the overridden method in the superclass:
+   $$	ext{private (cannot override)} \quad | \quad 	ext{default} \le 	ext{protected} \le 	ext{public}$$
+4. **Methods That CANNOT Be Overridden:**
+   * `private` methods *(not inherited/visible to subclass)*
+   * `static` methods *(bound to class at compile time; redefining them is Method Hiding, not Overriding)*
+   * `final` methods *(explicitly locked against modification)*
+   * Constructors *(not inherited)*
+
+---
+
+## 3. Compile-Time Binding (CTB) vs. Run-Time Binding (RTB) Trace (From Notebook)
+When you invoke an overridden method on an **upcasted reference** (`Animal a1 = new Dog(); a1.sound();`):
+1. **At Compile Time (`CTB`):** The compiler checks the reference type (`Animal`) to verify that `sound()` exists in `Animal` and provisionally binds the call to `Animal.sound()`.
+2. **At Run Time (`RTB` / Dynamic Method Dispatch):** The JVM inspects the **actual object** created in Heap memory (`new Dog()`), overrides the compile-time link, and executes **`Dog`'s `sound()` method**!
+
+```java
+class Animal {
+    public void sound() {
+        System.out.println("Animal Sound");
+    }
+}
+
+class Dog extends Animal {
+    @Override
+    public void sound() {
+        System.out.println("Dog Sound");
+    }
+}
+
+class Cat extends Animal {
+    @Override
+    public void sound() {
+        System.out.println("Cat Sound");
+    }
+}
+
+class PersianCat extends Cat {
+    @Override
+    public void sound() {
+        System.out.println("Persian Cat Sound");
+    }
+}
+
+public class Driver {
+    public static void main(String[] args) {
+        Animal a1 = new Dog();
+        a1.sound(); // CTB -> Animal, RTB -> Dog  => Output: Dog Sound
+
+        Animal a2 = new Cat();
+        a2.sound(); // CTB -> Animal, RTB -> Cat  => Output: Cat Sound
+
+        Animal a3 = new PersianCat();
+        a3.sound(); // CTB -> Animal, RTB -> PersianCat => Output: Persian Cat Sound
+    }
+}
+```
+
+---
+
+## 🎯 Topic 41 — Mock Interview Q&A Bank
+
+**Q1. What are the 3 pillars/ingredients required to achieve Run-Time Polymorphism in Java?**
+> **Inheritance (`IS-A`)** + **Upcasting** (`Parent ref = new Child();`) + **Method Overriding**.
+
+**Q2. What happens if you try to override a `static` method in a subclass?**
+> It is **Method Hiding**, NOT Method Overriding! Because `static` methods undergo **Compile-Time Binding** based on the **reference type** rather than the Heap object type, calling `a1.staticMethod()` on `Animal a1 = new Dog();` will still execute `Animal`'s static method!
+
+**Q3. Why can't you reduce the visibility of an overridden method (e.g., changing `public void sound()` in `Animal` to `protected void sound()` in `Dog`)?**
+> Because of Upcasting (`Animal a = new Dog();`). External code calling `a.sound()` expects `public` access as promised by `Animal`. Restricting it in `Dog` would violate the Liskov Substitution Principle and causes a Compile-Time Error.
+
+---
+---
+
+# 📌 Topic 42: Access Modifiers Master Visibility Matrix
+
+## 1. Visibility Scope Across All 4 Access Modifiers (From Notebook)
+
+| Access Modifier | Inside Same Class | Outside Class (Same Package) | Outside Package (Subclass via Inheritance) | Outside Package (Non-Subclass) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`private`** | ✅ | ❌ | ❌ | ❌ |
+| **`default`** *(package-private)* | ✅ | ✅ | ❌ | ❌ |
+| **`protected`** | ✅ | ✅ | ✅ *(via child object)* | ❌ |
+| **`public`** | ✅ | ✅ | ✅ | ✅ |
+
+### Summary Notes
+* **`private`:** Highest restriction; used to achieve **Encapsulation / Data Hiding**. Accessible only within the same class (exposed outside via `public` getters/setters).
+* **`default`:** Applied automatically when no modifier keyword is written; accessible anywhere within the **same package only**.
+* **`protected`:** Accessible within the same package **and** inside subclasses in **other packages** (note: outside the package, a subclass can access a `protected` parent member *only through inheritance / subclass reference*, not through a plain parent reference).
+* **`public`:** Lowest restriction; accessible globally across all classes and packages.
+
+---
+---
+
+# 📌 Topic 43: The `java.lang.Object` Class & Its Core Methods
+
+## 1. Overview of `Object` Class
+* Defined in the **`java.lang`** package (automatically imported).
+* It is the **supermost root parent class** of every predefined and user-defined class in Java.
+* Contains **11 non-static methods** inherited by every Java object:
+  1. `public String toString()`
+  2. `public boolean equals(Object obj)`
+  3. `public int hashCode()`
+  4. `protected Object clone() throws CloneNotSupportedException`
+  5. `protected void finalize() throws Throwable` *(deprecated in Java 9+)*
+  6. `public final Class<?> getClass()`
+  7. `public final void wait() throws InterruptedException`
+  8. `public final void wait(long timeout) throws InterruptedException`
+  9. `public final void wait(long timeout, int nanos) throws InterruptedException`
+  10. `public final void notify()`
+  11. `public final void notifyAll()`
+
+---
+
+## 2. Deep Dive: `toString()`, `equals()` & `hashCode()` (From Notebook)
+
+### A. `toString()`
+* **Default `Object` Implementation:** Returns a string in the format `ClassName@HexadecimalHashCode` (e.g., `Student@2f92e0f4`). *(Note: Java never exposes the raw physical RAM address—this hexadecimal value is derived from the object's hashCode.)*
+* **Implicit Call:** Whenever you print a reference variable (`System.out.println(s1);`), Java implicitly calls `s1.toString()`.
+* **Why Override `toString()`?** To return the **meaningful state (field values)** of the object instead of `ClassName@Hex`.
+
+### B. `equals(Object obj)`
+* **Default `Object` Implementation:** Uses `==` internally (`return (this == obj);`), comparing **object references (addresses)** rather than object contents!
+* **Why Override `equals()`?** To compare **object state/properties** (e.g., checking whether two `Student` objects have the same `rollNo`, `name`, and `age`).
+
+### C. `hashCode()`
+* **Default `Object` Implementation:** Generates a unique 32-bit integer hash code for the object.
+* **Why Override `hashCode()`?** According to the **Java `equals()`–`hashCode()` Contract**, if two objects are equal according to `equals()`, they **must** return the exact same `hashCode()` integer (essential for hash-based collections like `HashMap` and `HashSet`).
+
+### Complete Overridden `Student` Implementation (From Notebook)
+```java
+import java.util.Objects;
+
+public class Student {
+    int rollNo;
+    String name;
+    int age;
+
+    public Student(int rollNo, String name, int age) {
+        super();
+        this.rollNo = rollNo;
+        this.name = name;
+        this.age = age;
+    }
+
+    @Override
+    public String toString() {
+        return "Student [rollNo=" + rollNo + ", name=" + name + ", age=" + age + "]";
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(age, name, rollNo);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Student other = (Student) obj;
+        return age == other.age && Objects.equals(name, other.name) && rollNo == other.rollNo;
+    }
+}
+```
+
+---
+
+## 🎯 Topic 43 — Mock Interview Q&A Bank
+
+**Q1. Why are `wait()`, `notify()`, `notifyAll()`, and `getClass()` declared `final` inside the `Object` class?**
+> Because they are core JVM thread-synchronization and runtime-reflection primitives. Making them `final` prevents subclasses from overriding them and breaking JVM thread scheduling or type safety.
+
+**Q2. What happens if you override `equals()` in a class without overriding `hashCode()`?**
+> Two objects with identical data will return `true` for `s1.equals(s2)`, yet produce **different `hashCode()` integers**. If you store them in a `HashSet` or use them as keys in a `HashMap`, duplicate objects will be inserted and lookups will fail!
+
+---
+---
+
+# 📌 Topic 44: `String`, `StringBuffer` & `StringBuilder`
+
+## 1. Core Characteristics of Each Class
+
+### 1. `String` (Immutable)
+* **Immutable Nature:** Once a `String` object is created in memory, its character content **cannot be modified**. Any operation like `.concat()` or `+` creates a **brand-new `String` object** in memory.
+* **Memory Storage:** String literals (`String s = "Java";`) are stored in a special area inside Heap called the **String Constant Pool (SCP)** to avoid duplicate objects and save memory. Objects created with `new String("Java")` are allocated in the normal Heap area (plus SCP if the literal isn't already pooled).
+* **Thread Safety:** Because it cannot be modified after creation, `String` is **inherently thread-safe**.
+* **Best Use Case:** Storing fixed text, keys, or constants that rarely change.
+
+### 2. `StringBuffer` (Mutable & Thread-Safe)
+* **Mutable Nature:** Allows modifying the character sequence **in-place** (`append()`, `insert()`, `delete()`, `reverse()`) without creating extra objects.
+* **Thread Safety:** All its methods are **`synchronized`**, meaning multiple threads cannot modify the same `StringBuffer` simultaneously (thread-safe).
+* **Performance & Storage:** Stored in standard **Heap memory** with a default initial capacity of **16 characters**. Due to synchronization locking overhead, it is **slower than `StringBuilder`**.
+* **Best Use Case:** Heavy string manipulation in **multi-threaded** environments.
+
+### 3. `StringBuilder` (Mutable & High-Performance)
+* **Mutable Nature:** Like `StringBuffer`, modifies characters directly in Heap memory without creating new objects.
+* **No Thread Safety:** Methods are **not synchronized**, making it unsafe for concurrent multi-threaded access.
+* **Performance & Storage:** Stored in standard **Heap memory** (initial capacity: **16 characters**). Without synchronization overhead, it is the **fastest option** for string manipulation.
+* **Best Use Case:** Heavy string manipulation (loops, dynamic SQL/JSON building) in **single-threaded** environments.
+
+---
+
+## 2. Master Comparison Table (From Notebook)
+
+| Feature | `String` | `StringBuffer` | `StringBuilder` |
+| :--- | :--- | :--- | :--- |
+| **Mutability** | **Immutable** | **Mutable** | **Mutable** |
+| **Thread Safety** | **Thread-safe** *(inherently)* | **Thread-safe** | **Not thread-safe** |
+| **Synchronization** | Not applicable | **Synchronized** | **Not synchronized** |
+| **Performance** | **Slowest** for frequent modifications | **Moderate** *(slower than `StringBuilder`)* | **Fastest** for modifications |
+| **Memory Storage** | **String Constant Pool (SCP)** / Heap | **Heap** *(default capacity: 16)* | **Heap** *(default capacity: 16)* |
+| **Introduced In** | **Java 1.0** | **Java 1.0** | **Java 1.5 (Java 5)** |
+
+---
+
+## 🎯 Topic 44 — Mock Interview Q&A Bank
+
+**Q1. Why did Java designers make `String` immutable?**
+> 1. **String Constant Pool (SCP) Caching:** Multiple variables can safely share the exact same `"Java"` literal in SCP without one variable unexpectedly corrupting the text for others.
+> 2. **Security:** Strings hold sensitive data like database URLs, usernames, passwords, and file paths—immutability prevents malicious tampering after validation.
+> 3. **HashCode Caching:** Because a `String`'s content never changes, its `hashCode()` is cached once, making `String` the fastest and safest key for `HashMap` and `HashSet`.
+> 4. **Thread Safety:** Immutable objects can be shared across multiple threads with zero synchronization overhead.
+
+**Q2. How many objects are created when you execute `String s = new String("Hello");` (assuming `"Hello"` is not yet in SCP)?**
+> **Two objects** are created:
+> 1. One `"Hello"` literal object in the **String Constant Pool (SCP)** (for future reuse).
+> 2. One separate `"Hello"` object in the **regular Heap area** (pointed to by `s`).
+
+**Q3. Why are `StringBuffer` and `StringBuilder` not available in the String Constant Pool?**
+> Because the SCP relies on object sharing—if two variables pointed to the same mutable `StringBuffer` in SCP and one appended text, the other variable's value would silently corrupt! Hence, `StringBuffer` and `StringBuilder` always reside in standard **Heap memory**.
+
+# 📌 Topic 45: Exception Handling — Hierarchy, Keywords & Custom Exceptions
+
+## 1. Core Concept & Exception vs. Error
+> **Exception:** An unwanted or unexpected condition that occurs during program execution (at runtime) and disturbs the normal flow of execution.
+> * Once an exception occurs, the **remaining statements in the program do not execute**, resulting in abnormal termination unless handled.
+> * **Exception Handling:** Does *not* eliminate the root cause of an exception—it provides an **alternate execution path** so the application terminates gracefully and continues running normally.
+
+### Exception vs. Error Comparison
+
+| Feature | `Exception` (`java.lang.Exception`) | `Error` (`java.lang.Error`) |
+| :--- | :--- | :--- |
+| **Root Cause** | Caused by **application code / logic issues** (e.g., `/ by zero`, `null` access) | Caused by **lack of JVM / system resources** (e.g., RAM exhausted, infinite recursion) |
+| **Recoverability** | **Recoverable** using `try-catch` blocks | **Irrecoverable** — cannot be handled by programmer code |
+| **Classification** | Divided into **Checked** and **Unchecked** exceptions | Always **Unchecked** (no sub-classification) |
+| **Examples** | `ArithmeticException`, `NullPointerException`, `IOException`, `SQLException` | `StackOverflowError`, `OutOfMemoryError`, `VirtualMachineError` |
+
+---
+
+## 2. Exception Hierarchy & Checked vs. Unchecked Exceptions
+
+> * `java.lang.Object` is the root superclass of `java.lang.Throwable`.
+> * `Throwable` has two direct subclasses: **`Exception`** and **`Error`**.
+> * All exception classes belong to the **`java.lang`** package (unless defined in specific packages like `java.io.IOException` or `java.sql.SQLException`).
+
+```mermaid
+flowchart TD
+    OBJ["java.lang.Object"] --> THR["java.lang.Throwable"]
+    THR --> EX["java.lang.Exception"]
+    THR --> ER["java.lang.Error (Irrecoverable)"]
+
+    EX --> IO["IOException (Checked)"]
+    EX --> SQL["SQLException (Checked)"]
+    EX --> CNF["ClassNotFoundException (Checked)"]
+    EX --> INT["InterruptedException (Checked)"]
+    EX --> RE["RuntimeException (Unchecked)"]
+
+    RE --> AE["ArithmeticException"]
+    RE --> NPE["NullPointerException"]
+    RE --> NFE["NumberFormatException"]
+    RE --> CCE["ClassCastException"]
+    RE --> IOOB["IndexOutOfBoundsException"]
+    IOOB --> AIOOB["ArrayIndexOutOfBoundsException"]
+    IOOB --> SIOOB["StringIndexOutOfBoundsException"]
+
+    ER --> SOE["StackOverflowError"]
+    ER --> OOME["OutOfMemoryError"]
+    ER --> VME["VirtualMachineError"]
+```
+
+### Checked vs. Unchecked Exceptions
+
+| Feature | 1. Checked Exceptions (Compile-Time) | 2. Unchecked Exceptions (Run-Time) |
+| :--- | :--- | :--- |
+| **Hierarchy Rule** | Direct subclasses of `Exception` **(excluding `RuntimeException` and its children)** | `RuntimeException` and **all its subclasses** |
+| **Compiler Check** | **Checked by `javac` at compile time** — code will **not compile** unless caught (`try-catch`) or declared (`throws`) | **Not checked at compile time** — code compiles cleanly; occurs only at runtime |
+| **Runtime Reality** | *Note:* All exceptions actually occur at **runtime only**; "compile-time" means the compiler forces you to prepare for them | Occurs during program execution due to logical/input mistakes |
+| **Examples** | `IOException`, `SQLException`, `ClassNotFoundException`, `InterruptedException`, `FileNotFoundException` | `ArithmeticException`, `NullPointerException`, `ArrayIndexOutOfBoundsException`, `ClassCastException`, `NumberFormatException` |
+
+---
+
+## 3. What Happens Internationally When an Exception Occurs? (JVM Propagation)
+When a risky statement (like `c = 10 / 0;`) executes inside `div()`:
+1. The executing method creates an **Exception Object** containing **3 details**:
+   * **Name:** `java.lang.ArithmeticException`
+   * **Description:** `/ by zero`
+   * **Location (Stack Trace):** `at Sample.div(Sample.java:6)`
+2. It hands this object to the **JVM**, which searches for a matching `try-catch` handler inside `div()`.
+3. If none exists, the JVM terminates `div()` abnormally and propagates the exception up the call stack to the caller (`main()`).
+4. If `main()` also lacks a handler, the JVM passes the object to the **Default Exception Handler**, which calls `printStackTrace()` and crashes the thread.
+
+---
+
+## 4. The 5 Exception Handling Keywords (`try`, `catch`, `finally`, `throw`, `throws`)
+
+### A. `try`, `catch` & `finally` Blocks
+* **`try { ... }`:** Encloses only the **risky statements** that may throw an exception. Once an exception occurs at a line inside `try`, **the remaining lines inside `try` are skipped** immediately.
+* **`catch (ExceptionType e) { ... }`:** Catches the thrown exception object and provides an **alternate recovery solution**.
+  * *Multi-Catch Order Rule:* When chaining multiple `catch` blocks for a single `try`, order them from **Most Specific (Child) $
+ightarrow$ Most General (Parent)** (e.g., `ArithmeticException` before `Exception`), otherwise compilation fails (`exception has already been caught`).
+* **`finally { ... }`:** Contains critical cleanup code (closing database connections, file streams, `Scanner`) that **always executes**—whether an exception occurs or not, and whether it is caught or not *(except if `System.exit(0)` is called or the JVM crashes)*.
+
+```java
+public class TryCatchFinallyDemo {
+    public static void main(String[] args) {
+        int a = 10, b = 0;
+        int[] arr = new int[3];
+
+        try {
+            System.out.println("Try starts");
+            arr[3] = 55;          // Throws ArrayIndexOutOfBoundsException
+            int c = a / b;        // Skipped!
+        } catch (ArrayIndexOutOfBoundsException e) {
+            System.out.println("Caught Array Index Error: " + e.getMessage());
+        } catch (ArithmeticException e) {
+            System.out.println("Caught Math Error: " + e.getMessage());
+        } catch (Exception e) {     // General fallback handler (Upcasting)
+            System.out.println("Caught General Exception: " + e);
+        } finally {
+            System.out.println("Finally block: Cleanup always executes!");
+        }
+        System.out.println("Main ends normally");
+    }
+}
+```
+
+#### Valid vs. Invalid Block Combinations
+
+| Valid Combinations | Invalid Combinations (Compile-Time Error) |
+| :--- | :--- |
+| ✅ `try { } catch { }` | ❌ `try { }` alone *(must have `catch` or `finally`)* |
+| ✅ `try { } catch { } finally { }` | ❌ `catch { }` or `finally { }` without `try` |
+| ✅ `try { } finally { }` | ❌ Writing any statement *between* `try` and `catch`, or `catch` and `finally` |
+| ✅ `try { } catch (Child) { } catch (Parent) { } finally { }` | ❌ Multiple `finally` blocks for a single `try` |
+
+---
+
+### B. `throw` vs. `throws` Comparison
+
+| Feature | `throw` Keyword | `throws` Keyword |
+| :--- | :--- | :--- |
+| **Purpose** | Used to **explicitly create and throw** an exception object manually | Used to **declare / report** potential exceptions to the caller method (Exception Propagation) |
+| **Where Used** | Inside a **method or block body** | In the **method signature / declaration header** |
+| **Syntax** | `throw new ArithmeticException("Invalid");` | `public void read() throws IOException, SQLException` |
+| **Primary Use Case** | Throwing **User-Defined (Custom) Exceptions** or validation errors | Propagating **Checked Exceptions** up the call stack |
+| **Count Limit** | Can throw **only ONE** exception object at a time | Can declare **multiple** exception classes separated by commas |
+| **Reachability Rule** | Statements immediately after `throw` inside the same block cause **Unreachable Statement CTE** | Does not interrupt method flow on its own |
+
+---
+
+## 5. User-Defined (Custom) Exceptions
+When predefined exceptions do not represent domain-specific business rules (e.g., `InsufficientBalanceException`, `NotEligibleException`), we create a custom exception:
+1. Create a class extending **`RuntimeException`** *(for an Unchecked custom exception — preferred)* or **`Exception`** *(for a Checked custom exception)*.
+2. Define a parameterized constructor accepting `String msg` and pass it to `super(msg)`.
+3. Instantiate and throw it using `throw new CustomException("message");`.
+
+```java
+class InsufficientBalanceException extends RuntimeException {
+    public InsufficientBalanceException(String msg) {
+        super(msg); // Stores message in Throwable so e.getMessage() & printStackTrace() display it
+    }
+}
+
+public class BankAccount {
+    public static void withdraw(double balance, double amount) {
+        if (amount > balance) {
+            throw new InsufficientBalanceException("Withdrawal exceeds available balance!");
+        }
+        System.out.println("Collect cash: " + amount);
+    }
+
+    public static void main(String[] args) {
+        withdraw(5000.0, 8000.0);
+    }
+}
+```
+
+---
+
+## 🎯 Topic 45 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between `final`, `finally`, and `finalize()`?**
+> * **`final`:** A non-access modifier used to create constants (`final int x = 10`), prevent method overriding (`final void m1()`), and prevent inheritance (`final class A`).
+> * **`finally`:** A block used with `try-catch` to execute mandatory cleanup code regardless of whether an exception occurs.
+> * **`finalize()`:** A `protected` method in `java.lang.Object` invoked by the Garbage Collector right before destroying an unreachable object *(deprecated in Java 9+)*.
+
+**Q2. If `try` contains `return 10;` and `finally` contains `return 20;`, what does the method return?**
+> It returns **`20`**! Because `finally` always executes before the method exits, a `return` inside `finally` overrides any pending `return` value from `try` or `catch` *(though returning from `finally` is bad practice because it also swallows exceptions)*.
+
+**Q3. Why is `Throwable` the superclass of both `Exception` and `Error` instead of `Exception` extending `Error`?**
+> Because both `Exception` and `Error` share the ability to be thrown and caught by the JVM's exception mechanism (`printStackTrace()`, `getMessage()`), so `Throwable` defines that common behavior while separating recoverable code issues (`Exception`) from irrecoverable JVM crashes (`Error`).
+
+---
+---
+
+# 📌 Topic 46: Wrapper Classes, Autoboxing & Unboxing
+
+## 1. Core Concept & Need for Wrapper Classes
+> **Wrapper Class:** A predefined `final` class in the **`java.lang`** package that wraps a **primitive data type** inside an **Object** so primitives can be used in object-only contexts.
+
+### Why Java Needs Wrapper Classes
+1. **Collections & Generics:** `ArrayList<int>` causes a Compile-Time Error; collections only store objects (`ArrayList<Integer>`).
+2. **`null` Representation:** Primitives cannot hold `null`, whereas wrapper references can (`Integer score = null;`).
+3. **Utility & Parsing Methods:** Built-in static helpers like `Integer.parseInt("123")` and `Character.isDigit('5')`.
+4. **Synchronization & Serialization:** Multithreading locks and object streams operate strictly on objects.
+
+---
+
+## 2. All 8 Primitive Types & Their Wrapper Classes
+
+| Primitive Type | Wrapper Class | Superclass | Primitive Default | Wrapper Default |
+| :--- | :--- | :--- | :---: | :---: |
+| `byte` | `Byte` | `Number` | `0` | `null` |
+| `short` | `Short` | `Number` | `0` | `null` |
+| `int` | `Integer` | `Number` | `0` | `null` |
+| `long` | `Long` | `Number` | `0L` | `null` |
+| `float` | `Float` | `Number` | `0.0f` | `null` |
+| `double` | `Double` | `Number` | `0.0d` | `null` |
+| `char` | `Character` | `Object` | `' '` | `null` |
+| `boolean` | `Boolean` | `Object` | `false` | `null` |
+
+*(Note: All 8 wrapper classes are **`final`** and override **`toString()`**, **`equals()`**, and **`hashCode()`** to compare/display actual values rather than memory references.)*
+
+---
+
+## 3. Boxing, Unboxing, Autoboxing & Auto-Unboxing (Java 5+)
+
+```mermaid
+flowchart LR
+    PRIM["Primitive Value (Stack)<br/>int num = 42"] -- "1. Boxing: Integer.valueOf(num)<br/>2. Autoboxing: Integer obj = num;" --> WRAP["Wrapper Object (Heap)<br/>Integer obj = 42"]
+    WRAP -- "1. Unboxing: obj.intValue()<br/>2. Auto-Unboxing: int x = obj;" --> PRIM
+```
+
+### Code Example: Explicit vs. Automatic Conversions & `parseXxx()`
+```java
+public class WrapperCompleteDemo {
+    public static void main(String[] args) {
+        // 1. Explicit Boxing & Unboxing (Pre-Java 5 style)
+        int a = 300;
+        Integer boxedExplicit = Integer.valueOf(a);
+        int unboxedExplicit = boxedExplicit.intValue();
+
+        // 2. Autoboxing & Auto-Unboxing (Java 5+ automatic)
+        Integer autoBoxed = 100;   // Compiler executes: Integer.valueOf(100)
+        int autoUnboxed = autoBoxed; // Compiler executes: autoBoxed.intValue()
+
+        // 3. Parsing Strings into Primitives using parseXxx()
+        String s1 = "123";
+        String s2 = "223.33";
+        int num1 = Integer.parseInt(s1);
+        double num2 = Double.parseDouble(s2);
+
+        System.out.println("String Concat : " + (s1 + s2));     // 123223.33
+        System.out.println("Numeric Sum   : " + (num1 + num2)); // 346.33
+    }
+}
+```
+*(Note: Passing a non-numeric string like `"abc"` to `Integer.parseInt("abc")` throws **`NumberFormatException`** at runtime.)*
+
+---
+
+## 4. Crucial Wrapper Class Interview Traps
+
+### Trap 1: `NullPointerException` During Auto-Unboxing
+```java
+Integer count = null;
+int value = count; // ❌ Compiler calls count.intValue() on null -> Throws NullPointerException!
+```
+
+### Trap 2: Integer Cache Pool (`-128` to `127`) with `==` vs. `.equals()`
+* Java caches `Integer` objects in the range **`-128` to `127`** (same for `Byte`, `Short`, `Long`, and `Character` `0`–`127`).
+* Within `-128` to `127`, `==` returns `true` because both variables point to the same cached object; outside that range, `==` returns `false`!
+```java
+Integer a = 100, b = 100;
+System.out.println(a == b);      // true (Same cached object in Integer Pool)
+
+Integer x = 200, y = 200;
+System.out.println(x == y);      // false (Two distinct objects on Heap)
+System.out.println(x.equals(y)); // ✅ true (Always use .equals() for wrapper values!)
+```
+
+---
+
+## 🎯 Topic 46 — Mock Interview Q&A Bank
+
+**Q1. What is the difference between `Integer.parseInt(String s)` and `Integer.valueOf(String s)`?**
+> * `Integer.parseInt("123")` returns a **primitive `int`**.
+> * `Integer.valueOf("123")` returns a **Wrapper `Integer` object** (and leverages the `-128` to `127` cache pool if the value falls inside that range).
+
+**Q2. Why are all Wrapper classes declared `final` in Java?**
+> To guarantee **immutability** and prevent subclasses from altering how primitive values are stored, compared (`equals()`/`hashCode()`), or cached in internal pools.
+
+**Q3. What happens if you call `Boolean.parseBoolean("true")` vs. `Boolean.parseBoolean("yes")`?**
+> Unlike numeric `parseInt()` which throws `NumberFormatException` on invalid strings, `Boolean.parseBoolean()` **never throws an exception**—it returns `true` only if the string equals `"true"` (case-insensitive, e.g., `"TRUE"`), and returns **`false`** for any other string (`"yes"`, `"1"`, `null`, etc.).
