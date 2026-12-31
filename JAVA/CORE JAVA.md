@@ -8545,3 +8545,1454 @@ public class GCDemo {
 **Q4. Can Java still suffer from Memory Leaks even with automatic Garbage Collection?**
 > **Yes!** A memory leak in Java happens when objects are **no longer needed logically**, yet still stay **referenced** (for example, adding objects forever into a `static` `ArrayList` or `HashMap` without removing them, or forgetting to close streams/connections). Since the reference stays alive, GC cannot free them, eventually causing **`OutOfMemoryError`**.
 
+
+# 🎯 Core Java Exam Prep — Master MCQ Bank (60-MCQ Ready)
+
+> **How to Use This Note in Obsidian:**
+> * Divided into **7 Exam Modules** covering all **52 topics** in your notes.
+> * Every module is split into **3 difficulty tiers**:
+>   1. 🟢 **Normal / Foundational** *(Direct concept checks — never lose easy marks here)*
+>   2. 🟡 **Important & Most-Asked** *(High-probability exam & interviewer favorites)*
+>   3. 🔴 **Tricky & Trap Questions** *(AI & placement exam favorites designed to catch careless mistakes)*
+
+---
+
+## ⚡ 5-Minute Pre-Exam Quick-Hit Cheat Sheet
+
+* **Primitive sizes (Architecture Neutral):** `byte(1)`, `short(2)`, `int(4)`, `long(8)`, `float(4)`, `double(8)`, `char(2)`, `boolean(1 bit)`.
+* **`javac` vs `java`:** Compile with `javac Demo.java`; run with `java Demo` (never `java Demo.class`).
+* **`switch` disallowed types:** `long`, `float`, `double`, `boolean`.
+* **Arrays vs `String` length:** `arr.length` (variable) vs `str.length()` (method).
+* **`static` trap:** `Demo d = null; d.staticMethod();` $\rightarrow$ **Works!** (No `NullPointerException`).
+* **Overloading vs Overriding:** Overloading = same name, **different params** (compile-time). Overriding = same signature, **IS-A** required (runtime). `static`/`private`/`final` cannot be overridden.
+* **Integer Cache:** `Integer` caches **`-128` to `127`** (`100 == 100` is `true`, `200 == 200` is `false`).
+* **Null in Collections:** `HashSet`/`LinkedHashSet` allow 1 `null`; `HashMap`/`LinkedHashMap` allow 1 `null` key; **`TreeSet`/`TreeMap` (`null` key)/`Hashtable`/`PriorityQueue`/`ArrayDeque` throw `NullPointerException`**.
+
+---
+
+## 📚 Module 1: Java Basics, JVM Architecture, Tokens & Data Types
+
+### 🟢 Normal / Foundational MCQs
+
+**Q1. Which component converts Java source code (`.java`) into platform-independent Bytecode (`.class`)?**
+A) JVM
+B) JRE
+C) `javac` (Java Compiler)
+D) JIT Compiler
+> **Answer:** **C**
+> **Explanation:** `javac` compiles `.java` source code into `.class` bytecode. The JVM (along with its Interpreter and JIT) executes that bytecode at runtime.
+
+**Q2. Which of the following is the correct formula for the JDK?**
+A) `JDK = JVM + Libraries`
+B) `JDK = JRE + Development Tools (javac, java, jar)`
+C) `JDK = JVM + ClassLoader`
+D) `JDK = JIT + Garbage Collector`
+> **Answer:** **B**
+> **Explanation:** `JRE = JVM + Libraries` (for running apps), while `JDK = JRE + Development Tools` (for developing and compiling apps).
+
+**Q3. Which of the following is NOT a Java primitive data type?**
+A) `byte`
+B) `char`
+C) `String`
+D) `boolean`
+> **Answer:** **C**
+> **Explanation:** Java has strictly 8 primitives (`byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`). `String` starts with a capital `S` and is a **non-primitive class** in `java.lang`.
+
+**Q4. Which comment type is used by the `javadoc` tool to generate HTML API documentation?**
+A) `// ...`
+B) `/* ... */`
+C) `/** ... */`
+D) `# ...`
+> **Answer:** **C**
+> **Explanation:** `/** ... */` is a documentation comment. Single-line (`//`) and multi-line (`/* ... */`) comments are ignored by `javadoc`.
+
+---
+
+### 🟡 Important & Most-Asked MCQs
+
+**Q5. Which statement about Java's platform independence is TRUE?**
+A) Both Bytecode and the JVM are platform-independent.
+B) Bytecode is platform-dependent, while the JVM is platform-independent.
+C) Bytecode is platform-independent, while the JVM is platform-dependent.
+D) `.java` files run directly on the CPU without translation.
+> **Answer:** **C**
+> **Explanation:** The same `.class` bytecode runs on any OS, but each OS (Windows, Linux, macOS) requires its own platform-specific JVM to translate that bytecode for local hardware.
+
+**Q6. Why is `char` 2 bytes in Java instead of 1 byte like in C/C++?**
+A) To store negative character values
+B) Because Java uses Unicode to support international characters
+C) To store strings inside `char`
+D) Because `char` is a non-primitive type
+> **Answer:** **B**
+> **Explanation:** C/C++ used 1-byte ASCII (`0–255`), whereas Java uses 2-byte **Unicode** (`0–65,535`) to represent global language characters.
+
+**Q7. Which of the following identifiers is INVALID in Java?**
+A) `$amount`
+B) `_salary`
+C) `student_2`
+D) `2ndStudent`
+> **Answer:** **D**
+> **Explanation:** Identifiers can contain `A-Z`, `a-z`, `0-9`, `$`, and `_`, but **cannot start with a digit** (`0-9`).
+
+**Q8. What is the role of the Class Loader inside the JVM?**
+A) Converts `.java` into `.class`
+B) Deletes unused objects from RAM
+C) Loads `.class` files from secondary storage (Hard Disk/ROM) into primary memory (RAM)
+D) Allocates CPU time to threads
+> **Answer:** **C**
+> **Explanation:**
+> ```text
+> Hard Disk / ROM (.class) ──[Class Loader]──▶ RAM (Execution Memory)
+> ```
+
+---
+
+### 🔴 Tricky & Trap MCQs
+
+**Q9. What happens if you execute `java Demo.class` in the terminal for a valid `Demo.java`?**
+A) Runs `Demo` normally
+B) Recompiles `Demo.java`
+C) Throws `ClassNotFoundException` / `NoClassDefFoundError`
+D) Prints the bytecode
+> **Answer:** **C**
+> **Explanation:** The `java` launcher expects a **class name** (`java Demo`), not a filename. Writing `Demo.class` makes the JVM look for a class named `class` inside a package named `Demo`.
+
+**Q10. What is the result of compiling the following code?**
+```java
+public class Test {
+    public static void main(String[] args) {
+        int x;
+        System.out.println(x);
+    }
+}
+```
+A) Prints `0`
+B) Prints `null`
+C) Compile-Time Error
+D) Runtime Error
+> **Answer:** **C**
+> **Explanation:** `x` is a **local variable**. Unlike global class variables, local variables do **not** get default values and must be explicitly initialized before use (`variable x might not have been initialized`).
+
+**Q11. Which of the following lines will cause a Compile-Time Error?**
+A) `float f = 10.5f;`
+B) `float f = (float) 10.5;`
+C) `long l = (long) 9876543210;`
+D) `long l = 9876543210L;`
+> **Answer:** **C**
+> **Explanation:** Whole-number literals default to `int` **before** casting runs. `9876543210` exceeds `Integer.MAX_VALUE` (`2,147,483,647`), so `javac` fails immediately unless you add `L` (`9876543210L`).
+
+**Q12. What happens when you write a nested multi-line comment like `/* outer /* inner */ outer */`?**
+A) Compiles cleanly
+B) Ignored by JVM at runtime
+C) Compile-Time Error
+D) Treated as documentation comment
+> **Answer:** **C**
+> **Explanation:** Multi-line comments cannot be nested. The compiler closes the comment at the **first** `*/` (after `inner`), leaving `outer */` as illegal Java syntax.
+
+---
+
+## 📚 Module 2: Operators, Type Casting, Control Flow & Arrays
+
+### 🟢 Normal / Foundational MCQs
+
+**Q13. Which operator is used to find the remainder of a division in Java?**
+A) `/`
+B) `%`
+C) `//`
+D) `rem`
+> **Answer:** **B**
+> **Explanation:** `/` returns the quotient (`17 / 5 = 3`), whereas `%` (modulo) returns the remainder (`17 % 5 = 2`).
+
+**Q14. Which loop guarantees at least ONE execution of its body even if the condition is initially `false`?**
+A) `for`
+B) `while`
+C) `do-while`
+D) Enhanced `for-each`
+> **Answer:** **C**
+> **Explanation:** `do-while` is **exit-controlled**: it executes the body first and evaluates the `while (condition);` check afterward.
+
+**Q15. What is the valid index range of an array declared as `int[] arr = new int[5];`?**
+A) `1` to `5`
+B) `0` to `5`
+C) `0` to `4`
+D) `-1` to `4`
+> **Answer:** **C**
+> **Explanation:** Arrays are zero-indexed from `0` to `arr.length - 1`. Accessing `arr[5]` throws `ArrayIndexOutOfBoundsException`.
+
+**Q16. Which operator is the ONLY ternary operator in Java?**
+A) `&&`
+B) `? :`
+C) `instanceof`
+D) `++`
+> **Answer:** **B**
+> **Explanation:** `? :` takes 3 operands: `(condition) ? exprIfTrue : exprIfFalse`.
+
+---
+
+### 🟡 Important & Most-Asked MCQs
+
+**Q17. Which data types are NOT allowed inside a Java `switch(...)` expression?**
+A) `int`, `char`, `String`
+B) `byte`, `short`, `enum`
+C) `long`, `float`, `double`, `boolean`
+D) `Integer`, `Character`
+> **Answer:** **C**
+> **Explanation:** `switch` supports `byte`, `short`, `char`, `int` (and their wrappers), `String`, and `enum`—never `long`, `float`, `double`, or `boolean`.
+
+**Q18. What is the output of `(celsius * 9 / 5) + 32` when `double celsius = 37.0;` vs. `int celsius = 37;`?**
+A) Both give `98.6`
+B) First gives `98.6`, second gives `98`
+C) First gives `98.6`, second gives `98.0`
+D) Both give `69.0`
+> **Answer:** **C**
+> **Explanation:** Because `*` and `/` share precedence and run Left-to-Right: `37.0 * 9 = 333.0`, `333.0 / 5 = 66.6`, `+ 32 = 98.6`. For `int celsius = 37`: `37 * 9 = 333`, `333 / 5 = 66` (decimal `.6` lost!), `+ 32 = 98`. *(Watch out for `celsius * (9 / 5)` where `9 / 5` becomes `1`, giving `69.0`!)*
+
+**Q19. What is the output of `System.out.println('A' + 'B');`?**
+A) `AB`
+B) `131`
+C) `A B`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** Single quotes denote `char` literals. Java promotes `'A'` (`65`) and `'B'` (`66`) to `int` and adds them (`65 + 66 = 131`).
+
+**Q20. What does `System.out.println(new int[3][2].length);` print?**
+A) `6`
+B) `2`
+C) `3`
+D) `5`
+> **Answer:** **C**
+> **Explanation:** A 2D array in Java is an array of 1D arrays. `arr.length` gives the number of rows (`3`).
+
+**Q21. What happens when `int[] arr = new int[-4];` is compiled and executed?**
+A) Compile-Time Error
+B) Creates an empty array of size 0
+C) Compiles, then throws `NegativeArraySizeException` at runtime
+D) Throws `ArrayIndexOutOfBoundsException`
+> **Answer:** **C**
+> **Explanation:** `-4` is a valid `int` at compile time, so `javac` accepts it, but the JVM throws `NegativeArraySizeException` at runtime.
+
+---
+
+### 🔴 Tricky & Trap MCQs
+
+**Q22. What is the output of the following code?**
+```java
+System.out.println(10 + 20 + "Java" + 10 + 20);
+```
+A) `30Java30`
+B) `1020Java1020`
+C) `30Java1020`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** `+` evaluates **Left-to-Right**:
+> 1. `10 + 20` $\rightarrow$ `30` (numeric addition)
+> 2. `30 + "Java"` $\rightarrow$ `"30Java"` (becomes a `String`!)
+> 3. `"30Java" + 10` $\rightarrow$ `"30Java10"`
+> 4. `"30Java10" + 20` $\rightarrow$ **`"30Java1020"`**
+
+**Q23. What is the output of:**
+```java
+int x = 10;
+boolean b = (x > 20) && (++x > 5);
+System.out.println(x + " " + b);
+```
+A) `11 false`
+B) `10 false`
+C) `11 true`
+D) `10 true`
+> **Answer:** **B**
+> **Explanation:** **Short-Circuit AND (`&&`):** Since `x > 20` (`10 > 20`) is `false`, Java skips `(++x > 5)` completely! `x` remains `10`.
+
+**Q24. What does `byte b = (byte) 130; System.out.println(b);` print?**
+A) `130`
+B) `-128`
+C) `-126`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** `byte` ranges from `-128` to `127`. `130` overflows `127` by 3 steps and wraps around: `128 -> -128`, `129 -> -127`, `130 -> -126`.
+
+**Q25. Which of these lines will fail to compile?**
+A) `byte b = 10; b += 5;`
+B) `byte b = 10; b++;`
+C) `byte b = 10; b = b + 5;`
+D) `byte b = 10; b = (byte) (b + 5);`
+> **Answer:** **C**
+> **Explanation:** Arithmetic on `byte` promotes the result to `int`, so `b + 5` is `int` and cannot fit in `byte` without casting. Both `b += 5` and `b++` perform an automatic implicit cast!
+
+**Q26. What happens when you run:**
+```java
+System.out.println(10.0 / 0);
+System.out.println(10 / 0);
+```
+A) Both throw `ArithmeticException`
+B) First prints `Infinity`, second throws `ArithmeticException`
+C) First prints `0.0`, second prints `0`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** Floating-point division by zero (`10.0 / 0`) evaluates to IEEE-754 **`Infinity`** without crashing, while integer division by zero (`10 / 0`) throws `ArithmeticException: / by zero`.
+
+**Q27. What is the output of:**
+```java
+int x = 5;
+if (x = 10) {
+    System.out.println("Yes");
+}
+```
+A) `Yes`
+B) Nothing prints
+C) Compile-Time Error
+D) Runtime Error
+> **Answer:** **C**
+> **Explanation:** `x = 10` is an **assignment** returning `int` (`10`), not a `boolean` (`x == 10`). Java `if` conditions strictly require `boolean`.
+
+---
+
+## 📚 Module 3: Methods, `Scanner`, `static` vs. `non-static` & JVM Memory
+
+### 🟢 Normal / Foundational MCQs
+
+**Q28. What are the two parts of a Method Signature in Java?**
+A) Access modifier + Return type
+B) Method name + Formal parameter list (types)
+C) Return type + Method name
+D) Modifiers + Return type + Body
+> **Answer:** **B**
+> **Explanation:** **Method Signature** = `methodName(paramTypes)` (e.g., `add(int, int)`). The compiler ignores return type and modifiers when checking signatures for overloading.
+
+**Q29. Which package must be imported to use the `Scanner` class?**
+A) `java.lang`
+B) `java.io`
+C) `java.util`
+D) `java.net`
+> **Answer:** **C**
+> **Explanation:** `java.util.Scanner` must be imported explicitly (only `java.lang` is imported automatically).
+
+**Q30. How should you read a single `char` using `Scanner sc`?**
+A) `sc.nextChar()`
+B) `sc.next().charAt(0)`
+C) `sc.readChar()`
+D) `sc.nextLine(0)`
+> **Answer:** **B**
+> **Explanation:** `Scanner` has no `nextChar()` method; read a token via `sc.next()` and extract index `0` with `.charAt(0)`.
+
+**Q31. Where are static variables stored in JVM memory?**
+A) Inside each Heap object
+B) Stack Frame of `main()`
+C) Static Pool Area (Class/Method Area)
+D) CPU Registers
+> **Answer:** **C**
+> **Explanation:** Static variables have **one shared copy** stored in the Static Pool Area, never duplicated inside individual Heap objects.
+
+---
+
+### 🟡 Important & Most-Asked MCQs
+
+**Q32. Why must the `main` method be `static`?**
+A) So it runs faster
+B) So it can be overloaded
+C) So the JVM can invoke it via `ClassName.main()` without creating an object first
+D) So it cannot be accessed from other classes
+> **Answer:** **C**
+> **Explanation:** At program startup, no objects exist in Heap memory. Making `main` `static` lets the JVM call it directly on the class.
+
+**Q33. Which of the following `main` method signatures is INVALID as a program entry point?**
+A) `static public void main(String[] args)`
+B) `public static void main(String... args)`
+C) `public static final void main(String args[])`
+D) `public static int main(String[] args)`
+> **Answer:** **D**
+> **Explanation:** The entry-point `main` method must strictly return **`void`**. Swapping `public`/`static`, adding `final`, or using varargs (`String...`) are all valid.
+
+**Q34. What is the difference between `sc.next()` and `sc.nextLine()`?**
+A) `next()` reads integers, `nextLine()` reads strings
+B) `next()` stops at the first whitespace/space; `nextLine()` reads the entire line including spaces until Enter
+C) `nextLine()` stops at spaces; `next()` reads the full line
+D) There is no difference
+> **Answer:** **B**
+> **Explanation:** If the user types `"Rahul Sharma"`, `sc.next()` captures `"Rahul"`, whereas `sc.nextLine()` captures `"Rahul Sharma"`.
+
+**Q35. When a class has a `static { ... }` block, a non-static `{ ... }` block, a constructor, and `main()`, which executes FIRST?**
+A) `main()`
+B) Constructor
+C) Non-static block
+D) `static { ... }` block
+> **Answer:** **D**
+> **Explanation:** Exact order: **`static` block** (at class loading, once) $\rightarrow$ **`main()`** $\rightarrow$ **non-static `{ }` block** (on `new`) $\rightarrow$ **Constructor body**.
+
+**Q36. Which statement about Pass-by-Value in Java is TRUE?**
+A) Java passes primitives by value and objects by reference.
+B) Java is strictly Pass-by-Value for both primitives and object references.
+C) Java is strictly Pass-by-Reference.
+D) Modifying a formal primitive parameter updates the caller's variable.
+> **Answer:** **B**
+> **Explanation:** Java always passes a **copy** of whatever is inside the variable (a copy of the primitive value, or a copy of the object's reference address).
+
+---
+
+### 🔴 Tricky & Trap MCQs
+
+**Q37. What is the output of:**
+```java
+class Demo {
+    static int x = 50;
+    static void show() { System.out.println("Hi"); }
+}
+public class Test {
+    public static void main(String[] args) {
+        Demo d = null;
+        System.out.println(d.x);
+        d.show();
+    }
+}
+```
+A) Throws `NullPointerException` on `d.x`
+B) Throws `NullPointerException` on `d.show()`
+C) Prints `50` and `Hi`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** Because `x` and `show()` are **`static`**, the compiler resolves `d.x` $\rightarrow$ `Demo.x` and `d.show()` $\rightarrow$ `Demo.show()` at compile time based on the reference type (`Demo`), ignoring that `d` is `null` at runtime!
+
+**Q38. What happens if two methods in the same class are declared as:**
+```java
+public static int add(int a, int b) { return a + b; }
+public static double add(int a, int b) { return a + b; }
+```
+A) Valid Method Overloading
+B) Compile-Time Error (`method add(int, int) is already defined`)
+C) Runtime Error
+D) Calls whichever matches the assignment type
+> **Answer:** **B**
+> **Explanation:** Changing **only the return type** does NOT overload a method because both share the identical signature `add(int, int)`.
+
+**Q39. Given two overloaded methods `void test(int a, double b)` and `void test(double a, int b)`, what happens when you call `test(10, 20);`?**
+A) Calls `test(int, double)`
+B) Calls `test(double, int)`
+C) Compile-Time Error (`reference to test is ambiguous`)
+D) Runtime Error
+> **Answer:** **C**
+> **Explanation:** Neither overload is a better match (`10` could widen in the 2nd, or `20` could widen in the 1st), causing an **Ambiguous Method Call** Compile-Time Error.
+
+**Q40. What happens if you call `sc.nextLine()` immediately after `sc.nextInt()` when the user enters `25` and presses Enter?**
+A) Waits normally for the next string input
+B) Returns `""` (empty string) without waiting for input
+C) Throws `InputMismatchException`
+D) Throws `NullPointerException`
+> **Answer:** **B**
+> **Explanation:** `nextInt()` reads `25` and leaves the `\n` (Enter) in the buffer. `nextLine()` consumes that leftover `\n` immediately. Fix it by adding an extra `sc.nextLine();` right after `nextInt()`.
+
+**Q41. What is the output of:**
+```java
+public class Test {
+    static int a = 10;
+    public static void main(String[] args) {
+        int a = 20;
+        System.out.print(a + " " + Test.a);
+    }
+}
+```
+A) `10 10`
+B) `20 20`
+C) `20 10`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** **Variable Shadowing:** Local variable `a` (`20`) takes priority when printing `a`, while `Test.a` explicitly accesses the global static variable (`10`).
+
+---
+
+## 📚 Module 4: OOP Core — Objects, Constructors, `this`, `super`, Inheritance & Encapsulation
+
+### 🟢 Normal / Foundational MCQs
+
+**Q42. When does the Java compiler (`javac`) automatically insert a Default Constructor into a class?**
+A) Always, even if you write constructors
+B) Only when the class has **zero** programmer-defined constructors
+C) Only when fields are `private`
+D) Only when the class has a `main()` method
+> **Answer:** **B**
+> **Explanation:** The moment you write *any* constructor (even a parameterized one), the compiler stops generating the default no-arg constructor.
+
+**Q43. Which keyword is used to establish an `IS-A` relationship between two classes?**
+A) `implements`
+B) `inherits`
+C) `extends`
+D) `super`
+> **Answer:** **C**
+> **Explanation:** `class Child extends Parent` establishes class-to-class inheritance (`implements` is for class-to-interface).
+
+**Q44. Which members of a superclass are NOT inherited by its subclass?**
+A) `public` methods and variables
+B) `protected` methods and variables
+C) `private` members and Constructors
+D) `static` methods
+> **Answer:** **C**
+> **Explanation:** `private` members are hidden from subclasses, and Constructors are special initializers (not inherited—called via `super()`).
+
+**Q45. Which relationship describes a `Car` containing an `Engine` (`private Engine e = new Engine();`)?**
+A) `IS-A` (Inheritance)
+B) `HAS-A` (Composition / Early Instantiation)
+C) Polymorphism
+D) Method Overriding
+> **Answer:** **B**
+> **Explanation:** A Car **HAS-A** Engine. Creating `new Engine()` directly inside `Car`'s field initializer is **Early Instantiation** (and Composition, since Engine depends on Car).
+
+---
+
+### 🟡 Important & Most-Asked MCQs
+
+**Q46. Why does Java forbid Multiple Inheritance using classes (`class C extends A, B`)?**
+A) To reduce `.class` file size
+B) To prevent the **Diamond Problem** (method & constructor ambiguity)
+C) Because classes cannot have constructors
+D) Because Java does not support `super()`
+> **Answer:** **B**
+> **Explanation:** If both `A` and `B` define `m1()` and constructors, `C` would face ambiguity over which `m1()` and which `super()` to execute. Java achieves multiple inheritance cleanly via **Interfaces**.
+
+**Q47. Which modifiers are ILLEGAL on a Java constructor?**
+A) `public` and `private`
+B) `protected` and `default`
+C) `static`, `final`, and `abstract`
+D) None—all modifiers work on constructors
+> **Answer:** **C**
+> **Explanation:** Constructors initialize object instances (so `static` is invalid), aren't inherited/overridden (`final` is meaningless), and must execute upon `new` (`abstract` is illegal).
+
+**Q48. Which statement about `this()` and `super()` inside a constructor is TRUE?**
+A) Both `this()` and `super()` can be used in the same constructor.
+B) Both must be the **first statement** in a constructor, so they can never appear together.
+C) `this()` can be called inside a `static` method.
+D) `super()` calls a method of the same class.
+> **Answer:** **B**
+> **Explanation:** Both `this()` (same-class constructor chaining) and `super()` (parent constructor chaining) must occupy line 1 of a constructor, making them mutually exclusive.
+
+**Q49. How do you make a class **Read-Only** using Encapsulation?**
+A) Make fields `public`
+B) Make fields `private` and provide **only setters**
+C) Make fields `private` and provide **only getters**
+D) Make the class `abstract`
+> **Answer:** **C**
+> **Explanation:** Providing only `public` getters (and no setters) lets external code read values without modifying them.
+
+**Q50. What is the difference between Composition and Aggregation?**
+A) Composition is `IS-A`; Aggregation is `HAS-A`
+B) In Composition, the dependent object cannot exist without the owner (strong lifecycle); in Aggregation, both can exist independently (weak)
+C) Aggregation uses `extends`; Composition uses `implements`
+D) There is no difference
+> **Answer:** **B**
+> **Explanation:** House–Room is **Composition** (destroying the house destroys the room); Department–Teacher is **Aggregation** (teachers still exist if a department closes).
+
+---
+
+### 🔴 Tricky & Trap MCQs
+
+**Q51. What happens when you compile and run this code?**
+```java
+class Book {
+    String title;
+    Book(String title) {
+        title = title;
+    }
+}
+public class Test {
+    public static void main(String[] args) {
+        Book b = new Book("Java");
+        System.out.println(b.title);
+    }
+}
+```
+A) Prints `Java`
+B) Prints `null`
+C) Compile-Time Error
+D) Throws `NullPointerException`
+> **Answer:** **B**
+> **Explanation:** Missing `this.`! `title = title;` assigns the parameter back to itself, leaving the Heap object's `this.title` untouched at its default **`null`**.
+
+**Q52. What happens if `class A` defines `public A(int x) { }` (no zero-arg constructor) and `class B extends A { }` defines NO constructors?**
+A) Compiles cleanly
+B) Prints `0`
+C) Compile-Time Error
+D) Runtime Error
+> **Answer:** **C**
+> **Explanation:** Since `B` has no constructor, `javac` inserts `B() { super(); }`, which tries to call `A()`—which does not exist in `A`! Fix: explicitly write `B() { super(10); }`.
+
+**Q53. What is `public void Pen() { System.out.println("Pen"); }` inside `class Pen`?**
+A) Default constructor
+B) Parameterized constructor
+C) A regular non-static method (NOT a constructor)
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** Constructors **never** have a return type (not even `void`). Adding `void` turns `Pen()` into a normal method.
+
+**Q54. If a class has 5 constructors, what is the MAXIMUM number of constructors that can contain a `this(...)` call?**
+A) `5`
+B) `4`
+C) `1`
+D) `0`
+> **Answer:** **B**
+> **Explanation:** By the **$n - 1$ rule**, at most $5 - 1 = 4$ constructors can use `this()`. If all 5 called `this()`, it would form a cycle and throw a `recursive constructor invocation` Compile-Time Error.
+
+**Q55. Given `C extends B` and `B extends A`, how can `C` access a shadowed variable `age` in grandparent `A`?**
+A) `super.super.age`
+B) `A.age`
+C) Only via a getter/method in `B` or casting `((A) this).age` — `super.super.age` is ILLEGAL
+D) `this.super.age`
+> **Answer:** **C**
+> **Explanation:** `super.super` is strictly illegal in Java and causes a Compile-Time Error.
+
+---
+
+## 📚 Module 5: Polymorphism, Upcasting/Downcasting, Abstraction, Interfaces & `final`
+
+### 🟢 Normal / Foundational MCQs
+
+**Q56. Which 3 ingredients together achieve Run-Time Polymorphism in Java?**
+A) Method Overloading + `static` + `final`
+B) Inheritance (`IS-A`) + Upcasting + Method Overriding
+C) Encapsulation + Constructors + `this()`
+D) Packages + Imports + `Scanner`
+> **Answer:** **B**
+> **Explanation:** Upcasting a child object to a parent reference (`Animal a = new Dog();`) and calling an overridden method (`a.sound();`) triggers JVM dynamic dispatch at runtime.
+
+**Q57. Every variable declared inside a Java `interface` is implicitly:**
+A) `private static`
+B) `public static final`
+C) `protected final`
+D) `default`
+> **Answer:** **B**
+> **Explanation:** Interface variables are implicitly `public static final` constants and must be initialized at declaration.
+
+**Q58. Which statement about an `abstract` class is FALSE?**
+A) It can contain both abstract and concrete methods.
+B) It can contain constructors.
+C) We can create an object of it directly using `new AbstractClass()`.
+D) A subclass must override all abstract methods or be declared `abstract` itself.
+> **Answer:** **C**
+> **Explanation:** You **cannot** instantiate an `abstract` class directly with `new`, though it can have constructors (invoked via `super()` from child objects).
+
+**Q59. What is a Marker Interface?**
+A) An interface with exactly 1 abstract method
+B) An empty interface with zero methods and zero constants (e.g., `Serializable`, `Cloneable`)
+C) An interface with only `static` methods
+D) An interface marked `final`
+> **Answer:** **B**
+> **Explanation:** Marker interfaces tag a class with metadata/capabilities for the JVM at runtime (1 abstract method = *Functional Interface*).
+
+---
+
+### 🟡 Important & Most-Asked MCQs
+
+**Q60. What happens if a class implements an `interface Payment { void pay(); }` and writes `void pay() { ... }` (without `public`)?**
+A) Compiles and runs fine
+B) Compile-Time Error (attempting to assign weaker access privileges)
+C) Throws `ClassCastException`
+D) Treated as `private`
+> **Answer:** **B**
+> **Explanation:** Interface methods are implicitly **`public abstract`**. Omitting `public` in the implementing class gives it weaker `default` visibility, which violates overriding rules.
+
+**Q61. When does `ClassCastException` occur?**
+A) During primitive narrowing `(int) 10.5`
+B) During implicit upcasting `Animal a = new Dog();`
+C) At runtime when downcasting a parent reference to a child type that the actual Heap object is NOT an instance of
+D) At compile time when classes are unrelated
+> **Answer:** **C**
+> **Explanation:** If `Animal a = new Animal();`, writing `Dog d = (Dog) a;` compiles, then throws `ClassCastException` at runtime. Always guard with `instanceof`.
+
+**Q62. In a different package (`pkg2`), `class Child extends pkg1.Parent`. Which access modifier in `Parent` allows `Child` to inherit the member while blocking non-subclasses in `pkg2`?**
+A) `private`
+B) `default`
+C) `protected`
+D) `public`
+> **Answer:** **C**
+> **Explanation:** `protected` grants visibility inside the same package **plus** to subclasses in other packages, while blocking non-subclasses in other packages.
+
+**Q63. Which combination of modifiers is ILLEGAL on a method or class?**
+A) `public abstract`
+B) `public static final`
+C) `abstract final`
+D) `protected final`
+> **Answer:** **C**
+> **Explanation:** `abstract` demands inheritance/overriding, whereas `final` forbids inheritance/overriding—they are direct opposites.
+
+**Q64. Can an `abstract` class have zero `abstract` methods?**
+A) No, at least 1 abstract method is mandatory
+B) Yes, it is valid (e.g., to prevent direct instantiation)
+C) Only if it has no constructors
+D) Only if it is `final`
+> **Answer:** **B**
+> **Explanation:** Marking a concrete-only class as `abstract` is completely legal and prevents `new ClassName()`.
+
+---
+
+### 🔴 Tricky & Trap MCQs
+
+**Q65. What is the output of:**
+```java
+class Parent {
+    static void show() { System.out.print("Parent "); }
+    void display() { System.out.print("ParentDisp"); }
+}
+class Child extends Parent {
+    static void show() { System.out.print("Child "); }
+    void display() { System.out.print("ChildDisp"); }
+}
+public class Test {
+    public static void main(String[] args) {
+        Parent p = new Child();
+        p.show();
+        p.display();
+    }
+}
+```
+A) `Child ChildDisp`
+B) `Parent ParentDisp`
+C) `Parent ChildDisp`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** `static` methods undergo **Method Hiding** (Compile-Time Binding based on reference `Parent` $\rightarrow$ **`Parent`**). Non-static `display()` undergoes **Method Overriding** (Run-Time Binding based on Heap object `Child` $\rightarrow$ **`ChildDisp`**).
+
+**Q66. What is the output of:**
+```java
+class A { int x = 10; }
+class B extends A { int x = 20; }
+public class Test {
+    public static void main(String[] args) {
+        A obj = new B();
+        System.out.println(obj.x);
+    }
+}
+```
+A) `20`
+B) `10`
+C) `0`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** **Variables are NOT polymorphic!** Only non-static methods are overridden at runtime; variables are bound at compile time based on the reference type (`A` $\rightarrow$ **`10`**).
+
+**Q67. What does `String s = null; System.out.println(s instanceof String);` print?**
+A) `true`
+B) `false`
+C) Throws `NullPointerException`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** `null instanceof AnyType` **always returns `false`** (never throws `NullPointerException`).
+
+**Q68. What happens when you run:**
+```java
+final StringBuilder sb = new StringBuilder("Core");
+sb.append(" Java");
+System.out.println(sb);
+```
+A) Compile-Time Error (`cannot modify final object`)
+B) Prints `Core`
+C) Prints `Core Java`
+D) Runtime Error
+> **Answer:** **C**
+> **Explanation:** `final` locks the **reference variable `sb`** (so `sb = new StringBuilder(...)` fails), **NOT** the internal contents of a mutable `StringBuilder` object!
+
+**Q69. Which statement about Java 8/9 interface methods is TRUE?**
+A) Interfaces can have `default` and `static` methods with bodies, and Java 9 added `private` helper methods.
+B) Interface `static` methods are inherited by implementing classes and called via object reference.
+C) A class implementing two interfaces with the exact same `default` method compiles automatically without overriding.
+D) Interfaces can have constructors in Java 8+.
+> **Answer:** **A**
+> **Explanation:** Interface `static` methods are called strictly via `InterfaceName.method()`, and conflicting `default` methods require explicit override resolution (`InterfaceA.super.m()`).
+
+---
+
+## 📚 Module 6: `Object` Class, `String`, Exceptions, File I/O & Serialization
+
+### 🟢 Normal / Foundational MCQs
+
+**Q70. How many methods are defined in `java.lang.Object`?**
+A) `5`
+B) `8`
+C) `11`
+D) `15`
+> **Answer:** **C**
+> **Explanation:** `Object` has 11 non-static methods (`toString`, `equals`, `hashCode`, `getClass`, `clone`, `finalize`, `wait` [3 overloads], `notify`, `notifyAll`).
+
+**Q71. Which class is the parent of BOTH `Exception` and `Error`?**
+A) `RuntimeException`
+B) `Throwable`
+C) `System`
+D) `Serializable`
+> **Answer:** **B**
+> **Explanation:** `Object` $\rightarrow$ `Throwable` $\rightarrow$ `Exception` & `Error`.
+
+**Q72. Which String class is mutable AND thread-safe (synchronized)?**
+A) `String`
+B) `StringBuilder`
+C) `StringBuffer`
+D) `StringTokenizer`
+> **Answer:** **C**
+> **Explanation:** `String` = Immutable; `StringBuffer` = Mutable + Synchronized (thread-safe); `StringBuilder` = Mutable + Not Synchronized (fastest).
+
+**Q73. Which keyword prevents a sensitive field (like `password`) from being saved during Serialization?**
+A) `volatile`
+B) `transient`
+C) `final`
+D) `protected`
+> **Answer:** **B**
+> **Explanation:** `transient` excludes a field from serialization; on deserialization it restores to its default value (`null` / `0`).
+
+---
+
+### 🟡 Important & Most-Asked MCQs
+
+**Q74. Which of these is a Checked (Compile-Time) Exception?**
+A) `NullPointerException`
+B) `ArithmeticException`
+C) `ArrayIndexOutOfBoundsException`
+D) `IOException`
+> **Answer:** **D**
+> **Explanation:** `RuntimeException` and its children (`NPE`, `ArithmeticException`, `IndexOutOfBoundsException`, `ClassCastException`) are **Unchecked**. Direct subclasses of `Exception` like `IOException`, `SQLException`, and `ClassNotFoundException` are **Checked**.
+
+**Q75. What does the default `equals(Object obj)` method in `java.lang.Object` compare?**
+A) Object field values
+B) Object memory references (same as `==`)
+C) `toString()` outputs
+D) Class names
+> **Answer:** **B**
+> **Explanation:** Unless overridden (as in `String`, `Integer`, or your custom class), `Object.equals()` runs `return (this == obj);`.
+
+**Q76. What is the `equals()` and `hashCode()` contract in Java?**
+A) If `a.equals(b)` is `true`, then `a.hashCode() == b.hashCode()` MUST be `true`.
+B) If `a.hashCode() == b.hashCode()` is `true`, then `a.equals(b)` MUST be `true`.
+C) `hashCode()` must return a unique number for equal objects.
+D) They are completely unrelated.
+> **Answer:** **A**
+> **Explanation:** Equal objects must produce identical hash codes; however, two unequal objects may occasionally share a hash code (collision).
+
+**Q77. What happens if you try to serialize an object whose class does NOT implement `java.io.Serializable`?**
+A) Saves only `public` fields
+B) Compile-Time Error
+C) Throws `NotSerializableException` at runtime
+D) Saves as an empty file
+> **Answer:** **C**
+> **Explanation:** `ObjectOutputStream.writeObject()` checks `instanceof Serializable` at runtime and throws `NotSerializableException` if missing.
+
+**Q78. Which `try-catch-finally` combination is INVALID in Java?**
+A) `try { } catch (Exception e) { }`
+B) `try { } finally { }`
+C) `try { }` *(alone)*
+D) `try { } catch (ArithmeticException e) { } catch (Exception e) { } finally { }`
+> **Answer:** **C**
+> **Explanation:** A `try` block must be followed by at least one `catch` or `finally` block (unless it is a Java 7+ try-with-resources statement).
+
+---
+
+### 🔴 Tricky & Trap MCQs
+
+**Q79. Assuming `"Hello"` is NOT yet in the String Constant Pool, how many objects are created by `String s = new String("Hello");`?**
+A) `1`
+B) `2`
+C) `3`
+D) `0`
+> **Answer:** **B**
+> **Explanation:** **2 objects**: (1) `"Hello"` literal inside the **String Constant Pool (SCP)**, and (2) a new `String` object in **regular Heap memory** referenced by `s`.
+
+**Q80. What is the output of:**
+```java
+String s = "Java";
+s.concat(" Rules");
+System.out.println(s);
+```
+A) `Java Rules`
+B) `Java`
+C) `Rules`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** `String` is **immutable**. `s.concat(" Rules")` creates a new `"Java Rules"` object, but since it isn't assigned back to `s`, `s` still points to `"Java"`.
+
+**Q81. What does this method return?**
+```java
+public static int test() {
+    try {
+        return 10;
+    } finally {
+        return 20;
+    }
+}
+```
+A) `10`
+B) `20`
+C) `30`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** `finally` **always executes** before the method exits, so `return 20;` overrides the pending `return 10;` from `try`! *(Only `System.exit(0)` or a fatal JVM crash skips `finally`.)*
+
+**Q82. What happens when compiling:**
+```java
+try {
+    int x = 10 / 0;
+} catch (Exception e) {
+    System.out.println("General");
+} catch (ArithmeticException e) {
+    System.out.println("Math");
+}
+```
+A) Prints `General`
+B) Prints `Math`
+C) Compile-Time Error (`exception ArithmeticException has already been caught`)
+D) Prints both
+> **Answer:** **C**
+> **Explanation:** `catch` blocks must be ordered from **Child (Specific) $\rightarrow$ Parent (General)**. Placing `Exception` before `ArithmeticException` makes the second catch unreachable!
+
+**Q83. Which `final`, `finally`, `finalize()` statement is TRUE?**
+A) `finalize()` is guaranteed to run immediately when `obj = null`.
+B) `finally` is a method of `Object`.
+C) `final` is a modifier; `finally` is an exception cleanup block; `finalize()` was a deprecated `Object` method called by GC before collecting an object.
+D) `final` variables can be reassigned inside `finally`.
+> **Answer:** **C**
+> **Explanation:** `final` = modifier; `finally` = `try-catch` cleanup block; `finalize()` = `protected` GC hook in `Object` (deprecated in Java 9+).
+
+**Q84. In Java serialization, if a class has `static int count = 5;` and `transient String pass = "abc";`, what are their values immediately after deserialization in the same running JVM?**
+A) `count = 0, pass = null`
+B) `count = 5, pass = "abc"`
+C) `count = 5, pass = null`
+D) `count = 0, pass = "abc"`
+> **Answer:** **C**
+> **Explanation:** `transient` resets to default (`null`). `static` is not serialized with the object, so it reflects the class's current value in memory (`5`).
+
+---
+
+## 📚 Module 7: Wrapper Classes, Generics, Collections, Multithreading, Java 8 & Enums/GC
+
+### 🟢 Normal / Foundational MCQs
+
+**Q85. What is the default initial capacity and growth factor of `ArrayList`?**
+A) Capacity `16`, grows by `2x`
+B) Capacity `10`, grows by `1.5x` (`50%`)
+C) Capacity `10`, grows by `2x` (`100%`)
+D) Capacity `8`, grows by `1.5x`
+> **Answer:** **B**
+> **Explanation:** `ArrayList` starts with default capacity **10** and grows by **1.5x** (`old + (old >> 1)`). `Vector` starts at 10 and grows by **2x**.
+
+**Q86. Which `Set` implementation keeps elements in sorted ascending order?**
+A) `HashSet`
+B) `LinkedHashSet`
+C) `TreeSet`
+D) `CopyOnWriteArraySet`
+> **Answer:** **C**
+> **Explanation:** `HashSet` = unordered; `LinkedHashSet` = insertion order; `TreeSet` = sorted order (Red-Black Tree).
+
+**Q87. Why does `Map` NOT extend the `Collection` interface?**
+A) Because `Map` is deprecated
+B) Because `Collection` holds single elements (`add(E)`), while `Map` stores Key–Value pairs (`put(K, V)`)
+C) Because `Map` only stores primitives
+D) Because `Map` cannot be iterated
+> **Answer:** **B**
+> **Explanation:** Single-element methods like `add(E)` don't fit Key–Value pairs, so `Map` has its own hierarchy in `java.util`.
+
+**Q88. Which Functional Interface has the abstract method `boolean test(T t)` and is used in `Stream.filter()`?**
+A) `Function<T, R>`
+B) `Consumer<T>`
+C) `Supplier<T>`
+D) `Predicate<T>`
+> **Answer:** **D**
+> **Explanation:** `Predicate` (`test` $\rightarrow$ `filter`), `Function` (`apply` $\rightarrow$ `map`), `Consumer` (`accept` $\rightarrow$ `forEach`), `Supplier` (`get`).
+
+---
+
+### 🟡 Important & Most-Asked MCQs
+
+**Q89. Which implementation throws `NullPointerException` if you try to insert a `null` element (or `null` key)?**
+A) `ArrayList`
+B) `HashSet`
+C) `HashMap`
+D) `TreeSet` and `TreeMap`
+> **Answer:** **D**
+> **Explanation:** `TreeSet` and `TreeMap` compare keys/elements via `compareTo()` / `compare()`, throwing `NullPointerException` on `null`. (`Hashtable`, `PriorityQueue`, and `ArrayDeque` also forbid `null`.)
+
+**Q90. How does `HashSet` prevent duplicate elements internally?**
+A) By sorting all elements
+B) By backing itself with an internal `HashMap` (`map.put(elem, PRESENT)`)
+C) By using an `ArrayList` loop
+D) By throwing `DuplicateException`
+> **Answer:** **B**
+> **Explanation:** `HashSet` stores every element as a **key** in an internal `HashMap`, relying on `hashCode()` and `equals()` to reject duplicates (returning `false`).
+
+**Q91. What happens in `HashMap` (Java 8+) when too many keys collide into the same bucket (treeify threshold = 8)?**
+A) `HashMap` throws `HashCollisionException`
+B) It converts that bucket's LinkedList into a balanced **Red-Black Tree** (when capacity $\ge 64$)
+C) It deletes the older keys
+D) It switches to `TreeMap`
+> **Answer:** **B**
+> **Explanation:** Converting long bucket LinkedLists (8+ nodes) into Red-Black Trees improves worst-case lookup from $O(n)$ to $O(\log n)$.
+
+**Q92. Why is implementing `Runnable` preferred over extending `Thread`?**
+A) `Runnable` runs 10x faster
+B) Because Java supports only single class inheritance—`implements Runnable` lets your class still `extend` another domain class
+C) `Thread` has no `run()` method
+D) `Runnable` doesn't need `start()`
+> **Answer:** **B**
+> **Explanation:** Extending `Thread` uses up your single `extends` slot; implementing `Runnable` keeps inheritance open and cleanly separates task from thread.
+
+**Q93. What is the difference between `Comparable` and `Comparator`?**
+A) `Comparable` (`java.lang`) defines natural sorting via `compareTo(T o)`; `Comparator` (`java.util`) defines custom/multiple sort orders via `compare(T o1, T o2)`.
+B) `Comparator` modifies the entity class; `Comparable` does not.
+C) `Comparable` has `compare(o1, o2)`.
+D) Both are identical.
+> **Answer:** **A**
+> **Explanation:** `Comparable` = inside entity class (`compareTo`, 1 arg); `Comparator` = separate class or Lambda (`compare`, 2 args).
+
+**Q94. Which Stream operation is a Terminal Operation (triggers execution)?**
+A) `filter()`
+B) `map()`
+C) `distinct()`
+D) `collect()` / `forEach()`
+> **Answer:** **D**
+> **Explanation:** `filter()`, `map()`, `sorted()`, and `distinct()` are **lazy intermediate** operations; `collect()`, `forEach()`, `count()`, and `reduce()` are **terminal** operations.
+
+---
+
+### 🔴 Tricky & Trap MCQs
+
+**Q95. What is the output of:**
+```java
+Integer a = 100, b = 100;
+Integer x = 200, y = 200;
+System.out.println((a == b) + " " + (x == y));
+```
+A) `true true`
+B) `false false`
+C) `true false`
+D) `false true`
+> **Answer:** **C**
+> **Explanation:** Java caches `Integer` objects in **`-128` to `127`**. `100` points to the same cached object (`true`), while `200` creates two distinct Heap objects (`false`).
+
+**Q96. What is the output of:**
+```java
+System.out.println(Boolean.parseBoolean("YES") + " " + Boolean.parseBoolean("TrUe"));
+```
+A) `true true`
+B) `false true`
+C) Throws `NumberFormatException`
+D) `false false`
+> **Answer:** **B**
+> **Explanation:** `Boolean.parseBoolean(s)` returns `true` **only** if `s` equals `"true"` ignoring case (`"TrUe"` $\rightarrow$ `true`); everything else returns `false` without throwing an exception.
+
+**Q97. Which of the following lines causes a Compile-Time Error?**
+A) `List<Integer> l1 = new ArrayList<>();`
+B) `List<?> l2 = new ArrayList<String>();`
+C) `List<Object> l3 = new ArrayList<String>();`
+D) `List<? extends Number> l4 = new ArrayList<Integer>();`
+> **Answer:** **C**
+> **Explanation:** Generics are **invariant**! Even though `String` is a subclass of `Object`, `ArrayList<String>` is **NOT** a subtype of `ArrayList<Object>`.
+
+**Q98. What happens if you modify an `ArrayList` using `list.remove(0)` while looping over it with a `for-each` loop?**
+A) Skips one element silently
+B) Works normally
+C) Throws `ConcurrentModificationException` (Fail-Fast)
+D) Throws `NoSuchElementException`
+> **Answer:** **C**
+> **Explanation:** Standard collections use **Fail-Fast** iterators (`modCount` mismatch). Always use **`itr.remove()`** on an explicit `Iterator` to remove safely during iteration.
+
+**Q99. What happens if you call `t.start();` TWICE on the same `Thread` object (`t.start(); t.start();`)?**
+A) Runs the thread twice
+B) Ignores the second call
+C) Throws `IllegalThreadStateException` at runtime
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** A thread that has already started or terminated can never be started again (`IllegalThreadStateException`).
+
+**Q100. What is the key difference between `Thread.sleep(1000)` and `obj.wait()`?**
+A) `sleep()` releases the `synchronized` lock; `wait()` keeps it.
+B) `sleep()` keeps the `synchronized` lock; `wait()` releases the lock so other threads can enter.
+C) Both release all locks.
+D) `wait()` is a `static` method of `Thread`.
+> **Answer:** **B**
+> **Explanation:** `Thread.sleep()` pauses without dropping any monitor lock; `Object.wait()` (inside `synchronized`) pauses AND immediately releases the lock until `notify()`/`notifyAll()` wakes it.
+
+**Q101. What happens when you call `t.run()` directly instead of `t.start()`?**
+A) Starts a new concurrent thread normally
+B) Executes `run()` synchronously on the current `main` thread without creating a new thread
+C) Throws `IllegalThreadStateException`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** Only `t.start()` asks the JVM to allocate a new Call Stack and schedule a concurrent thread; `t.run()` is just a plain method call!
+
+**Q102. What happens if you try to reuse the same Java 8 `Stream` reference for two terminal operations (`stream.count(); stream.forEach(...);`)?**
+A) Prints all elements after counting
+B) Throws `IllegalStateException` (`stream has already been operated upon or closed`)
+C) Returns `0`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** A `Stream` can be consumed **only ONCE**; reuse throws `IllegalStateException`.
+
+**Q103. Which statement about `enum` constructors is TRUE?**
+A) Must be `public` so callers can create constants
+B) Are implicitly `private` (cannot be `public` or `protected`)
+C) Can extend another `class`
+D) Cannot have fields or methods
+> **Answer:** **B**
+> **Explanation:** `enum` implicitly extends `java.lang.Enum` (so it can implement interfaces, not extend classes), and its constructors are strictly `private`.
+
+---
+
+## 📚 Module 8 (Bonus): Full-Marks Edge-Case MCQs (AI & Interview Traps)
+
+> **Why Module 8 Matters:** These **30 bonus MCQs** target the exact subtle rules (Bitwise, Octal/Hex literals, Parent–Child execution order, Overloading priority, `StringBuilder` capacity, `Arrays.asList`, `Optional`, `AutoCloseable`, and Thread locks) that separate an **85% score** from **60/60 full marks**.
+
+### 🟢 Normal / Quick Core Gaps
+
+**Q104. When you run a Java program with NO command-line arguments (`java Demo`), what is `args` inside `public static void main(String[] args)`?**
+A) `null`
+B) An empty array with `args.length == 0`
+C) An array of size `1` containing `""`
+D) Causes `NullPointerException`
+> **Answer:** **B**
+> **Explanation:** The JVM always creates a non-null `String[]` array. When zero arguments are passed, `args.length` is `0` (accessing `args[0]` throws `ArrayIndexOutOfBoundsException`, not `NullPointerException`).
+
+**Q105. What is the default initial capacity of `new StringBuilder()` and `new HashMap<>()` respectively?**
+A) `10` and `16`
+B) `16` and `16`
+C) `16` and `10`
+D) `32` and `16`
+> **Answer:** **B**
+> **Explanation:** Both `StringBuilder` (and `StringBuffer`) and `HashMap` default to **`16`** (`ArrayList` and `Vector` default to **`10`**).
+
+**Q106. What is the valid priority range and default priority of a Java `Thread`?**
+A) Range `0–10`, default `5`
+B) Range `1–10`, default `5` (`NORM_PRIORITY`)
+C) Range `1–5`, default `3`
+D) Range `0–100`, default `50`
+> **Answer:** **B**
+> **Explanation:** `Thread.MIN_PRIORITY = 1`, `Thread.NORM_PRIORITY = 5` (default), `Thread.MAX_PRIORITY = 10`. Passing `0` or `11` to `setPriority()` throws `IllegalArgumentException`.
+
+**Q107. What interface must a class implement to be used inside Java 7's `try-with-resources` statement (`try (MyResource r = new MyResource())`)?**
+A) `Serializable`
+B) `Cloneable`
+C) `AutoCloseable` (or `Closeable`)
+D) `Runnable`
+> **Answer:** **C**
+> **Explanation:** Any resource opened inside `try (...)` must implement **`java.lang.AutoCloseable`** (which defines `close()`), so the JVM closes it automatically when exiting `try`.
+
+**Q108. What is the output of `"programming".substring(3, 7)`?**
+A) `"gramm"`
+B) `"gram"`
+C) `"ogra"`
+D) `"grammi"`
+> **Answer:** **B**
+> **Explanation:** `substring(beginIndex, endIndex)` includes `beginIndex` (`3` = `'g'`) and **excludes** `endIndex` (`7` = `'m'`), taking indices `3, 4, 5, 6` $\rightarrow$ **`"gram"`**.
+
+---
+
+### 🟡 Important & Most-Asked Edge Cases
+
+**Q109. What is the output of the following Bitwise & Shift operations?**
+```java
+System.out.println((5 & 3) + " " + (5 ^ 3) + " " + (8 << 2));
+```
+A) `1 6 32`
+B) `7 6 2`
+C) `1 2 32`
+D) `0 6 16`
+> **Answer:** **A**
+> **Explanation:** In 4-bit binary: `5 = 0101`, `3 = 0011`:
+> * `5 & 3` (AND) = `0001` = **`1`**
+> * `5 ^ 3` (XOR: 1 if bits differ) = `0110` = **`6`**
+> * `8 << 2` (Left shift by 2 = $8 \times 2^2$) = **`32`**
+
+**Q110. Which method executes FIRST, and in what exact order, when `new Child()` runs in `class Child extends Parent`?**
+```java
+class Parent {
+    static { System.out.print("1 "); }
+    { System.out.print("2 "); }
+    Parent() { System.out.print("3 "); }
+}
+class Child extends Parent {
+    static { System.out.print("4 "); }
+    { System.out.print("5 "); }
+    Child() { System.out.print("6 "); }
+    public static void main(String[] args) {
+        new Child();
+    }
+}
+```
+A) `1 2 3 4 5 6`
+B) `4 1 2 3 5 6`
+C) `1 4 2 3 5 6`
+D) `1 4 5 6 2 3`
+> **Answer:** **C**
+> **Explanation:** Golden Inheritance Initialization Order:
+> 1. All `static` blocks load top-down: **Parent `static` (`1`) $\rightarrow$ Child `static` (`4`)**
+> 2. On `new Child()`, `super()` runs Parent first: **Parent instance (`2`) $\rightarrow$ Parent constructor (`3`)**
+> 3. Control returns to Child: **Child instance (`5`) $\rightarrow$ Child constructor (`6`)**
+> Output: **`1 4 2 3 5 6`**.
+
+**Q111. Which overloaded method is called by `test(10);`?**
+```java
+static void test(long a)    { System.out.println("long"); }
+static void test(Integer a) { System.out.println("Integer"); }
+static void test(int... a)  { System.out.println("varargs"); }
+```
+A) `Integer`
+B) `long`
+C) `varargs`
+D) Compile-Time Error (ambiguous)
+> **Answer:** **B**
+> **Explanation:** Overloading resolution priority in Java is strictly:
+> **Exact Match $>$ Widening (`int` $\rightarrow$ `long`) $>$ Autoboxing (`int` $\rightarrow$ `Integer`) $>$ Varargs (`int...`)**.
+> Widening always beats Autoboxing and Varargs!
+
+**Q112. What is the output of:**
+```java
+class Student {
+    String name;
+    Student(String name) { this.name = name; }
+}
+public class Test {
+    static void change(Student s) {
+        s.name = "Riya";
+        s = new Student("Amit");
+    }
+    public static void main(String[] args) {
+        Student st = new Student("Sahil");
+        change(st);
+        System.out.println(st.name);
+    }
+}
+```
+A) `Sahil`
+B) `Riya`
+C) `Amit`
+D) `null`
+> **Answer:** **B**
+> **Explanation:** Java passes a **copy of the object's reference**. `s.name = "Riya"` modifies the actual Heap object that `st` points to! Then `s = new Student("Amit")` only points the local copy `s` to a new object—`st` still points to `"Riya"`.
+
+**Q113. Which of the following is a valid Covariant Return Type in Method Overriding?**
+A) Parent returns `int`; Child overriding method returns `long`
+B) Parent returns `double`; Child overriding method returns `int`
+C) Parent returns `Object` (or `Animal`); Child overriding method returns `String` (or `Dog`)
+D) Parent returns `void`; Child overriding method returns `int`
+> **Answer:** **C**
+> **Explanation:** Covariant return types apply **only to non-primitive (reference) types** where the child's return type is a subclass of the parent's return type. Primitives must match identically.
+
+**Q114. What is the capacity of `StringBuilder sb = new StringBuilder();` after appending 17 characters (`sb.append("12345678901234567")`)?**
+A) `17`
+B) `32`
+C) `34`
+D) `24`
+> **Answer:** **C**
+> **Explanation:** Initial capacity is `16`. Once exceeded, `StringBuilder` / `StringBuffer` grows using **`(oldCapacity * 2) + 2`** = `(16 * 2) + 2 =` **`34`**.
+
+**Q115. What happens when `List<Integer> list = Arrays.asList(10, 20, 30);` is modified?**
+A) Both `list.set(0, 99)` and `list.add(40)` work normally
+B) `list.set(0, 99)` works, but `list.add(40)` throws `UnsupportedOperationException`
+C) Both throw `UnsupportedOperationException`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** `Arrays.asList(...)` returns a **fixed-size** list backed by the array—you can replace elements with `set()`, but you cannot change its size (`add()`/`remove()` throw `UnsupportedOperationException`). *(By contrast, `List.of(...)` is completely immutable—even `set()` fails!)*
+
+**Q116. What is the default Load Factor of `HashMap`, and when does a default 16-bucket `HashMap` resize to 32 buckets?**
+A) `0.50` — resizes after `8` entries
+B) `0.75` — resizes after `12` entries ($16 \times 0.75$)
+C) `1.00` — resizes after `16` entries
+D) `0.75` — resizes after `16` entries
+> **Answer:** **B**
+> **Explanation:** Default capacity = `16`, default load factor = `0.75`, threshold = $16 \times 0.75 = 12$. Adding the 13th entry triggers rehashing to `32` buckets.
+
+**Q117. Which Varargs method declaration will cause a Compile-Time Error?**
+A) `void print(int... nums)`
+B) `void print(String label, int... nums)`
+C) `void print(int... nums, String label)`
+D) `void print(int[]... arrays)`
+> **Answer:** **C**
+> **Explanation:** A method can have at most **one** varargs parameter, and it **must be the last parameter** in the parameter list.
+
+**Q118. What is the difference between `>>` and `>>>` in Java?**
+A) `>>` shifts left; `>>>` shifts right
+B) `>>` is signed right shift (preserves sign bit); `>>>` is unsigned right shift (fills leftmost bits with `0`)
+C) `>>>` works only on `double`
+D) Both are identical for negative numbers
+> **Answer:** **B**
+> **Explanation:** For negative numbers, `>>` keeps the leading `1` sign bit (preserving negativity), whereas `>>>` fills left bits with `0` (turning negative numbers into large positive values).
+
+---
+
+### 🔴 Tricky & AI-Exam Trap MCQs
+
+**Q119. What is the output of:**
+```java
+int x = 010;
+System.out.println(x);
+```
+A) `10`
+B) `8`
+C) `2`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** **Octal Literal Trap!** Any integer literal starting with a leading **`0`** (`010`) is treated as **Octal (base 8)**: $(1 \times 8^1) + (0 \times 8^0) = \mathbf{8}$! *(Similarly, `0x10` is Hex = `16`, and `0b10` is Binary = `2`.)*
+
+**Q120. What is the output of `System.out.println(~5);`?**
+A) `-5`
+B) `-6`
+C) `4`
+D) `6`
+> **Answer:** **B**
+> **Explanation:** Bitwise NOT (`~`) inverts all bits in two's complement, which always equals **`-(n + 1)`**. So `~5` = `-(5 + 1)` = **`-6`** (and `~(-5)` = `4`).
+
+**Q121. What is the output of:**
+```java
+String s1 = new String("Java");
+String s2 = s1.intern();
+String s3 = "Java";
+System.out.println((s1 == s3) + " " + (s2 == s3));
+```
+A) `true true`
+B) `false true`
+C) `false false`
+D) `true false`
+> **Answer:** **B**
+> **Explanation:** `s1` points to a regular Heap object, while `s3` points to the `"Java"` literal in the **String Constant Pool (SCP)** (`s1 == s3` is `false`). Calling `s1.intern()` returns the **SCP reference**, so `s2 == s3` is **`true`**!
+
+**Q122. What happens when you run:**
+```java
+String s = null;
+switch (s) {
+    case "A": System.out.println("A"); break;
+    default: System.out.println("Default");
+}
+```
+A) Prints `Default`
+B) Prints `null`
+C) Throws `NullPointerException`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** Passing `null` into `switch (s)` throws **`NullPointerException`** immediately because Java calls `s.hashCode()`/`s.equals()` internally before checking `case` or `default`!
+
+**Q123. What happens when you execute:**
+```java
+Optional<String> opt = Optional.of(null);
+System.out.println(opt.orElse("Default"));
+```
+A) Prints `Default`
+B) Prints `null`
+C) Throws `NullPointerException` on `Optional.of(null)`
+D) Compile-Time Error
+> **Answer:** **C**
+> **Explanation:** **`Optional.of(value)`** strictly forbids `null` and throws `NullPointerException` immediately! Use **`Optional.ofNullable(null)`** when the value might be `null`.
+
+**Q124. What is the `size()` of `TreeSet` after running:**
+```java
+TreeSet<String> ts = new TreeSet<>((a, b) -> 0);
+ts.add("Java");
+ts.add("Python");
+ts.add("C++");
+System.out.println(ts.size());
+```
+A) `3`
+B) `1`
+C) `0`
+D) Throws `ClassCastException`
+> **Answer:** **B**
+> **Explanation:** Because the Comparator always returns **`0`**, `TreeSet` considers `"Python"` and `"C++"` to be **equal (duplicates)** of `"Java"` and refuses to add them—so `size()` is **`1`** (`["Java"]`)!
+
+**Q125. Which of the following numeric literals with underscores is INVALID (Compile-Time Error)?**
+A) `int a = 1_00_000;`
+B) `double d = 1_2.3_4;`
+C) `int b = 100_;`
+D) `long l = 99_99L;`
+> **Answer:** **C**
+> **Explanation:** Underscores can only sit **between digits**—never at the start (`_100` is an identifier), at the end (`100_`), right next to a decimal point (`10_.5`), or right before `L`/`f` (`100_L`).
+
+**Q126. What is the output of:**
+```java
+outer:
+for (int i = 1; i <= 3; i++) {
+    for (int j = 1; j <= 3; j++) {
+        if (i == 2 && j == 2) break outer;
+        System.out.print(i + "" + j + " ");
+    }
+}
+```
+A) `11 12 13 21`
+B) `11 12 13 21 31 32 33`
+C) `11 12 13`
+D) Compile-Time Error
+> **Answer:** **A**
+> **Explanation:** A **labeled `break outer;`** exits the entire `outer` loop—not just the inner `j` loop! So after `21`, when `i == 2 && j == 2`, both loops stop completely.
+
+**Q127. If a `synchronized static` method and a `synchronized` non-static method are in the same class `Demo`, can two threads execute them AT THE SAME TIME on `Demo d = new Demo();`?**
+A) No, both share the same lock
+B) Yes! Because the `static` method locks on `Demo.class` (Class lock), while the non-static method locks on `d` (Object lock)
+C) Compile-Time Error
+D) Throws `IllegalMonitorStateException`
+> **Answer:** **B**
+> **Explanation:** **Class-level lock (`Demo.class`)** and **Object-level lock (`this`)** are two completely independent locks, so they do not block each other.
+
+**Q128. What is the output of:**
+```java
+public class Test {
+    public static void main(String[] args) {
+        int i = 1;
+        do {
+            i++;
+        } while (i < 1);
+        System.out.println(i);
+    }
+}
+```
+A) `1`
+B) `2`
+C) `0`
+D) Infinite loop
+> **Answer:** **B**
+> **Explanation:** `do-while` runs the body **once** before checking the condition: `i` becomes `2`, then `2 < 1` is `false`, so the loop exits and prints **`2`**.
+
+**Q129. What happens when `List<Integer> list = List.of(10, 20, null);` executes?**
+A) Creates a list of size `3` with `null` at index `2`
+B) Throws `NullPointerException`
+C) Compile-Time Error
+D) Ignores `null` and creates size `2`
+> **Answer:** **B**
+> **Explanation:** Java 9+ unmodifiable factory methods **`List.of()`**, **`Set.of()`**, and **`Map.of()`** strictly reject `null` elements/keys/values and throw `NullPointerException` immediately!
+
+**Q130. What is the output of:**
+```java
+Integer a = 128;
+Integer b = 128;
+System.out.println((a == b) + " " + (a.intValue() == b.intValue()));
+```
+A) `true true`
+B) `false true`
+C) `false false`
+D) `true false`
+> **Answer:** **B**
+> **Explanation:** `128` is outside the `-128..127` Integer cache pool, so `a == b` compares two distinct Heap object references (`false`). `a.intValue() == b.intValue()` compares primitive `int` values (`128 == 128` $\rightarrow$ **`true`**).
+
+**Q131. Which of the following statements about `Overloading` vs. `Overriding` with Exceptions is TRUE?**
+A) An overriding method in a child class CANNOT throw a broader (parent) Checked Exception than the overridden parent method.
+B) An overriding method CANNOT throw new Unchecked (`RuntimeException`) exceptions.
+C) Overloading methods must throw the exact same exceptions.
+D) Constructors cannot throw exceptions.
+> **Answer:** **A**
+> **Explanation:** If a parent method throws `FileNotFoundException`, the overriding child method can throw `FileNotFoundException` or **no** checked exception, **NOT** broader `IOException` or `Exception` (though it *can* throw any Unchecked `RuntimeException`).
+
+**Q132. What happens when you execute:**
+```java
+class Test {
+    public static void main(String[] args) {
+        System.out.println(args == null);
+    }
+}
+```
+A) `true`
+B) `false`
+C) Compile-Time Error
+D) Throws `NullPointerException`
+> **Answer:** **B**
+> **Explanation:** The JVM passes a zero-length array `new String[0]` when no arguments are given—never `null`—so `args == null` is **`false`**.
+
+**Q133. What is the output of:**
+```java
+byte b = 10;
+b = (byte) (b + 120);
+System.out.println(b);
+```
+A) `130`
+B) `-126`
+C) `127`
+D) Compile-Time Error
+> **Answer:** **B**
+> **Explanation:** `10 + 120 = 130`. Casting `130` to `byte` wraps past `127`: `128 -> -128`, `129 -> -127`, `130 ->` **`-126`**.
+
