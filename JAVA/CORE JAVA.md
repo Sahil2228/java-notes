@@ -4366,3 +4366,450 @@ System.out.println(x.equals(y)); // ✅ true (Always use .equals() for wrapper v
 
 **Q3. What happens if you call `Boolean.parseBoolean("true")` vs. `Boolean.parseBoolean("yes")`?**
 > Unlike numeric `parseInt()` which throws `NumberFormatException` on invalid strings, `Boolean.parseBoolean()` **never throws an exception**—it returns `true` only if the string equals `"true"` (case-insensitive, e.g., `"TRUE"`), and returns **`false`** for any other string (`"yes"`, `"1"`, `null`, etc.).
+
+# 📌 Topic 47: Generics in Java (`<T>`)
+
+## 1. Why Do We Need Generics? (The Type-Safety Problem)
+Before **Java 5 (JDK 1.5)**, Collections stored everything as `java.lang.Object`:
+1. **No Compile-Time Type Safety:** You could accidentally add a `String` into an `ArrayList` meant only for `Integer`s—the compiler wouldn't complain, and your app would crash later at runtime.
+2. **Manual Downcasting Required:** Every time you retrieved an element (`list.get(0)`), you had to explicitly downcast `(String)` or `(Integer)`, risking a **`ClassCastException`** at runtime.
+
+> **Generics (`<T>`):** Introduced in **Java 5**, Generics allow classes, interfaces, and methods to operate on **parameterized data types**, providing **Compile-Time Type Safety** and **eliminating manual downcasting**.
+
+### Without Generics vs. With Generics
+
+| Aspect | Without Generics (Raw Type) | With Generics (`<T>`) |
+| :--- | :--- | :--- |
+| **Syntax** | `ArrayList list = new ArrayList();` | `ArrayList<String> list = new ArrayList<>();` |
+| **Type Safety** | **Not type-safe** (accepts any heterogeneous object) | **100% Compile-Time Type-Safe** |
+| **Error Detection** | Crashes at **Runtime** (`ClassCastException`) | Caught immediately at **Compile Time** (CTE) |
+| **Type Casting** | **Mandatory manual downcasting** upon retrieval | **No explicit downcasting needed** |
+| **Supported Types** | `Object` references | **Non-primitive (Reference/Wrapper) types ONLY** (`int` $
+ightarrow$ ❌ CTE) |
+
+---
+
+## 2. Standard Type Parameter Naming Conventions
+* **`<T>`** — Type *(e.g., `class Box<T>`)*
+* **`<E>`** — Element *(used in Collections, e.g., `interface List<E>`)*
+* **`<K>`** — Key *(used in Maps, e.g., `interface Map<K, V>`)*
+* **`<V>`** — Value *(used in Maps)*
+* **`<N>`** — Number
+
+---
+
+## 3. Generic Class, Generic Method & Wildcards (`?`)
+
+### A. Generic Class & Generic Method Example
+```java
+// 1. Generic Class
+class Container<T> {
+    private T item;
+
+    public void setItem(T item) {
+        this.item = item;
+    }
+
+    public T getItem() {
+        return item;
+    }
+
+    // 2. Generic Method (declares <E> before return type)
+    public static <E> void printArray(E[] elements) {
+        for (E element : elements) {
+            System.out.print(element + " ");
+        }
+        System.out.println();
+    }
+}
+
+public class GenericsDemo {
+    public static void main(String[] args) {
+        Container<String> strBox = new Container<>();
+        strBox.setItem("Core Java");
+        // strBox.setItem(100); // ❌ Compile-Time Error! Type-safe!
+        String text = strBox.getItem(); // ✅ No downcasting required!
+
+        Integer[] nums = {10, 20, 30};
+        String[] langs = {"Java", "SQL", "Spring"};
+        Container.printArray(nums);
+        Container.printArray(langs);
+    }
+}
+```
+
+### B. Bounded Type Parameters & Wildcards (`?`)
+1. **Bounded Type (`<T extends Number>`):** Restricts `T` to `Number` or its subclasses (`Integer`, `Double`, `Float`). `Container<String>` will fail to compile!
+2. **Unbounded Wildcard (`List<?>`):** Accepts a `List` of **any** unknown type (read-only as `Object`).
+3. **Upper-Bounded Wildcard (`List<? extends Number>`):** Accepts `List<Integer>`, `List<Double>`, etc. *(Producer — best for **reading** `Number`s)*.
+4. **Lower-Bounded Wildcard (`List<? super Integer>`):** Accepts `List<Integer>`, `List<Number>`, `List<Object>` *(Consumer — best for **adding** `Integer`s)*.
+
+---
+
+## 🎯 Topic 47 — Mock Interview Q&A Bank
+
+**Q1. Why don't Generics support primitive types like `ArrayList<int>`?**
+> Because Java Generics work via **Type Erasure**—at compile time, the compiler strips away generic type parameters (`<T>`) and replaces them with **`java.lang.Object`** (or the upper bound) in bytecode so old pre-Java 5 JVMs stay compatible. Since primitives (`int`, `double`) do not extend `Object`, you must use Wrapper classes (`Integer`, `Double`).
+
+**Q2. Even though `String` is a subclass of `Object`, is `ArrayList<String>` a subtype of `ArrayList<Object>`?**
+> **No!** Generics are **invariant**. If `ArrayList<Object> list = new ArrayList<String>();` were allowed, you could execute `list.add(100);` and corrupt a `String` list with an `Integer`! Use `ArrayList<? extends Object>` (or `ArrayList<?>`) instead.
+
+---
+---
+
+# 📌 Topic 48: `Iterable`, `Iterator` & `ListIterator` (Cursors)
+
+## 1. How `Iterable` & `Iterator` Work Together
+> **`java.lang.Iterable<T>`:** The super-interface of `Collection`. Any class implementing `Iterable` can be traversed using the **Enhanced `for-each` loop** (`for (T item : collection)`).
+> **`java.util.Iterator<E>`:** A **universal unidirectional cursor** used to traverse elements of **any** `Collection` (`List`, `Set`, `Queue`) one by one in the **forward direction** without needing indexes.
+
+```mermaid
+flowchart LR
+    ITB["Iterable&lt;T&gt; (java.lang)<br/>• Iterator&lt;T&gt; iterator()"] -- "Extended By" --> COL["Collection&lt;E&gt; (java.util)"]
+    COL -- "Implemented By" --> LIST["List / Set / Queue"]
+    LIST -- "Returns Cursor" --> ITR["Iterator&lt;E&gt; (java.util)<br/>• boolean hasNext()<br/>• E next()<br/>• void remove()"]
+```
+
+### How the Enhanced `for-each` Loop Works Behind the Scenes
+When you write:
+```java
+for (String s : list) {
+    System.out.println(s);
+}
+```
+The Java compiler automatically translates it into an **`Iterator` loop**:
+```java
+Iterator<String> itr = list.iterator();
+while (itr.hasNext()) {
+    String s = itr.next();
+    System.out.println(s);
+}
+```
+
+---
+
+## 2. `Iterator` vs. `ListIterator` (Cursors Comparison)
+
+| Feature | `Iterator` | `ListIterator` |
+| :--- | :--- | :--- |
+| **Package** | `java.util` | `java.util` (Sub-interface of `Iterator`) |
+| **Applicable To** | **All `Collection` classes** (`List`, `Set`, `Queue`) | **`List` implementations ONLY** (`ArrayList`, `LinkedList`, `Vector`, `Stack`) |
+| **Traversal Direction** | **Unidirectional** (Forward only) | **Bidirectional** (Forward AND Backward) |
+| **Available Methods** | 1. `boolean hasNext()`<br/>2. `E next()`<br/>3. `void remove()` | 1. `hasNext()`, `next()`, `remove()`<br/>2. `boolean hasPrevious()`, `E previous()`<br/>3. `void set(E e)` *(replace)*, `void add(E e)` *(insert)*<br/>4. `int nextIndex()`, `int previousIndex()` |
+| **Modification Operations** | **Read + Remove** only | **Read + Remove + Replace (`set`) + Add (`add`)** |
+
+### Code Example: Forward & Backward Traversal with `ListIterator`
+```java
+import java.util.*;
+
+public class CursorDemo {
+    public static void main(String[] args) {
+        ArrayList<String> subjects = new ArrayList<>(Arrays.asList("Java", "SQL", "Spring", "React"));
+
+        // 1. Iterator (Forward only + safe removal)
+        Iterator<String> itr = subjects.iterator();
+        while (itr.hasNext()) {
+            String sub = itr.next();
+            if (sub.equals("SQL")) {
+                itr.remove(); // ✅ Safe removal during iteration!
+            }
+        }
+
+        // 2. ListIterator (Forward & Backward)
+        ListIterator<String> listItr = subjects.listIterator();
+        System.out.println("Forward:");
+        while (listItr.hasNext()) {
+            System.out.println(listItr.next());
+        }
+
+        System.out.println("Backward:");
+        while (listItr.hasPrevious()) {
+            System.out.println(listItr.previous());
+        }
+    }
+}
+```
+
+---
+
+## 🎯 Topic 48 — Mock Interview Q&A Bank
+
+**Q1. What is `ConcurrentModificationException` (Fail-Fast Iterator), and how do you avoid it?**
+> Standard iterators (`ArrayList`, `HashSet`, `HashMap`) are **Fail-Fast**: they maintain an internal modification counter (`modCount`). If you modify the collection directly using `list.remove("SQL")` or `list.add("HTML")` *while* iterating with a `for-each` loop or `Iterator`, the JVM immediately throws **`ConcurrentModificationException`**.
+> * **Fix:** Always call **`itr.remove()`** on the iterator itself (or use `CopyOnWriteArrayList` / `ConcurrentHashMap`).
+
+**Q2. What is the difference between Fail-Fast and Fail-Safe Iterators?**
+> * **Fail-Fast (`ArrayList`, `HashMap`, `HashSet`):** Operates directly on the original collection and throws `ConcurrentModificationException` if structurally modified during iteration.
+> * **Fail-Safe (`CopyOnWriteArrayList`, `ConcurrentHashMap`):** Operates on a **cloned copy/snapshot** of the collection, so it never throws `ConcurrentModificationException` (though it may not reflect brand-new updates made mid-iteration).
+
+**Q3. What happens if you call `itr.next()` when `itr.hasNext()` is `false`?**
+> It throws **`java.util.NoSuchElementException`** at runtime.
+
+---
+---
+
+# 📌 Topic 49: `Comparable` vs. `Comparator` (Sorting Custom Objects)
+
+## 1. Why Do We Need `Comparable` and `Comparator`?
+`Collections.sort(list)` and `TreeSet` know how to sort `Integer` or `String` automatically, because those classes already define natural order. However, if you have a custom `Student` or `Employee` object with multiple fields (`id`, `name`, `salary`), Java doesn't know *which field* to sort by—so it throws a Compile-Time Error (for `Collections.sort`) or `ClassCastException` (for `TreeSet`) unless you implement **`Comparable`** or **`Comparator`**.
+
+---
+
+## 2. Master Comparison Table: `Comparable` vs. `Comparator`
+
+| Feature | `Comparable<T>` | `Comparator<T>` |
+| :--- | :--- | :--- |
+| **Package** | `java.lang` *(no import needed)* | `java.util` *(must import)* |
+| **Purpose** | Defines **Default / Natural Sorting Order** | Defines **Custom / Multiple Sorting Orders** |
+| **Class Modification** | **Modifies the original entity class** (`class Student implements Comparable<Student>`) | **Does NOT modify the original class** (written in separate classes or Lambda expressions) |
+| **Abstract Method** | `public int compareTo(T o)` *(1 parameter: compares `this` vs. `o`)* | `public int compare(T o1, T o2)` *(2 parameters: compares `o1` vs. `o2`)* |
+| **Sorting Sequences** | **Single sorting sequence only** (e.g., only by `id`) | **Multiple sorting sequences** (sort by `id`, `name`, `salary`, etc.) |
+| **Invocation** | `Collections.sort(list);` or `new TreeSet<>(list);` | `Collections.sort(list, comparator);` or `new TreeSet<>(comparator);` |
+
+### How Return Values (`-ve`, `0`, `+ve`) Control Sorting Order
+In both `compareTo(o)` and `compare(o1, o2)`:
+* **Returns Positive (`> 0`):** First object comes **AFTER** second object (swaps them in ascending sort).
+* **Returns Negative (`< 0`):** First object comes **BEFORE** second object (keeps order).
+* **Returns Zero (`0`):** Both objects are considered **equal** *(Crucial: `TreeSet` treats `0` as a duplicate and will NOT add the second element!)*.
+
+---
+
+## 3. Complete Code Example: Sorting `Employee` Using Both
+
+```java
+import java.util.*;
+
+// 1. Natural Sorting via Comparable (Default: Sort by ID ascending)
+class Employee implements Comparable<Employee> {
+    int id;
+    String name;
+    double salary;
+
+    public Employee(int id, String name, double salary) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+    }
+
+    @Override
+    public int compareTo(Employee other) {
+        return Integer.compare(this.id, other.id); // Ascending by ID
+    }
+
+    @Override
+    public String toString() {
+        return id + " - " + name + " ($" + salary + ")";
+    }
+}
+
+// 2. Custom Sorting via Comparator (Sort by Name alphabetically)
+class NameComparator implements Comparator<Employee> {
+    @Override
+    public int compare(Employee e1, Employee e2) {
+        return e1.name.compareTo(e2.name);
+    }
+}
+
+public class SortingDemo {
+    public static void main(String[] args) {
+        List<Employee> staff = new ArrayList<>();
+        staff.add(new Employee(103, "Rohan", 55000));
+        staff.add(new Employee(101, "Ananya", 75000));
+        staff.add(new Employee(102, "Vikram", 62000));
+
+        // A. Natural Sorting (uses Comparable.compareTo -> by ID)
+        Collections.sort(staff);
+        System.out.println("By ID (Comparable): " + staff);
+
+        // B. Custom Sorting (uses NameComparator -> by Name)
+        Collections.sort(staff, new NameComparator());
+        System.out.println("By Name (Comparator): " + staff);
+
+        // C. Java 8+ Lambda Comparator (Sort by Salary Descending)
+        Collections.sort(staff, (e1, e2) -> Double.compare(e2.salary, e1.salary));
+        System.out.println("By Salary Desc (Lambda): " + staff);
+    }
+}
+```
+
+---
+
+## 🎯 Topic 49 — Mock Interview Q&A Bank
+
+**Q1. Why is `Integer.compare(this.id, other.id)` safer than `return this.id - other.id;` inside `compareTo()`?**
+> Subtracting two large integers with opposite signs (e.g., `Integer.MAX_VALUE - (-10)`) causes **integer overflow**, wrapping around to a negative number and producing completely wrong sorting results! `Integer.compare(a, b)` safely avoids overflow.
+
+**Q2. If a class implements `Comparable` (sorting by `id`), and you pass a `Comparator` (sorting by `name`) to `Collections.sort(list, nameComp)`, which one wins?**
+> The **`Comparator` always overrides `Comparable`**, so the list will be sorted by `name`.
+
+---
+---
+
+# 📌 Topic 50: Complete Java Collections Framework (`List`, `Set`, `Queue`, `Map`)
+
+## 1. Arrays vs. Collections Comparison
+
+| Feature | Arrays (`int[]`, `Object[]`) | Collections (`ArrayList`, `HashSet`, etc.) |
+| :--- | :--- | :--- |
+| **Size** | **Fixed size** at creation (cannot grow or shrink) | **Dynamic / Growable size** automatically at runtime |
+| **Data Type** | Stores **Homogeneous** data only | Stores **Heterogeneous** data (or type-safe via Generics `<T>`) |
+| **Primitives vs. Objects** | Supports **both** primitives and objects | Supports **Objects ONLY** (requires Wrapper classes) |
+| **Built-in Methods** | No ready-made methods for sorting, searching, or deleting | Rich predefined API (`add`, `remove`, `contains`, `sort`, `size`) |
+| **Memory vs. Speed** | Faster raw access, but wastes memory if size is overestimated | Uses dynamic memory efficiently with slight object overhead |
+
+---
+
+## 2. Complete Collections & Map Hierarchy Diagram
+
+> All interfaces and classes of the Collections Framework reside in the **`java.util`** package.
+> *(Note: `Map` is part of the Collections Framework conceptually, but it does **NOT** extend the `Collection` interface because it stores **Key-Value pairs** rather than single elements.)*
+
+```mermaid
+flowchart TD
+    ITB["«interface» Iterable"] --> COL["«interface» Collection"]
+
+    COL --> LIST["«interface» List<br/>(Indexed, Duplicates Allowed)"]
+    COL --> SET["«interface» Set<br/>(No Index, Unique Elements Only)"]
+    COL --> QUEUE["«interface» Queue<br/>(FIFO / Priority Order)"]
+
+    LIST --> AL["ArrayList"]
+    LIST --> LL["LinkedList"]
+    LIST --> VEC["Vector (Legacy 1.0)"]
+    VEC --> STK["Stack (LIFO)"]
+
+    SET --> HS["HashSet"]
+    HS --> LHS["LinkedHashSet"]
+    SET --> SSET["«interface» SortedSet"]
+    SSET --> NSET["«interface» NavigableSet"]
+    NSET --> TS["TreeSet"]
+
+    QUEUE --> PQ["PriorityQueue"]
+    QUEUE --> DQ["«interface» Deque"]
+    DQ --> ADQ["ArrayDeque"]
+    DQ --> LL
+
+    MAP["«interface» Map (Separate Hierarchy)<br/>(Key-Value Pairs, Unique Keys)"] --> HM["HashMap"]
+    HM --> LHM["LinkedHashMap"]
+    MAP --> SMAP["«interface» SortedMap"]
+    SMAP --> NMAP["«interface» NavigableMap"]
+    NMAP --> TM["TreeMap"]
+    MAP --> HT["Hashtable (Legacy 1.0)"]
+```
+
+---
+
+## 3. `List` Interface & Implementations (`ArrayList`, `LinkedList`, `Vector`, `Stack`)
+* **Core Traits:** Index-based (`0` to `size() - 1`), **preserves insertion order**, allows **duplicate elements** and **multiple `null` values**.
+
+### Master `List` Comparison Table
+
+| Feature | `ArrayList` | `LinkedList` | `Vector` (Legacy) |
+| :--- | :--- | :--- | :--- |
+| **Introduced In** | Java 1.2 | Java 1.2 | Java 1.0 (Legacy) |
+| **Underlying Data Structure** | **Dynamic / Growable Array** | **Doubly Linked List** (Nodes with `prev` & `next` pointers) | **Dynamic / Growable Array** |
+| **Default Initial Capacity** | **10** | No fixed capacity (node-based) | **10** |
+| **Capacity Growth Formula** | `newCapacity = old + (old >> 1)` (**1.5x** / +50%) | Grows 1 node per insertion | `newCapacity = old * 2` (**2x** / +100%) |
+| **Thread Safety** | **Not synchronized** (Fast) | **Not synchronized** (Fast) | **Synchronized** (Thread-safe, slower) |
+| **Best Performance For** | **Random Access / Reading (`get(i)`)** $
+ightarrow$ $O(1)$ | **Frequent Insertions & Deletions** in middle $
+ightarrow$ $O(1)$ once node is located | Legacy thread-safe scenarios |
+| **Worst Performance For** | Insertions/deletions in middle $
+ightarrow$ $O(n)$ (shifting required) | Random access `get(i)` $
+ightarrow$ $O(n)$ (traversal required) | Single-threaded apps (lock overhead) |
+| **Supported Cursors** | `Iterator`, `ListIterator` | `Iterator`, `ListIterator` | `Iterator`, `ListIterator`, `Enumeration` |
+
+* **`Stack` (Subclass of `Vector`):** Follows **LIFO (Last-In, First-Out)** principle with methods `push(e)`, `pop()`, `peek()`, and `empty()`. *(In modern Java, `ArrayDeque` is preferred over `Stack` because it isn't bogged down by `Vector` synchronization.)*
+
+---
+
+## 4. `Set` Interface & Implementations (`HashSet`, `LinkedHashSet`, `TreeSet`)
+* **Core Traits:** **No index-based access**, **strictly rejects duplicate elements** (`add()` returns `false` if duplicate exists—no error thrown), supports **only `Iterator`** (unidirectional).
+
+### Master `Set` Comparison Table
+
+| Feature | `HashSet` | `LinkedHashSet` | `TreeSet` |
+| :--- | :--- | :--- | :--- |
+| **Underlying Data Structure** | **Hash Table** *(backed internally by a `HashMap`)* | **Hash Table + Doubly Linked List** | **Red-Black Tree** *(Self-balancing Binary Search Tree)* |
+| **Element Ordering** | **No order guaranteed** (based on `hashCode()`) | **Preserves Insertion Order** | **Sorted Order** (Natural `Comparable` or custom `Comparator`) |
+| **Duplicates Allowed?** | ❌ No | ❌ No | ❌ No |
+| **`null` Elements Allowed?** | ✅ **Max 1 `null`** allowed | ✅ **Max 1 `null`** allowed | ❌ **NO `null` allowed** *(throws `NullPointerException` in Java 7+)* |
+| **Heterogeneous Objects?** | ✅ Yes | ✅ Yes | ❌ **No** *(throws `ClassCastException` because elements must be compared)* |
+| **Time Complexity (Add/Search)** | **$O(1)$** average | **$O(1)$** average | **$O(\log n)$** |
+
+---
+
+## 5. `Queue` Interface (`PriorityQueue`, `ArrayDeque`)
+* **Core Traits:** Designed for holding elements prior to processing—typically **FIFO (First-In, First-Out)** or **Priority-based**.
+* **Key Methods:** `offer(e)` / `add(e)` *(insert)*, `poll()` *(retrieves & removes head, returns `null` if empty)*, `remove()` *(throws exception if empty)*, `peek()` *(inspects head without removing, returns `null` if empty)*.
+* **`PriorityQueue`:** Backed by a **Min-Heap** binary tree; orders elements by **natural priority** (smallest first) rather than insertion order; **does NOT allow `null`**.
+* **`ArrayDeque`:** Resizable double-ended queue; faster than `Stack` for LIFO and faster than `LinkedList` for FIFO; **does NOT allow `null`**.
+
+---
+
+## 6. `Map` Interface & Implementations (`HashMap`, `LinkedHashMap`, `TreeMap`, `Hashtable`)
+* **Core Traits:** Stores data as **`Entry<K, V>` (Key–Value pairs)** in `java.util`.
+  * **Keys must be unique** (inserting an existing key **overwrites** the old value and returns the previous value).
+  * **Values can be duplicated**.
+  * A `Map` cannot be traversed directly with `Iterator`; you must first convert it to a Set view using **`keySet()`**, **`values()`**, or **`entrySet()`**.
+
+### Master `Map` Comparison Table
+
+| Feature | `HashMap` | `LinkedHashMap` | `TreeMap` | `Hashtable` (Legacy) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Data Structure** | **Array of Buckets + LinkedList / Red-Black Tree** *(Java 8+)* | **Hash Table + Doubly Linked List** | **Red-Black Tree** (sorted by Keys) | **Hash Table** |
+| **Key Ordering** | **Unordered** (hash-based) | **Insertion Order** (or Access Order for LRU Cache) | **Sorted Order of Keys** | **Unordered** |
+| **`null` Keys** | ✅ **1 `null` key** allowed (stored at bucket index `0`) | ✅ **1 `null` key** allowed | ❌ **NO `null` key** (`NullPointerException`) | ❌ **NO `null` key** (`NullPointerException`) |
+| **`null` Values** | ✅ **Multiple `null` values** allowed | ✅ **Multiple `null` values** allowed | ✅ **Multiple `null` values** allowed | ❌ **NO `null` values** (`NullPointerException`) |
+| **Thread Safety** | **Not synchronized** (Fast) | **Not synchronized** (Fast) | **Not synchronized** | **Synchronized** (Thread-safe, slow) |
+
+### How `HashMap` Works Internally (Interview Favorite!)
+1. **Default Capacity & Load Factor:** Starts with **16 buckets** (indices `0` to `15`) and a **Load Factor of `0.75`** (resizes to `32` buckets when `16 * 0.75 = 12` entries are added).
+2. **`put(K, V)` Step-by-Step:**
+   * Computes `key.hashCode()` and applies an internal hash function to calculate the bucket index (`0` to `15`).
+   * If the bucket is empty, stores the `Node<K, V>` directly.
+   * **Hash Collision:** If another key already maps to the same bucket index, `HashMap` checks `existingKey.equals(newKey)`:
+     * If `true` $
+ightarrow$ **Overwrites** the existing value.
+     * If `false` $
+ightarrow$ Appends the new node to the **LinkedList** in that bucket.
+   * **Java 8 Treeification Optimization:** If a single bucket's LinkedList reaches **8 nodes** (and table capacity is at least `64`), `HashMap` converts that bucket into a balanced **Red-Black Tree** to improve worst-case lookup speed from **$O(n)$ to $O(\log n)$**!
+
+### Code Example: Traversing a `HashMap` via `entrySet()`
+```java
+import java.util.*;
+
+public class HashMapDemo {
+    public static void main(String[] args) {
+        Map<Integer, String> students = new HashMap<>();
+        students.put(101, "Sahil");
+        students.put(102, "Swasti");
+        students.put(103, "Akshay");
+        students.put(102, "Atharva"); // Duplicate key 102 -> overwrites "Swasti" with "Atharva"
+
+        // Best way to iterate over a Map: entrySet()
+        for (Map.Entry<Integer, String> entry : students.entrySet()) {
+            System.out.println("Roll No: " + entry.getKey() + " -> Name: " + entry.getValue());
+        }
+    }
+}
+```
+
+---
+
+## 🎯 Topic 50 — Mock Interview Q&A Bank
+
+**Q1. Why does `Map` NOT extend the `Collection` interface?**
+> Because `Collection` represents a group of **single elements** (`add(E e)`), whereas `Map` stores **Key–Value pairs** (`put(K k, V v)`). A single `add(Object)` method signature cannot naturally represent key-value mapping without awkward wrapper objects, so `Map` sits at the top of its own separate hierarchy.
+
+**Q2. How does `HashSet` prevent duplicate elements internally?**
+> Internally, `HashSet` is backed by a **`HashMap`**! When you call `set.add("Java")`, `HashSet` executes `map.put("Java", PRESENT)` (where `PRESENT` is a dummy `Object` constant). Since `HashMap` keys must be unique (checked via `hashCode()` and `equals()`), duplicate elements are automatically rejected!
+
+**Q3. What happens if you store a custom `Student` object as a key in a `HashMap` without overriding `hashCode()` and `equals()`?**
+> `HashMap` falls back to `Object`'s default `hashCode()` and `equals()` (which compare memory addresses). Even if you create two `Student` objects with the exact same `id` and `name`, `map.get(new Student(101, "Sahil"))` will return **`null`** because it hashes to a different bucket!
+
+**Q4. When should you choose `ArrayList` vs. `LinkedList` vs. `HashSet` vs. `HashMap`?**
+> * **`ArrayList`:** Default choice for ordered lists when you mostly **read/search by index** (`get(i)`).
+> * **`LinkedList`:** When you frequently **insert or delete elements at the beginning or middle** of a list.
+> * **`HashSet`:** When you need **zero duplicates** and fast $O(1)$ membership checks (`contains()`).
+> * **`HashMap`:** When you need fast $O(1)$ **Key $
+ightarrow$ Value lookups** (like looking up a Student by Roll Number).
